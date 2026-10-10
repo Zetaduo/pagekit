@@ -1,6 +1,6 @@
 import { createClient } from "@libsql/client";
-import { runStorageContract, runTransportContract } from "@pagekit/persistence/testing";
-import { fetchPublished, fetchTransport } from "@pagekit/persistence";
+import { runStorageContract, runTransportContract } from "@pagekitjs/persistence/testing";
+import { fetchPublished, fetchTransport } from "@pagekitjs/persistence";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../server/app";
 import { drizzleStorage } from "../server/storage";
@@ -37,7 +37,7 @@ describe("Hono host", () => {
 
 describe("site theme (Phase 6c)", () => {
   it("PUT /api/theme needs the editor token; published pages render with the saved theme (no editor code)", async () => {
-    const { THEME_PRESETS } = await import("@pagekit/core");
+    const { THEME_PRESETS } = await import("@pagekitjs/core");
     const storage = await drizzleStorage(createClient({ url: ":memory:" }));
     const p = await storage.create({ title: "Home", slug: "home", data: { root: { props: { title: "Home" } }, content: [] } as never });
     await storage.publish(p.id, 1);

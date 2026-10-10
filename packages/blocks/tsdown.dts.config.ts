@@ -10,5 +10,5 @@ export default defineConfig({
   fixedExtension: false,
   dts: { emitDtsOnly: true },
   clean: false,
-  deps: { neverBundle: ["react", "react-dom", "react/jsx-runtime", /^@puckeditor\//, /^@pagekit\//, /\.css$/, /^lucide-react/, "tailwind-merge"] },
+  deps: { neverBundle: ["react", "react-dom", "react/jsx-runtime", /^@puckeditor\//, /^@pagekitjs\//, /\.css$/, /^lucide-react/, "tailwind-merge"] },
 });

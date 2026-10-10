@@ -1,5 +1,5 @@
 "use client";
-import { defineField, type FieldRenderProps } from "@pagekit/core";
+import { defineField, type FieldRenderProps } from "@pagekitjs/core";
 import { lazy, Suspense } from "react";
 import { z } from "zod";
 import { helperClass } from "./ui";

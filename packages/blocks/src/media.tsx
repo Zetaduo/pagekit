@@ -1,4 +1,4 @@
-import { defineComponent, focalPosition } from "@pagekit/core";
+import { defineComponent, focalPosition } from "@pagekitjs/core";
 import { IconGlyph } from "./IconGlyph";
 import { VideoEmbed } from "./VideoEmbed";
 import { cn, injected, opts, toggle, type ImageValue } from "./util";

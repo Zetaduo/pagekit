@@ -1,5 +1,5 @@
 "use client";
-import { defineField, formatDate, type FieldRenderProps } from "@pagekit/core";
+import { defineField, formatDate, type FieldRenderProps } from "@pagekitjs/core";
 import { z } from "zod";
 import { cx, helperClass, iconButtonClass, monoInputClass } from "./ui";
 

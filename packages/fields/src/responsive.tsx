@@ -1,5 +1,5 @@
 "use client";
-import { BREAKPOINTS, defineField, toResponsive, type Breakpoint, type FieldRenderProps, type Responsive } from "@pagekit/core";
+import { BREAKPOINTS, defineField, toResponsive, type Breakpoint, type FieldRenderProps, type Responsive } from "@pagekitjs/core";
 import { createContext, useContext, useState } from "react";
 import { z } from "zod";
 import { useSubField } from "./shell";

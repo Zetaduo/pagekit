@@ -1,6 +1,6 @@
 /**
- * `@pagekit/cli` public API.
+ * `@pagekitjs/cli` public API.
  * @packageDocumentation
- * @module @pagekit/cli
+ * @module @pagekitjs/cli
  */
 export * from "./api";

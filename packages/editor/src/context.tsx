@@ -1,6 +1,6 @@
 "use client";
-import type { Transport } from "@pagekit/persistence";
-import type { FieldTransport, Pagekit } from "@pagekit/core";
+import type { Transport } from "@pagekitjs/persistence";
+import type { FieldTransport, Pagekit } from "@pagekitjs/core";
 import { createContext, useContext, type ReactNode } from "react";
 import type { PersistenceController } from "./persistence/controller";
 import type { EditorStrings } from "./strings";

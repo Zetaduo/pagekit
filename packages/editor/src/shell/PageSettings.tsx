@@ -1,8 +1,8 @@
 "use client";
 import { AutoField, FieldLabel, type Field } from "@puckeditor/core";
 import { FieldDefaultsProvider } from "../field-types";
-import type { PageMeta } from "@pagekit/core";
-import { FieldErrorsProvider, FieldNameProvider } from "@pagekit/fields";
+import type { PageMeta } from "@pagekitjs/core";
+import { FieldErrorsProvider, FieldNameProvider } from "@pagekitjs/fields";
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
 

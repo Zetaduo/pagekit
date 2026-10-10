@@ -11,7 +11,7 @@ describe("create-pagekit", () => {
     expect(files).toEqual([".gitignore", "README.md", "index.html", "package.json", "src/editor.tsx", "src/kit.ts", "src/view.tsx", "tsconfig.json", "view.html", "vite.config.ts"]);
     const pkg = JSON.parse(await readFile(path.join(dir, "package.json"), "utf8"));
     expect(pkg.name).toBe("my-site");
-    expect(pkg.dependencies.pagekit).toBe("^0.1.0");
+    expect(pkg.dependencies["@pagekitjs/kit"]).toBe("^0.1.0");
     expect(await readFile(path.join(dir, "README.md"), "utf8")).toContain("bun run dev");
     for (const f of files) expect(await readFile(path.join(dir, f), "utf8")).not.toMatch(/\{\{\w+\}\}/);
   });

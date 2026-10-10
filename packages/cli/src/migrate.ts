@@ -1,8 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { importLegacyPage, migratePageWithReport, type LegacyImportOptions, type MigrationReport, type Pagekit, type PageEnvelope } from "@pagekit/core";
-import type { Storage } from "@pagekit/persistence";
+import { importLegacyPage, migratePageWithReport, type LegacyImportOptions, type MigrationReport, type Pagekit, type PageEnvelope } from "@pagekitjs/core";
+import type { Storage } from "@pagekitjs/persistence";
 
 /** Load `default` / a named export from a host module (TS needs Bun or Node ≥ 22.18). Functions are called. */
 export async function loadExport<T>(file: string, names: string[], cwd = process.cwd()): Promise<T> {

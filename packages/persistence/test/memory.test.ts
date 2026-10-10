@@ -149,7 +149,7 @@ describe("createRequestHandler", () => {
 describe("HTTP /theme", () => {
   it("404 before a save; PUT validates with the theme schema and If-Match; GET is public (view)", async () => {
     const { createRequestHandler, fetchSiteTheme, fetchTransport, memoryStorage } = await import("../src");
-    const { DEFAULT_THEME } = await import("@pagekit/core");
+    const { DEFAULT_THEME } = await import("@pagekitjs/core");
     const actions: string[] = [];
     const handler = createRequestHandler({ storage: memoryStorage(), authorize: (_r, a) => (actions.push(a), true) });
     const f = (i: RequestInfo | URL, init?: RequestInit) => handler(new Request(new URL(String(i), "http://x"), init));

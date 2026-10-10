@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { createPagekit, defineComponent, migratePage, type Data } from "@pagekit/core";
-import { memoryStorage, transportFromStorage, type Transport } from "@pagekit/persistence";
+import { createPagekit, defineComponent, migratePage, type Data } from "@pagekitjs/core";
+import { memoryStorage, transportFromStorage, type Transport } from "@pagekitjs/persistence";
 import { PageEditor } from "../src/PageEditor";
 import { createPersistenceController } from "../src/persistence/controller";
 import { withMissingComponents } from "../src/missing";

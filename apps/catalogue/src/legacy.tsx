@@ -1,7 +1,7 @@
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
-import "@pagekit/blocks/styles.css";
-import { PageRender, resolvePage } from "@pagekit/render";
+import "@pagekitjs/blocks/styles.css";
+import { PageRender, resolvePage } from "@pagekitjs/render";
 import { createRoot } from "react-dom/client";
 import { importFixture, LEGACY_FIXTURES, legacyKit } from "./legacy-kit";
 

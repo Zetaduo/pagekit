@@ -1,7 +1,7 @@
-import type { FieldRenderProps } from "@pagekit/core";
-import { PagekitPortalProvider, usePortalContainer } from "@pagekit/editor";
-import { ColorInput, IconInput, ImageInput, LinkInput, SpacingInput } from "@pagekit/fields";
-import { PAGEKIT_SCOPE_CLASS } from "@pagekit/core";
+import type { FieldRenderProps } from "@pagekitjs/core";
+import { PagekitPortalProvider, usePortalContainer } from "@pagekitjs/editor";
+import { ColorInput, IconInput, ImageInput, LinkInput, SpacingInput } from "@pagekitjs/fields";
+import { PAGEKIT_SCOPE_CLASS } from "@pagekitjs/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ComponentType } from "react";
 import { IMAGES } from "../fixture";

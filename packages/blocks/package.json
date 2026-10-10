@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/blocks",
+  "name": "@pagekitjs/blocks",
   "version": "0.0.0",
   "description": "Default block library for pagekit (precompiled, scoped Tailwind CSS).",
   "license": "MIT",
@@ -29,7 +29,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pagekit/core": "workspace:^",
+    "@pagekitjs/core": "workspace:^",
     "lucide-react": "^1.55.0",
     "tailwind-merge": "^3.7.0"
   },
@@ -39,9 +39,9 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@pagekit/tokens": "workspace:*",
-    "@pagekit/tsconfig": "workspace:*",
-    "@pagekit/vite-config": "workspace:*",
+    "@pagekitjs/tokens": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
+    "@pagekitjs/vite-config": "workspace:*",
     "@puckeditor/core": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@testing-library/react": "catalog:testing",
@@ -55,7 +55,7 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:testing",
-    "@pagekit/render": "workspace:*"
+    "@pagekitjs/render": "workspace:*"
   },
   "engines": {
     "node": ">=20.19"

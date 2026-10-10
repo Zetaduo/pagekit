@@ -1,11 +1,11 @@
 ---
-"@pagekit/core": patch
-"@pagekit/persistence": patch
-"@pagekit/render": patch
-"@pagekit/editor": patch
-"@pagekit/blocks": patch
-"@pagekit/fields": patch
-"@pagekit/cli": patch
+"@pagekitjs/core": patch
+"@pagekitjs/persistence": patch
+"@pagekitjs/render": patch
+"@pagekitjs/editor": patch
+"@pagekitjs/blocks": patch
+"@pagekitjs/fields": patch
+"@pagekitjs/cli": patch
 ---
 
 Initial monorepo scaffold with placeholder implementations.

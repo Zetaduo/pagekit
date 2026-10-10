@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/editor",
+  "name": "@pagekitjs/editor",
   "version": "0.0.0",
   "description": "The pagekit editor: <PageEditor>, layout and panels on Puck composition mode.",
   "license": "MIT",
@@ -26,10 +26,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pagekit/core": "workspace:^",
-    "@pagekit/persistence": "workspace:^",
+    "@pagekitjs/core": "workspace:^",
+    "@pagekitjs/persistence": "workspace:^",
     "lucide-react": "^1.55.0",
-    "@pagekit/fields": "workspace:^"
+    "@pagekitjs/fields": "workspace:^"
   },
   "peerDependencies": {
     "@puckeditor/core": "catalog:",
@@ -37,9 +37,9 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@pagekit/tokens": "workspace:*",
-    "@pagekit/tsconfig": "workspace:*",
-    "@pagekit/vite-config": "workspace:*",
+    "@pagekitjs/tokens": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
+    "@pagekitjs/vite-config": "workspace:*",
     "@puckeditor/core": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@testing-library/react": "catalog:testing",

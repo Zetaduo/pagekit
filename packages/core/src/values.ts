@@ -1,4 +1,4 @@
-/* Pure value shapes + CSS helpers shared by @pagekit/fields (editor UIs, schemas) and @pagekit/blocks (render).
+/* Pure value shapes + CSS helpers shared by @pagekitjs/fields (editor UIs, schemas) and @pagekitjs/blocks (render).
    No React, no DOM: safe in RSC and any server runtime. */
 
 /* ---------- color ---------- */
@@ -96,7 +96,7 @@ export function valueAt<V>(v: V | Responsive<V>, width: number): V {
 }
 /**
  * CSS custom properties for a responsive value: `--{name}` (base) and `--{name}-sm|md|lg` (only set ones).
- * Block CSS reads them through `.pk-r` media rules (see @pagekit/blocks `blocks.css`). `map` turns a value into CSS.
+ * Block CSS reads them through `.pk-r` media rules (see @pagekitjs/blocks `blocks.css`). `map` turns a value into CSS.
  */
 export function responsiveVars<V>(name: string, v: V | Responsive<V> | undefined, map: (x: V) => string = String): Record<string, string> {
   if (v === undefined || v === null) return {};

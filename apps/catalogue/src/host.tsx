@@ -2,10 +2,10 @@
 // & order=host-first|host-last. Renders the host fragment (outside pagekit) + the catalogue page (inside).
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
-import standard from "@pagekit/blocks/styles.css?url";
-import important from "@pagekit/blocks/styles.important.css?url";
-import noPreflight from "@pagekit/blocks/styles.no-preflight.css?url";
-import { PageRender, resolvePage } from "@pagekit/render";
+import standard from "@pagekitjs/blocks/styles.css?url";
+import important from "@pagekitjs/blocks/styles.important.css?url";
+import noPreflight from "@pagekitjs/blocks/styles.no-preflight.css?url";
+import { PageRender, resolvePage } from "@pagekitjs/render";
 import { createRoot } from "react-dom/client";
 import fragment from "../hosts/fragment.html?raw";
 import { kit, pageData } from "./fixture";

@@ -8,5 +8,5 @@ export default defineConfig({
   platform: "node",
   unbundle: true,
   fixedExtension: false,
-  deps: { neverBundle: [/^@pagekit\//, "yaml", "fast-glob"] },
+  deps: { neverBundle: [/^@pagekitjs\//, "yaml", "fast-glob"] },
 });

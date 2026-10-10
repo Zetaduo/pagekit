@@ -1,4 +1,4 @@
-import { defineComponent, gradientCss, isSafeHref, type GradientValue, type Responsive } from "@pagekit/core";
+import { defineComponent, gradientCss, isSafeHref, type GradientValue, type Responsive } from "@pagekitjs/core";
 import type { CSSProperties } from "react";
 import { IconGlyph } from "./IconGlyph";
 import { FormIsland, TabsIsland, type FormSubmitHandler } from "./islands";

@@ -1,7 +1,7 @@
-import { createPagekit, importLegacyPage, migratePageWithReport, validatePage } from "@pagekit/core";
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { defaultFields } from "@pagekit/fields";
-import { PageRender, resolvePage } from "@pagekit/render";
+import { createPagekit, importLegacyPage, migratePageWithReport, validatePage } from "@pagekitjs/core";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { defaultFields } from "@pagekitjs/fields";
+import { PageRender, resolvePage } from "@pagekitjs/render";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { importer, importFixture, LEGACY_FIXTURES, legacyKit } from "../src/legacy-kit";

@@ -6,7 +6,7 @@ file, so Vite hot-reloads it. ~15 lines in the host's `vite.config.ts`; this is 
 
 ```ts
 // vite.config.ts
-import { generate, watch, type Watcher } from "@pagekit/cli/api";
+import { generate, watch, type Watcher } from "@pagekitjs/cli/api";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
@@ -28,7 +28,7 @@ function pagekitCodegen(): Plugin {
 export default defineConfig({ plugins: [pagekitCodegen(), react()] });
 ```
 
-`@pagekit/cli` is a devDependency. Pass `{ cwd }` / `{ config }` if the config file is not in Vite's working directory.
+`@pagekitjs/cli` is a devDependency. Pass `{ cwd }` / `{ config }` if the config file is not in Vite's working directory.
 
 **Zero-tooling alternative:** Vite supports `import.meta.glob`, so [`registryFromGlob`](glob.md) works without the CLI
 (no generated types, runtime validation).

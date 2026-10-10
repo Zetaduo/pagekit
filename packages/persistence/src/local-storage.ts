@@ -1,4 +1,4 @@
-import type { PageEnvelope } from "@pagekit/core";
+import type { PageEnvelope } from "@pagekitjs/core";
 import { inlineAssetStore, type InlineAssetOptions } from "./assets";
 import type { AssetStore, SiteTheme, Transport } from "./contracts";
 import { ConflictError } from "./errors";

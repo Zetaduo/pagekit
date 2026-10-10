@@ -117,7 +117,7 @@ export function themeToCss(t: Theme, selector = ".pagekit__root"): string {
 
 /**
  * Tailwind v4 `@theme` block for a HOST build with this theme's static values (breakpoints can't be variables in
- * media queries). Pair with `@pagekit/blocks/theme.css` for the `pk-*` colour/font/radius utilities.
+ * media queries). Pair with `@pagekitjs/blocks/theme.css` for the `pk-*` colour/font/radius utilities.
  */
 export function themeToTailwind(t: Theme): string {
   return `@theme {\n${Object.entries(t.breakpoints).map(([k, b]) => `  --breakpoint-pk-${k}: ${b}px;`).join("\n")}\n}\n`;

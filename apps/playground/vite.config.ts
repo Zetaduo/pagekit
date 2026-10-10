@@ -1,5 +1,5 @@
 import path from "node:path";
-import { generate, watch, type Watcher } from "@pagekit/cli/api";
+import { generate, watch, type Watcher } from "@pagekitjs/cli/api";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 

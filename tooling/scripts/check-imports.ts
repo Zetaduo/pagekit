@@ -11,7 +11,7 @@ const BANNED: Array<[RegExp, string]> = [
   [/^@\//, "app alias @/"],
   [/^next($|\/)/, "next / next/*"],
   [/^hono($|\/)/, "hono"],
-  [/^@astryxdesign\//, "@astryxdesign/* (belongs in @pagekit/editor-astryx)"],
+  [/^@astryxdesign\//, "@astryxdesign/* (belongs in @pagekitjs/editor-astryx)"],
 ];
 const SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|^\s*import\s+)["']([^"']+)["']/gm;
 

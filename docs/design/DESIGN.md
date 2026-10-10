@@ -41,7 +41,7 @@ Dark-mode secondary/tertiary/sunken/input-border values are derived (the researc
 
 ## 3. Typography
 
-UI face: **Inter** (fallback: system grotesk). Numbers and hex: **JetBrains Mono**. pagekit does not bundle fonts. If the host doesn't load them, the stacks fall back to system fonts; an optional `@pagekit/editor/fonts.css` is decided in Phase 3b.
+UI face: **Inter** (fallback: system grotesk). Numbers and hex: **JetBrains Mono**. pagekit does not bundle fonts. If the host doesn't load them, the stacks fall back to system fonts; an optional `@pagekitjs/editor/fonts.css` is decided in Phase 3b.
 
 | Use | Token | Size / line | Weight | Notes |
 |---|---|---|---|---|

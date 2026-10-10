@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/example-vite-hono",
+  "name": "@pagekitjs/example-vite-hono",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,12 +14,12 @@
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
-    "@pagekit/blocks": "workspace:*",
-    "@pagekit/core": "workspace:*",
-    "@pagekit/editor": "workspace:*",
-    "@pagekit/fields": "workspace:*",
-    "@pagekit/persistence": "workspace:*",
-    "@pagekit/render": "workspace:*",
+    "@pagekitjs/blocks": "workspace:*",
+    "@pagekitjs/core": "workspace:*",
+    "@pagekitjs/editor": "workspace:*",
+    "@pagekitjs/fields": "workspace:*",
+    "@pagekitjs/persistence": "workspace:*",
+    "@pagekitjs/render": "workspace:*",
     "@puckeditor/core": "catalog:",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.13",
@@ -27,7 +27,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@pagekit/tsconfig": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
     "@playwright/test": "catalog:testing",
     "@types/bun": "latest",
     "@types/node": "catalog:",

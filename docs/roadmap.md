@@ -25,7 +25,7 @@
 2. **Generate the component registry at build time (codegen) as the main discovery mechanism.** A framework-agnostic CLI (`pagekit generate [--watch]`) scans `blocks/*/{index.tsx,component.yaml|json}` and `fields/*/…`, validates every manifest with Zod, and writes a **static, typed `pagekit.generated.ts`**. The package ships **no bundler or framework plugins**. Wiring the watcher into Vite or Next is a few lines in the host (recipes in Appendix D). Two lighter options also ship: a runtime `registryFromGlob()` helper (fed by the host's own `import.meta.glob`) and an **explicit `defineComponent` registry** that always works.
 3. **Use one manifest schema in Zod v4.** Export it as **JSON Schema** too, so YAML and JSON manifests get IDE autocomplete. Manifests compile into Puck `ComponentConfig`. Anything a manifest can't express goes in an optional sibling `hooks.ts` file (the code escape hatch).
 4. **Register custom field types the Puck-native way**, through a generated plugin that supplies `overrides.fieldTypes[type]` plus optional `fieldTransforms[type]`. Puck documents this pattern under "Introducing new field types", and the 0.23 source confirms it. The fallback compiles each use to `{ type: "custom", render }`.
-5. **Persistence is contracts, not integrations.** `@pagekit/persistence` defines a client **`Transport`** (how the editor loads and saves) and a server-side **`Storage`** (where pages live). It also provides:
+5. **Persistence is contracts, not integrations.** `@pagekitjs/persistence` defines a client **`Transport`** (how the editor loads and saves) and a server-side **`Storage`** (where pages live). It also provides:
    - reference adapters: `memoryStorage`, `localStorageTransport`, `memoryTransport`, and a generic `fetchTransport`;
    - an optional **framework-neutral `createRequestHandler(storage)` → `(Request) => Promise<Response>` helper**;
    - a **contract test suite** that integrators run against their own adapters.
@@ -36,7 +36,7 @@
    - Our portals render into a scoped portal container.
    - The iframe preview and public pages get the wrapper from the root render.
    - Design tokens are `--pagekit-*` CSS variables mapped into Tailwind through `@theme inline`.
-7. **Port your Astryx editor shell as the default "chrome", but behind slots.** Puck runs in composition mode. Remove the app coupling (`next/navigation`, `@/features/*`, `CmsPageSwitcher`, the hard-coded icon map). Ship a design-system-neutral Tailwind default and an optional `@pagekit/editor-astryx` skin.
+7. **Port your Astryx editor shell as the default "chrome", but behind slots.** Puck runs in composition mode. Remove the app coupling (`next/navigation`, `@/features/*`, `CmsPageSwitcher`, the hard-coded icon map). Ship a design-system-neutral Tailwind default and an optional `@pagekitjs/editor-astryx` skin.
 8. **Make rendering safe for React Server Components** at the React level, with no framework code. Generate a **render config** with no editor-only code, separate from the **editor config**. Use Puck's `react-server` export condition, and keep `slot`/`richtext` field definitions in the render config.
 9. **Version on three layers:** the Puck data model (`migrate()`), component props (per-component `version` + `transformProps` migrations), and the envelope schema (`schemaVersion`).
 10. **Use Bun workspaces + Turborepo and `catalog:` versions.** Build UI packages with **Vite 8 library mode** (CSS pipeline + `preserveModules` + directive preservation) and headless packages with **tsdown**.
@@ -157,7 +157,7 @@ The six attached files (`EditorShell`, `BlocksPanel`, `CanvasStage`, `ComponentI
 ## 3. Goals, non-goals, and guiding principles
 
 **Goals**
-- `bun add @pagekit/core @pagekit/editor @puckeditor/core` (or npm/pnpm/yarn) followed by `<PageEditor/>` gives a working editor with a default block library.
+- `bun add @pagekitjs/core @pagekitjs/editor @puckeditor/core` (or npm/pnpm/yarn) followed by `<PageEditor/>` gives a working editor with a default block library.
 - **Drop a folder in to add a component:** `blocks/hero/{index.tsx, component.yaml}` appears in the editor with no edits to package internals. The same applies to custom field types (`fields/color/{index.tsx, field.yaml}`).
 - **Backend-agnostic:** the package defines *what* persistence must do (`Storage`/`Transport` contracts plus reference adapters). The host platform decides *how*.
 - **Style-isolated:** pagekit CSS never leaks into the host app. Everything is scoped under `.pagekit__root`.
@@ -192,18 +192,18 @@ The six attached files (`EditorShell`, `BlocksPanel`, `CanvasStage`, `ComponentI
                           └───────────────┬────────────────────────────┘
                                           │ discovery: `pagekit generate` | registryFromGlob | explicit
                           ┌───────────────▼────────────────────────────┐
-  @pagekit/core           │ manifest schema (zod) → compiler → Puck    │
+  @pagekitjs/core           │ manifest schema (zod) → compiler → Puck    │
   (isomorphic, RSC-safe)  │ Config | field registry | migrations | types│
                           └──────┬──────────────────────────┬──────────┘
                                  │ editorConfig             │ renderConfig
                   ┌──────────────▼───────────┐   ┌──────────▼──────────────┐
-  @pagekit/editor │ <PageEditor> "use client"│   │ <PageRender> (RSC-safe) │ @pagekit/render
+  @pagekitjs/editor │ <PageEditor> "use client"│   │ <PageRender> (RSC-safe) │ @pagekitjs/render
   (Tailwind,      │ shell, panels, autosave, │   │ resolvePage(), Render   │
    .pagekit__root)│ field-type plugin        │   └──────────┬──────────────┘
                   └──────────────┬───────────┘              │
                                  │ Transport contract       │ Storage contract
                   ┌──────────────▼──────────────────────────▼──────────────┐
-  @pagekit/       │ interfaces + reference adapters (memory, localStorage, │
+  @pagekitjs/       │ interfaces + reference adapters (memory, localStorage, │
   persistence     │ fetchTransport) + createRequestHandler() + contract tests│
                   └──────────────┬──────────────────────────┬──────────────┘
                      ════════════╪══════ package boundary ══╪═══════════════
@@ -223,26 +223,26 @@ pagekit/
 ├─ turbo.json
 ├─ .changeset/
 ├─ tooling/
-│  ├─ tsconfig/            @pagekit/tsconfig (private) – base/react/library presets
-│  ├─ vite-config/         @pagekit/vite-config (private) – shared library-mode config with
+│  ├─ tsconfig/            @pagekitjs/tsconfig (private) – base/react/library presets
+│  ├─ vite-config/         @pagekitjs/vite-config (private) – shared library-mode config with
 │  │                       tailwind → prefixwrap PostCSS chain, preserveModules, directives
-│  ├─ tokens/              @pagekit/tokens (private) – tokens.css: --pagekit-* defaults + @theme inline map
+│  ├─ tokens/              @pagekitjs/tokens (private) – tokens.css: --pagekit-* defaults + @theme inline map
 │  └─ scripts/             release.ts (pack + publish), check-css-scope.ts, emit-schema.ts
 ├─ packages/
-│  ├─ core/            @pagekit/core         – types, defineComponent/defineField/definePlugin,
+│  ├─ core/            @pagekitjs/core         – types, defineComponent/defineField/definePlugin,
 │  │                                           createPagekit(), manifest schema + compiler,
 │  │                                           migrations, envelope types (tsdown)
-│  ├─ persistence/     @pagekit/persistence  – Storage + Transport contracts, memory/localStorage
+│  ├─ persistence/     @pagekitjs/persistence  – Storage + Transport contracts, memory/localStorage
 │  │                                           reference adapters, fetchTransport,
 │  │                                           createRequestHandler(), /testing contract suite (tsdown)
-│  ├─ editor/          @pagekit/editor       – <PageEditor>, EditorLayout + panels (ported shell),
+│  ├─ editor/          @pagekitjs/editor       – <PageEditor>, EditorLayout + panels (ported shell),
 │  │                                           persistence controller, field-type plugin (Vite + Tailwind)
-│  ├─ render/          @pagekit/render       – <PageRender>, resolvePage(), RSC-safe (tsdown)
-│  ├─ blocks/          @pagekit/blocks       – default component library + styles.css (Vite + Tailwind)
-│  ├─ fields/          @pagekit/fields       – default custom fields (Vite + Tailwind)
-│  ├─ cli/             @pagekit/cli          – `pagekit generate|validate|migrate|new` (tsdown, Node+Bun)
-│  ├─ editor-astryx/   @pagekit/editor-astryx – optional Astryx skin (your current chrome)
-│  └─ ai/              @pagekit/ai           – optional Puck AI glue, client side only (later phase)
+│  ├─ render/          @pagekitjs/render       – <PageRender>, resolvePage(), RSC-safe (tsdown)
+│  ├─ blocks/          @pagekitjs/blocks       – default component library + styles.css (Vite + Tailwind)
+│  ├─ fields/          @pagekitjs/fields       – default custom fields (Vite + Tailwind)
+│  ├─ cli/             @pagekitjs/cli          – `pagekit generate|validate|migrate|new` (tsdown, Node+Bun)
+│  ├─ editor-astryx/   @pagekitjs/editor-astryx – optional Astryx skin (your current chrome)
+│  └─ ai/              @pagekitjs/ai           – optional Puck AI glue, client side only (later phase)
 ├─ apps/                   # NOT published – examples, playgrounds, docs
 │  ├─ docs/                Fumadocs or Starlight site
 │  ├─ example-vite-hono/   Vite 8 SPA editor + Hono server implementing Storage (Appendix D)
@@ -295,11 +295,11 @@ pagekit/
 
 ```jsonc
 {
-  "name": "@pagekit/editor",
+  "name": "@pagekitjs/editor",
   "version": "0.1.0",
-  "dependencies": { "@pagekit/core": "workspace:^", "@pagekit/persistence": "workspace:^" },
+  "dependencies": { "@pagekitjs/core": "workspace:^", "@pagekitjs/persistence": "workspace:^" },
   "peerDependencies": { "@puckeditor/core": "catalog:", "react": "^18.2.0 || ^19.0.0", "react-dom": "^18.2.0 || ^19.0.0" },
-  "devDependencies": { "@pagekit/vite-config": "workspace:*", "tailwindcss": "catalog:", "@tailwindcss/postcss": "catalog:",
+  "devDependencies": { "@pagekitjs/vite-config": "workspace:*", "tailwindcss": "catalog:", "@tailwindcss/postcss": "catalog:",
                        "postcss-prefixwrap": "catalog:", "vite": "catalog:", "vitest": "catalog:testing" }
 }
 ```
@@ -345,41 +345,41 @@ pagekit/
 ### 5.1 Entry points at a glance
 
 ```ts
-// @pagekit/core (isomorphic)
+// @pagekitjs/core (isomorphic)
 defineComponent(def)  defineField(def)  definePlugin(def)  defineManifest(obj)
 createPagekit(options)        // → { editorConfig, renderConfig, plugins, categories, migrations, versions, meta }
 compileManifest(manifest, component, hooks?, fieldRegistry)
 migratePage(envelope, kit)
 type PageEnvelope, PageMeta, InferProps<...>
 
-// @pagekit/persistence (isomorphic, no framework imports)
+// @pagekitjs/persistence (isomorphic, no framework imports)
 interface Storage { … }   interface Transport { … }
 memoryStorage()  memoryTransport()  localStorageTransport({ key? })
 fetchTransport({ baseUrl, headers?, fetch? })                   // speaks the reference REST shape (§11.4)
 transportFromStorage(storage)                                   // in-process (SPA demos, tests, Electron…)
 createRequestHandler({ storage, authorize?, basePath?, kit?, hooks? }) : (req: Request) => Promise<Response>
-// @pagekit/persistence/testing
+// @pagekitjs/persistence/testing
 runStorageContract(name, factory)   runTransportContract(name, factory)
 
-// @pagekit/editor ("use client")
+// @pagekitjs/editor ("use client")
 <PageEditor kit transport pageId? initialPage? layout? slots? viewports? permissions? onExit? dictionary? />
 <EditorLayout/> <BlocksPanel/> <OutlinePanel/> <InspectorPanel/> <CanvasStage/> <CanvasToolbar/> <EditorHeader/>
 <PagekitPortalProvider/>  usePortalContainer()                  // scoped portals (§13.5)
 usePagekit (= createUsePuck<KitConfig>())  useSaveStatus()  usePublish()  usePageMeta()  useComponentMeta(name)
 
-// @pagekit/render (RSC-safe)
+// @pagekitjs/render (RSC-safe)
 <PageRender kit page metadata? />    resolvePage(page, kit, { metadata })
 
 // CSS entry points (precompiled, scoped under .pagekit__root)
-"@pagekit/editor/styles.css"  "@pagekit/blocks/styles.css"  "@pagekit/fields/styles.css"
-"@pagekit/blocks/theme.css"   // optional: @theme tokens for the HOST's Tailwind so custom blocks share tokens
+"@pagekitjs/editor/styles.css"  "@pagekitjs/blocks/styles.css"  "@pagekitjs/fields/styles.css"
+"@pagekitjs/blocks/theme.css"   // optional: @theme tokens for the HOST's Tailwind so custom blocks share tokens
 ```
 
 ### 5.2 `defineComponent`, code-first (always available)
 
 ```tsx
 // blocks/hero/index.tsx – code-first, no YAML needed
-import { defineComponent } from "@pagekit/core";
+import { defineComponent } from "@pagekitjs/core";
 
 export default defineComponent({
   name: "Hero",
@@ -424,9 +424,9 @@ The full YAML schema is in §7.
 
 ```tsx
 // pagekit.config.tsx (host app)
-import { createPagekit } from "@pagekit/core";
-import { basicBlocks } from "@pagekit/blocks";
-import { defaultFields } from "@pagekit/fields";
+import { createPagekit } from "@pagekitjs/core";
+import { basicBlocks } from "@pagekitjs/blocks";
+import { defaultFields } from "@pagekitjs/fields";
 import { registry } from "./pagekit.generated";
 
 export const kit = createPagekit({
@@ -438,7 +438,7 @@ export const kit = createPagekit({
   root: {                                    // optional: replace the default root preset
     fields: { theme: { type: "select", options: ["light", "dark"] } },
     // the default root preset already renders the .pagekit__root wrapper (§13.4);
-    // a custom root must keep it: use <PagekitRoot> from @pagekit/blocks
+    // a custom root must keep it: use <PagekitRoot> from @pagekitjs/blocks
     render: ({ children, theme }) => <PagekitRoot theme={theme}>{children}</PagekitRoot>,
   },
   theme: { tokens: { "--pagekit-color-primary": "oklch(0.55 0.2 270)" } },
@@ -460,7 +460,7 @@ export type KitConfig = typeof kit.editorConfig;
 ```tsx
 // fields/color/index.tsx
 "use client";
-import { defineField } from "@pagekit/core";
+import { defineField } from "@pagekitjs/core";
 import { FieldLabel } from "@puckeditor/core";
 import { z } from "zod";
 
@@ -489,7 +489,7 @@ Field UIs render inside Puck's fields panel, which sits inside `.pagekit__root` 
 ### 5.6 `definePlugin`
 
 ```tsx
-import { definePlugin } from "@pagekit/core";
+import { definePlugin } from "@pagekitjs/core";
 export const seoPlugin = definePlugin({
   name: "seo-check",
   puck: { label: "SEO", icon: <SearchCheck />, render: () => <SeoPanel /> }, // passed through to Puck
@@ -522,7 +522,7 @@ export const registry = { components: [Hero, Pricing], fields: [Color] };
 
 ```ts
 // pagekit.registry.ts  (works where the HOST bundler supports import.meta.glob: Vite, Next ≥16.3 Turbopack, Vitest…)
-import { registryFromGlob } from "@pagekit/core/glob";
+import { registryFromGlob } from "@pagekitjs/core/glob";
 
 export const registry = registryFromGlob({
   components: import.meta.glob("./blocks/*/index.tsx", { eager: true }),
@@ -549,9 +549,9 @@ export const registry = registryFromGlob({
 import Hero from "./blocks/hero/index.tsx";
 import * as HeroHooks from "./blocks/hero/hooks.ts";
 import ColorField from "./fields/color/index.tsx";
-import { fromCompiled } from "@pagekit/core/registry";
+import { fromCompiled } from "@pagekitjs/core/registry";
 import type { Slot } from "@puckeditor/core";
-import type { ImageValue } from "@pagekit/fields";
+import type { ImageValue } from "@pagekitjs/fields";
 
 const manifests = { Hero: { name: "Hero", label: "Hero banner", category: "marketing", icon: "sparkles", version: 2,
                             fields: { /* … */ }, defaultProps: { title: "Hello", align: "center" } } } as const;
@@ -559,7 +559,7 @@ const manifests = { Hero: { name: "Hero", label: "Hero banner", category: "marke
 export const registry = fromCompiled({ components: { Hero: [Hero, manifests.Hero, HeroHooks] }, fields: { color: ColorField } });
 
 export type PagekitProps = { Hero: { title: string; align: "left" | "center" | "right"; image: ImageValue | null; content: Slot } };
-declare module "@pagekit/core" { interface Register { props: PagekitProps } }
+declare module "@pagekitjs/core" { interface Register { props: PagekitProps } }
 ```
 
 - **Pros:** works with **any** bundler; static imports keep `"use client"` boundaries correct for RSC; no runtime validation or YAML cost; typed `Data`; errors at build or CI time (`pagekit validate`); reviewable diffs.
@@ -569,10 +569,10 @@ declare module "@pagekit/core" { interface Register { props: PagekitProps } }
 
 Because framework and bundler plugins are out of scope, the docs give **copy-paste recipes** (Appendix D.4):
 - **Any stack:** `"dev": "pagekit generate --watch & vite"` (or Turborepo's `with` sidecar task, or `concurrently`); `"prebuild": "pagekit generate"`.
-- **Vite host:** a ~15-line inline plugin in the host's `vite.config.ts` that calls the CLI's programmatic API (`import { generate, watch } from "@pagekit/cli/api"`) in `buildStart`/`configureServer`.
+- **Vite host:** a ~15-line inline plugin in the host's `vite.config.ts` that calls the CLI's programmatic API (`import { generate, watch } from "@pagekitjs/cli/api"`) in `buildStart`/`configureServer`.
 - **Next host:** call `generate()` at the top of `next.config.ts` in dev (and run `pagekit generate` in `prebuild`).
 
-The CLI exposes a **programmatic API** (`generate`, `watch`, `validate`) precisely so these recipes stay tiny. If demand appears later, `@pagekit/vite` could be published as a *separate, optional* package without changing core.
+The CLI exposes a **programmatic API** (`generate`, `watch`, `validate`) precisely so these recipes stay tiny. If demand appears later, `@pagekitjs/vite` could be published as a *separate, optional* package without changing core.
 
 ### Comparison and recommendation
 
@@ -594,7 +594,7 @@ The CLI exposes a **programmatic API** (`generate`, `watch`, `validate`) precise
 ### 7.1 Example `component.yaml`
 
 ```yaml
-# yaml-language-server: $schema=../../../node_modules/@pagekit/core/schema/component.schema.json
+# yaml-language-server: $schema=../../../node_modules/@pagekitjs/core/schema/component.schema.json
 schemaVersion: 1
 name: Hero                 # unique; defaults to PascalCase(folder name)
 label: Hero banner
@@ -650,7 +650,7 @@ fields:
     getItemSummary: hooks#productSummary
 ```
 
-### 7.2 Zod schema (core of `@pagekit/core/schema`)
+### 7.2 Zod schema (core of `@pagekitjs/core/schema`)
 
 ```ts
 import { z } from "zod";
@@ -853,13 +853,13 @@ export interface PagekitFieldDef<V, O extends object = {}> {
 }
 ```
 
-### 8.3 Default field pack (`@pagekit/fields`)
+### 8.3 Default field pack (`@pagekitjs/fields`)
 
 `color`, `image` (URL, alt and dimensions, plus an optional `Transport.uploadAsset` for uploads), `link` (internal page picker through `Transport.listPages`, external URL, target), `icon` (lucide picker), `spacing` (a 4-side box model using tokens), `date`, `code` (optional, lazy-loaded), `tokenSelect` (design-token picker reading theme tokens), and `responsive<T>` (per-viewport values, Phase 7+).
 
 ---
 
-## 9. Default component library (`@pagekit/blocks`)
+## 9. Default component library (`@pagekitjs/blocks`)
 
 This mirrors the names already in your `ComponentIcons` map so data migrates cleanly. **All blocks are styled with Tailwind v4 utilities driven by `--pagekit-*` token variables, and are compiled and scoped at package build time (§13).**
 
@@ -905,8 +905,8 @@ This mirrors the names already in your `ComponentIcons` map so data migrates cle
 
 ```tsx
 // Any React Server Components host (pseudo-code; concrete Next example in Appendix D.2)
-import { PageRender, resolvePage } from "@pagekit/render";
-import "@pagekit/blocks/styles.css";          // host imports the precompiled, scoped CSS once
+import { PageRender, resolvePage } from "@pagekitjs/render";
+import "@pagekitjs/blocks/styles.css";          // host imports the precompiled, scoped CSS once
 import { kit } from "./pagekit.config";
 
 export default async function PublicPage({ slug }: { slug: string }) {
@@ -935,7 +935,7 @@ Codegen writes `pagekit.generated.render.ts`, which **does not import `fields/*/
 
 ---
 
-## 11. Persistence: contracts and reference adapters (`@pagekit/persistence`)
+## 11. Persistence: contracts and reference adapters (`@pagekitjs/persistence`)
 
 **Scope (v2):** the package defines the **data shape** (envelope), the **two contracts** (`Transport`, `Storage`), **reference adapters** for demos and tests, a **framework-neutral HTTP helper**, and a **contract test suite**. It doesn't ship database drivers or Hono/Next/Express mounting; those are the integrating platform's job (Appendix D).
 
@@ -1034,7 +1034,7 @@ export function createRequestHandler(o: {
 
 ```ts
 // host repo: storage.contract.test.ts
-import { runStorageContract } from "@pagekit/persistence/testing";
+import { runStorageContract } from "@pagekitjs/persistence/testing";
 import { myDrizzleStorage } from "./storage";
 runStorageContract("drizzle-postgres", () => myDrizzleStorage(testDb()));
 // covers: CRUD, slug lookup, revision/ConflictError semantics, publish snapshot isolation, pagination
@@ -1054,7 +1054,7 @@ runStorageContract("drizzle-postgres", () => myDrizzleStorage(testDb()));
 |---|---|---|
 | **Puck data model** | Puck upgrades (e.g. DropZone `zones` → slots) | `migrate(data, config, { migrateDynamicZonesForComponent })` on load. Store `envelope.puck`. |
 | **Component props** | Your block's `version` bumps | `migrations: { [toVersion]: (props) => props }` in `defineComponent` or `hooks.ts`. Applied in sequence from `envelope.components[name]` up to the current version, using `transformProps` / `walkTree`. |
-| **Envelope** | Pagekit storage format changes | `schemaVersion` plus migration functions in `@pagekit/core` (`migratePage`), applied by `resolvePage` and optionally by `createRequestHandler` on read. |
+| **Envelope** | Pagekit storage format changes | `schemaVersion` plus migration functions in `@pagekitjs/core` (`migratePage`), applied by `resolvePage` and optionally by `createRequestHandler` on read. |
 | **Package** | Pagekit releases | SemVer with Changesets. Puck minor bumps are **breaking for us while Puck is 0.x**, so a pagekit minor that widens the Puck peer range includes a migration note. |
 
 ```ts
@@ -1083,7 +1083,7 @@ export function migratePage(page: PageEnvelope, kit: Pagekit): PageEnvelope {
 - Editor chrome, default blocks and built-in fields are styled with **Tailwind CSS v4** (4.3.x).
 - Design tokens are **`--pagekit-*` CSS variables** mapped into Tailwind with `@theme inline`.
 - Each UI package is **precompiled** in its Vite library build with `@tailwindcss/postcss` **followed by** `postcss-prefixwrap`. Every generated selector is wrapped under **`.pagekit__root`**.
-- Consumers import `@pagekit/*/styles.css`. They don't need Tailwind, and nothing leaks into the host page.
+- Consumers import `@pagekitjs/*/styles.css`. They don't need Tailwind, and nothing leaks into the host page.
 
 ### 13.1 How prefixwrap scopes (it wraps, it doesn't rename)
 
@@ -1145,7 +1145,7 @@ export function pagekitLibrary(opts: { entry: Record<string, string>; external?:
       cssCodeSplit: false,
       sourcemap: true,
       rolldownOptions: {
-        external: [/^react($|\/)/, /^react-dom($|\/)/, /^@puckeditor\//, /^@pagekit\//, ...(opts.external ?? [])],
+        external: [/^react($|\/)/, /^react-dom($|\/)/, /^@puckeditor\//, /^@pagekitjs\//, ...(opts.external ?? [])],
         output: { preserveModules: true, preserveModulesRoot: "src" },
       },
     },
@@ -1171,7 +1171,7 @@ CSS entry per package. This is source, so it has no `.pagekit__root` in it:
 @source "./";                                        /* scan only this package's sources */
 @source "../../fields/src";                          /* built-in field UIs rendered in the editor */
 
-@import "@pagekit/tokens";                           /* private workspace pkg tooling/tokens (tokens.css): defaults + @theme inline map, inlined at build */
+@import "@pagekitjs/tokens";                           /* private workspace pkg tooling/tokens (tokens.css): defaults + @theme inline map, inlined at build */
 @import "./puck-bridge.css";                         /* maps --puck-* to --pagekit-* (§13.3) */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 ```
@@ -1203,7 +1203,7 @@ Wrapping it would break the iframe and those overlays, which is why it is blackl
 The Puck canvas is an **iframe with its own document**. The editor's `.pagekit__root` doesn't exist in it, so scoped block CSS would match nothing. Two fixes, both shipped:
 
 1. **The page root renders the wrapper.** The `pageRoot` preset and `<PageRender>` output `<div class="pagekit__root" data-pk-root data-theme="light">…</div>`. The same markup exists in the iframe, the editor preview and on public pages, so styles match everywhere (WYSIWYG).
-2. **Stylesheets reach the iframe** via Puck's default `iframe.syncHostStyles: true`, which mirrors host `<style>` and `<link>` into the frame, including `@pagekit/blocks/styles.css` and the host's own Tailwind output for custom blocks. Editor-chrome CSS is copied too. It is harmless, because chrome selectors don't match content, but wasteful.
+2. **Stylesheets reach the iframe** via Puck's default `iframe.syncHostStyles: true`, which mirrors host `<style>` and `<link>` into the frame, including `@pagekitjs/blocks/styles.css` and the host's own Tailwind output for custom blocks. Editor-chrome CSS is copied too. It is harmless, because chrome selectors don't match content, but wasteful.
    - **Opt-in optimisation:** `createPagekit({ iframe: { syncHostStyles: false, styles: ["/pagekit-blocks.css", "/app.css"] } })` uses the `iframe` override to inject only listed stylesheets. The trade-off is that the host must list its own CSS for custom blocks.
 
 Root tags inside the frame:
@@ -1232,12 +1232,12 @@ Root tags inside the frame:
     3. Optionally add an **`important` build** (`@import "tailwindcss/utilities.css" layer(utilities) important;`). Layered `!important` beats unlayered normal declarations. It ships as `styles.important.css` if needed (Phase 7 decision).
     4. Optionally use Tailwind `prefix(pk)` to avoid class-name collisions with unlayered host classes like `.container`. It is off by default: prefixwrap already gives isolation, and unprefixed classes read better in user docs.
 - **`@property` and `@keyframes` stay global.** Tailwind's `@property --tw-*` registrations match a Tailwind-v4 host's (benign duplicates). Our own keyframes are named `pk-*`.
-- **No-Preflight variant:** hosts wanting inherited typography inside pages can use `@pagekit/blocks/styles.no-preflight.css` (built from the same entry without `preflight.css`).
+- **No-Preflight variant:** hosts wanting inherited typography inside pages can use `@pagekitjs/blocks/styles.no-preflight.css` (built from the same entry without `preflight.css`).
 
 ### 13.7 Tokens and dark mode
 
 ```css
-/* tooling/tokens/tokens.css (imported into each package's entry; published as @pagekit/blocks/theme.css minus defaults) */
+/* tooling/tokens/tokens.css (imported into each package's entry; published as @pagekitjs/blocks/theme.css minus defaults) */
 :root {                                   /* → .pagekit__root after prefixwrap */
   --pagekit-color-bg: oklch(1 0 0);
   --pagekit-color-fg: oklch(0.21 0.02 265);
@@ -1263,7 +1263,7 @@ Root tags inside the frame:
 ### 13.8 Styling user (folder-discovered) blocks
 
 - User blocks are compiled by the **host's** Tailwind (any version) or any CSS approach. They render inside `.pagekit__root`, so pagekit tokens are available as variables.
-- Tailwind-v4 hosts add `@import "@pagekit/blocks/theme.css";` to get the `pk-*` utilities. That file holds only the `@theme inline` map; values come from our scoped CSS.
+- Tailwind-v4 hosts add `@import "@pagekitjs/blocks/theme.css";` to get the `pk-*` utilities. That file holds only the `@theme inline` map; values come from our scoped CSS.
 - The host's Tailwind must scan the blocks folder (automatic detection usually covers it; otherwise add `@source "./src/pagekit"`).
 - Hosts that want their block CSS scoped too can run their own prefixwrap with `.pagekit__root` (Appendix D.5).
 - `pagekit init` scaffolds an example block using `bg-pk-primary text-pk-fg`.
@@ -1279,14 +1279,14 @@ Playwright then checks computed styles for portal content and iframe content (§
 
 ---
 
-## 14. Editor package (`@pagekit/editor`)
+## 14. Editor package (`@pagekitjs/editor`)
 
 ```tsx
 "use client";
-import { PageEditor } from "@pagekit/editor";
-import { fetchTransport } from "@pagekit/persistence";
-import "@pagekit/editor/styles.css";   // scoped chrome CSS (.pagekit__root …)
-import "@pagekit/blocks/styles.css";   // scoped block CSS (also synced into the iframe)
+import { PageEditor } from "@pagekitjs/editor";
+import { fetchTransport } from "@pagekitjs/persistence";
+import "@pagekitjs/editor/styles.css";   // scoped chrome CSS (.pagekit__root …)
+import "@pagekitjs/blocks/styles.css";   // scoped block CSS (also synced into the iframe)
 import { kit } from "./pagekit.config";
 
 export function Edit({ id, role, onExit }: { id: string; role: string; onExit: () => void }) {
@@ -1323,7 +1323,7 @@ export function Edit({ id, role, onExit }: { id: string; role: string; onExit: (
 
 **Internals (ported from your files):**
 - `PageEditor` renders the wrapper, then `<PagekitPortalProvider>`, then `<Puck config={kit.editorConfig} data={…} plugins={kit.plugins} overrides={…} ui={initialUi} iframe dnd={{ behavior: "auto" }} onChange={controller.onChange} metadata={…}>` with `<EditorLayout/>` as children (composition mode).
-- `EditorLayout` is your `EditorShell`. It already uses Tailwind utilities, which now go through our scoped build (classes swap to `pk-*` tokens: `bg-pk-bg`, `border-pk-border`). It has slot props and no Astryx dependency in the default skin. `@pagekit/editor-astryx` provides `AstryxEditorLayout`, your current file with its imports parameterised. Its Tailwind classes are compiled and scoped by the same Vite preset; Astryx's own CSS must either be scoped too or blacklisted and documented (Phase 3 check).
+- `EditorLayout` is your `EditorShell`. It already uses Tailwind utilities, which now go through our scoped build (classes swap to `pk-*` tokens: `bg-pk-bg`, `border-pk-border`). It has slot props and no Astryx dependency in the default skin. `@pagekitjs/editor-astryx` provides `AstryxEditorLayout`, your current file with its imports parameterised. Its Tailwind classes are compiled and scoped by the same Vite preset; Astryx's own CSS must either be scoped too or blacklisted and documented (Phase 3 check).
 - `BlocksPanel` comes from your file. It uses `kit.meta(name)` for label, icon, keywords and thumbnail, honours `categories.other` and `defaultExpanded`, and adds keyboard navigation.
 - `CanvasStage`/`CanvasToolbar` come from your files. The viewport list is a prop, and the initial UI sets `controlsVisible: false` (no effect loop).
 - `InspectorPanel` comes from your file. The Page tab renders `kit.pageMeta` through Puck `AutoField`, bound to the controller's `meta` state, and saves with drafts. The derived-state tab switching and "keep both mounted" behaviour are kept.
@@ -1338,7 +1338,7 @@ export function Edit({ id, role, onExit }: { id: string; role: string; onExit: (
 
 - Puck AI (`@puckeditor/plugin-ai`, `createAiPlugin`) adds a chat to the Plugin Rail, with "assembly" mode (builds pages from your components) and "design" mode (creates components on the fly).
 - It needs a **Puck Cloud API key** and a backend proxy through `@puckeditor/cloud-client` `puckHandler(request, { ai: { context } })`, which is a Web-standard `(Request) → Response` handler. **Mounting it is the host's job.** Pagekit ships no server code (recipe in Appendix D.6).
-- **`@pagekit/ai` (client side only):**
+- **`@pagekitjs/ai` (client side only):**
   - Manifest `ai` keys pass through to the `ComponentConfig.ai` and `field.ai` augmentations that plugin-ai declares.
   - A custom field's `value` schema becomes `ai.schema` (JSON Schema through `z.toJSONSchema` / Standard-Schema converters), so custom field types are AI-fillable.
   - Manifest `description` becomes the default `ai.instructions`.
@@ -1358,7 +1358,7 @@ Tests run under Bun as the package manager and script runner: `bun run test` run
 | Codegen | Vitest + tmp dirs | Folder scan, collisions, missing default export, watch mode, deterministic output; the programmatic API (`generate`/`watch`). |
 | Render | RTL + `react-dom/server` | Every default block renders with default props; `<PageRender>` under the `react-server` condition, asserting editor-only modules **aren't** in the import graph (metafile check). Output contains the `.pagekit__root` wrapper. |
 | Migrations | Vitest + `fixtures/` | Legacy payloads → current. Idempotency. Unknown component handling. |
-| Persistence contracts | `runStorageContract` / `runTransportContract` (exported from `@pagekit/persistence/testing`) | Run against the reference adapters in our CI. **Integrators run the same suites against their own implementations.** |
+| Persistence contracts | `runStorageContract` / `runTransportContract` (exported from `@pagekitjs/persistence/testing`) | Run against the reference adapters in our CI. **Integrators run the same suites against their own implementations.** |
 | HTTP helper | Vitest with `Request` objects | `createRequestHandler` routes, `authorize`, ETag/If-Match, validation errors; `fetchTransport` against the handler (round trip, no framework). |
 | **CSS scope** | `check-css-scope.ts` (PostCSS AST) + Vitest | Every dist selector starts with `.pagekit__root` (except `@keyframes`/`@property`/`@font-face`); no double prefix; Puck selectors not wrapped; Preflight root rules mapped to the wrapper. Snapshot of selector counts to catch bloat. |
 | **CSS behaviour (E2E)** | Playwright | A host page with aggressive global CSS (`button{background:red}` unlayered, a Tailwind-v4 host, a Tailwind-v3 host, Bootstrap) proves: (1) host elements are unchanged after loading pagekit CSS; (2) editor chrome computed styles are correct; (3) **portal content** (dialog, popover, combobox) is styled; (4) **iframe blocks** are styled (`frameLocator`, computed styles); (5) dark theme switches via `data-theme`. |
@@ -1385,13 +1385,13 @@ import { defineConfig } from "tsdown";
 export default defineConfig({
   entry: ["src/index.ts", "src/manifest.ts"],
   format: ["esm", "cjs"], dts: true, sourcemap: true, platform: "neutral", unbundle: true,
-  external: ["react", "react-dom", "@puckeditor/core", /^@pagekit\//],
+  external: ["react", "react-dom", "@puckeditor/core", /^@pagekitjs\//],
 });
 ```
 
 ```ts
 // packages/blocks/vite.config.ts
-import { pagekitLibrary } from "@pagekit/vite-config";  // tooling/vite-config (private workspace pkg)
+import { pagekitLibrary } from "@pagekitjs/vite-config";  // tooling/vite-config (private workspace pkg)
 export default pagekitLibrary({ entry: { index: "src/index.ts", render: "src/render.ts" } });
 // → dist/*.js (ESM, preserved modules), dist/styles.css (scoped), + styles.no-preflight.css (2nd CSS entry)
 ```
@@ -1402,7 +1402,7 @@ export default pagekitLibrary({ entry: { index: "src/index.ts", render: "src/ren
 
 ```jsonc
 {
-  "name": "@pagekit/blocks",
+  "name": "@pagekitjs/blocks",
   "type": "module",
   "sideEffects": ["**/*.css"],
   "exports": {
@@ -1414,7 +1414,7 @@ export default pagekitLibrary({ entry: { index: "src/index.ts", render: "src/ren
     "./package.json": "./package.json"
   },
   "peerDependencies": { "@puckeditor/core": "catalog:", "react": "^18.2.0 || ^19.0.0" },
-  "dependencies": { "@pagekit/core": "workspace:^", "tailwind-merge": "catalog:" },
+  "dependencies": { "@pagekitjs/core": "workspace:^", "tailwind-merge": "catalog:" },
   "devDependencies": { "tailwindcss": "catalog:", "@tailwindcss/postcss": "catalog:", "postcss-prefixwrap": "catalog:", "vite": "catalog:" },
   "files": ["dist", "src/theme.css"]
 }
@@ -1518,7 +1518,7 @@ jobs:
   - Writing components (code-first vs folder plus YAML)
   - Manifest reference (generated from the zod schema, with JSON Schema link)
   - Custom fields (including `ctx.portalContainer`)
-  - **Styling:** Tailwind tokens, `pk-*` utilities, using `@pagekit/blocks/theme.css` in your Tailwind, dark mode, the `.pagekit__root` scope, portals, host CSS conflicts and the `important` build, using pagekit inside a host that runs its own prefixwrap
+  - **Styling:** Tailwind tokens, `pk-*` utilities, using `@pagekitjs/blocks/theme.css` in your Tailwind, dark mode, the `.pagekit__root` scope, portals, host CSS conflicts and the `important` build, using pagekit inside a host that runs its own prefixwrap
   - Editor customisation (slots, skins, plugins, `usePagekit`)
   - Persistence (contracts, reference protocol, contract test suites)
   - Rendering and RSC (framework-neutral)
@@ -1551,8 +1551,8 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 ### Phase 1: Monorepo and core foundations (2 weeks)
 - **Deliverables:**
   - **Bun workspaces + Turborepo** monorepo: root catalogs, `workspace:^` links, `tooling/{tsconfig,vite-config,scripts}`, Vitest, Changesets (`version-packages`, `release.ts`), CI (setup-bun, `--frozen-lockfile`, Turbo cache), publint/attw on packed tarballs.
-  - `@pagekit/core`: types, `defineComponent`/`defineField`/`definePlugin`/`createPagekit`, explicit registry (Option A), manifest zod schema, JSON Schema emit, compiler, field registry (native and fallback modes), editor and render config split.
-  - `@pagekit/render`: `PageRender`, `resolvePage` (without migrations yet).
+  - `@pagekitjs/core`: types, `defineComponent`/`defineField`/`definePlugin`/`createPagekit`, explicit registry (Option A), manifest zod schema, JSON Schema emit, compiler, field registry (native and fallback modes), editor and render config split.
+  - `@pagekitjs/render`: `PageRender`, `resolvePage` (without migrations yet).
 - **Exit criteria:** a YAML component compiles to a Config that `<Puck>` and `<Render>` both accept; `bun run build && bun run test` passes in CI; a canary tarball installs into a fresh npm project and into a fresh Bun project.
 - **Status: done (PR #2).** Notes that affect later phases:
   - Presets are `PagekitRegistry` objects (`{ components, fields, fieldPresets }`), not arrays. Precedence: presets in order, then `registry`, then inline `components`/`fields`.
@@ -1567,8 +1567,8 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 - **Deliverables:**
   - `pagekitLibrary()` Vite preset (Tailwind → prefixwrap) and the `check-css-scope` CI step.
   - Token layer (`--pagekit-*`, `@theme inline`, dark variant).
-  - `@pagekit/blocks` (Layout, Typography, Actions, Media, root preset with the `.pagekit__root` wrapper, presets), with `styles.css`, `styles.no-preflight.css` and `theme.css`.
-  - `@pagekit/fields` (color, image, link, icon, spacing) with portal-aware popovers.
+  - `@pagekitjs/blocks` (Layout, Typography, Actions, Media, root preset with the `.pagekit__root` wrapper, presets), with `styles.css`, `styles.no-preflight.css` and `theme.css`.
+  - `@pagekitjs/fields` (color, image, link, icon, spacing) with portal-aware popovers.
   - Storybook catalogue.
 - **Exit criteria:** every block renders on the server and in the editor at three viewports; the CSS scope check passes; a host page with global CSS is unaffected; visual baselines are captured.
 - **Status: done (PR #3).** Notes that affect later phases:
@@ -1583,14 +1583,14 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 
 ### Phase 3: Editor package, ported shell (2 weeks) — **done (PR #4)**
 - **Deliverables:**
-  - `@pagekit/editor`: `PageEditor` (wrapper + `PagekitPortalProvider`), an `EditorLayout` from your five shell files with Tailwind classes moved to `pk-*` tokens and all overlays portalled to the scoped container.
+  - `@pagekitjs/editor`: `PageEditor` (wrapper + `PagekitPortalProvider`), an `EditorLayout` from your five shell files with Tailwind classes moved to `pk-*` tokens and all overlays portalled to the scoped container.
   - Manifest-driven icons and labels; schema-driven Page tab.
   - Persistence controller (autosave state machine, conflicts, publish) against the `Transport` contract, using `memoryTransport` and `localStorageTransport`.
   - Puck token bridge; Dictionary support.
-  - `@pagekit/editor-astryx` (optional; can slip to Phase 8).
+  - `@pagekitjs/editor-astryx` (optional; can slip to Phase 8).
 - **Exit criteria:** the playground edits and autosaves to localStorage; Playwright smoke tests including portal and iframe styling pass; there are no `@/` or `next/*` imports in any package.
 - **Also delivered (moved in from Phase 2):** image upload through `Transport.uploadAsset` (`AssetStore`, `inlineAssetStore`, `POST /assets` in the reference protocol) and the Transport-backed link page picker (`Transport.listPages`), exposed to field UIs as `ctx.transport`.
-- **Deferred:** `@pagekit/editor-astryx` → Phase 8 (as allowed). Overlay drawer for the left panel below 840px (it folds to the rail only) → Phase 3b. Puck `overrides` restyling of drawer item / action bar / outline beyond the token bridge → Phase 3b.
+- **Deferred:** `@pagekitjs/editor-astryx` → Phase 8 (as allowed). Overlay drawer for the left panel below 840px (it folds to the rail only) → Phase 3b. Puck `overrides` restyling of drawer item / action bar / outline beyond the token bridge → Phase 3b.
 - **Phase 3 notes (for later phases):**
   - `PageEditor` = `.pagekit__root.pagekit__editor` > `PagekitPortalProvider` > `<Puck>` (composition mode, `iframe`, `dnd: auto`, initial `ui` with `controlsVisible:false`) > `EditorLayout`. `layout="puck"` keeps Puck's default UI in the same wrapper.
   - The persistence controller is framework-agnostic (`createPersistenceController`): debounced, strictly serialised saves, JSON-snapshot dedupe (Puck's mount `onChange` is a no-op), revision concurrency with a `conflict` state resolved by `reload()` (remounts Puck via `dataVersion`) or `overwrite()`, `publish()` flushes first. Save status and publish status are separate.
@@ -1605,41 +1605,41 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 - **Inputs:** the design spec [`docs/design/DESIGN.md`](design/DESIGN.md) (landed in Phase 0, based on `docs/design/inspiration/REPORT.md`): light/dark palettes, Inter + JetBrains Mono type scale, 4px spacing, radius scale, a 1440px layout (48px toolbar; ~260px left panel with Insert|Layers that collapses to a 56px rail; ~296px right panel with Properties|Theme; fluid canvas) and control specs. The tokens are already encoded as `--pagekit-ui-*` in `tooling/tokens/editor-ui.css`, separate from the site theme tokens. Phase 3 builds structure with these tokens so this phase is polish, not a rewrite.
 - **Deliverables:**
   - **Pixel-perfect editor chrome** (header, rails, blocks drawer, outline, inspector, canvas toolbar, empty/loading/error states, dark mode) implemented with scoped Tailwind + `--pagekit-*` editor tokens; Puck's own visible UI (`Puck.Fields`, drawer items, outline, action bar, component overlay) restyled through `overrides` (`fields`, `fieldLabel`, `drawerItem`, `componentItem`, `actionBar`, `componentOverlay`, `outline`, `header`) and the `--puck-*` bridge.
-  - **`@pagekit/fields` UI kit replacing every Puck default field UI** via one plugin supplying `overrides.fieldTypes` for `text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external` and `custom` (custom = our frame + label around the user `render`). Shared primitives: `FieldShell` (label, description, required, error, readOnly, reset-to-default), inputs, segmented control, combobox, popover, sortable list (array), collapsible group (object), external picker dialog. All overlays use `usePortalContainer()`.
+  - **`@pagekitjs/fields` UI kit replacing every Puck default field UI** via one plugin supplying `overrides.fieldTypes` for `text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external` and `custom` (custom = our frame + label around the user `render`). Shared primitives: `FieldShell` (label, description, required, error, readOnly, reset-to-default), inputs, segmented control, combobox, popover, sortable list (array), collapsible group (object), external picker dialog. All overlays use `usePortalContainer()`.
   - Keyboard and a11y parity with Puck's defaults (focus order, labels, `aria-*`, array add/remove/reorder by keyboard), inline-edit (`contentEditable`) untouched.
   - Visual regression baselines (Playwright screenshots) against the design comps, per field × state × theme.
 - **Phase 0 evidence:** `overrides.fieldTypes` replaces the whole field including the label for user types, and works nested in `array`/`object` (see spike c). Built-in types receive `children` (Puck's default UI) which we deliberately do not render.
 - **Exit criteria:** no Puck default field UI visible anywhere in the editor; screenshot diffs vs. comps within tolerance; axe clean; all field types usable by keyboard.
 - **Phase 3b notes (as built):**
-  - `@pagekit/fields` exports the built-in kit (`builtinFields`: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `RadioField`, `ArrayField`, `ObjectField`, `ExternalField`, `RichtextField`) plus `FieldShell`, `humanize`, `validate`/`fieldRules` (rules from `metadata.pagekit`: required, pattern, maxLength, min/max, description, unit, disabled), `Modal`, and the contexts `SubFieldProvider` (how array/object render children), `FieldPortalProvider`, `FieldErrorsProvider`, `FieldNameProvider`. The components are plain React (no Puck import), so they are usable and testable without an editor.
-  - `@pagekit/editor`'s `createFieldTypesPlugin` maps every built-in type plus `custom` (our frame around the user's `render`; Puck honours `fieldTypes.custom` at runtime although its type omits it) and keeps the pagekit registry types, all framed by `FieldShell`. Nested fields go through Puck's public `AutoField`, which swaps in its own `id` and drops `name`, so the prop path travels via `FieldNameProvider` (humanised labels for nested fields use the key). `<PageEditor fieldUI="puck">` restores Puck's field UIs.
+  - `@pagekitjs/fields` exports the built-in kit (`builtinFields`: `TextField`, `TextareaField`, `NumberField`, `SelectField`, `RadioField`, `ArrayField`, `ObjectField`, `ExternalField`, `RichtextField`) plus `FieldShell`, `humanize`, `validate`/`fieldRules` (rules from `metadata.pagekit`: required, pattern, maxLength, min/max, description, unit, disabled), `Modal`, and the contexts `SubFieldProvider` (how array/object render children), `FieldPortalProvider`, `FieldErrorsProvider`, `FieldNameProvider`. The components are plain React (no Puck import), so they are usable and testable without an editor.
+  - `@pagekitjs/editor`'s `createFieldTypesPlugin` maps every built-in type plus `custom` (our frame around the user's `render`; Puck honours `fieldTypes.custom` at runtime although its type omits it) and keeps the pagekit registry types, all framed by `FieldShell`. Nested fields go through Puck's public `AutoField`, which swaps in its own `id` and drops `name`, so the prop path travels via `FieldNameProvider` (humanised labels for nested fields use the key). `<PageEditor fieldUI="puck">` restores Puck's field UIs.
   - Select = button + listbox popover (type-ahead, Home/End), radio = segmented control for ≤4 short options else a radio list (roving tabindex), number = unit suffix, ↑/↓ ±step (Shift ×10), drag-to-scrub on the label, array = divider rows with grip, summary, kebab (duplicate/delete), expand-to-edit, Alt+↑/↓ and drag reorder, min/max; external = summary + Choose… modal (search, table, `mapProp`/`mapRow`/`getItemSummary`, legacy `adaptor`). Errors: invalid values show immediately, "Required" after blur; the Page tab passes its localised messages via `FieldErrorsProvider`.
   - Richtext keeps Puck's TipTap editor inside our frame (restyled via `[data-pk-richtext]`); replacing the editor engine is out of scope. Slot fields have no sidebar UI; slot chrome = restyled empty drop zones ("Drag a block here", dashed accent) and the line placeholder.
   - Chrome: `createChromePlugin` overrides `actionBar` (our toolbar; Puck renders it inside the iframe outside any pagekit element, so it brings its own `.pagekit__root` + theme), `fieldLabel` and `fields`. `src/chrome.css` restyles hashed Puck classes by prefix and is **unlayered** on purpose (Puck's CSS is unlayered and beats any `@layer` rule). Insert rows show a lifted accent card while dragging.
   - Narrow screens: below 840px the left panel opens as an overlay next to the rail (backdrop, Escape, rail toggle; hidden backdrop while dragging so drops reach the canvas). Fixed: Puck's root drops to `height:auto` below its breakpoint, collapsing the shell.
   - WCAG AA: `bun run check:contrast` checks text (4.5:1) and control-border/accent (3:1) pairs in light and dark; light tertiary, both input borders and dark danger were adjusted (DESIGN.md §2 updated).
   - Visual baselines: `apps/catalogue/fields.html` gallery × `field-states.visual.spec.ts` = 8 types × 5 states × 2 themes (80 shots), plus the playground shell (regenerated for the new tokens) and a narrow-overlay shot.
-- **Deferred from 3b:** reset-to-default in `FieldShell` (Puck doesn't pass component defaults to field overrides; needs a config lookup) → Phase 6b; axe audit in CI → Phase 7 (keyboard/ARIA covered by unit + E2E tests); `@pagekit/editor/fonts.css` → not shipped (hosts load Inter/JetBrains Mono; stacks fall back); per-state baselines for the pagekit custom fields (color, image, link, icon, spacing) → Phase 6b with the advanced fields; `drawerItem`/`outline`/`componentOverlay` overrides beyond CSS (our Insert panel renders its own rows; outline + overlay are restyled via tokens/CSS) → Phase 8 if needed.
+- **Deferred from 3b:** reset-to-default in `FieldShell` (Puck doesn't pass component defaults to field overrides; needs a config lookup) → Phase 6b; axe audit in CI → Phase 7 (keyboard/ARIA covered by unit + E2E tests); `@pagekitjs/editor/fonts.css` → not shipped (hosts load Inter/JetBrains Mono; stacks fall back); per-state baselines for the pagekit custom fields (color, image, link, icon, spacing) → Phase 6b with the advanced fields; `drawerItem`/`outline`/`componentOverlay` overrides beyond CSS (our Insert panel renders its own rows; outline + overlay are restyled via tokens/CSS) → Phase 8 if needed.
 
 ### Phase 4: Discovery tooling (1.5 weeks) — status: done (PR #6)
 - **Deliverables:**
-  - `@pagekit/cli`: `generate [--watch]`, `validate` (CI), `new block|field`, and the programmatic API (`@pagekit/cli/api`).
+  - `@pagekitjs/cli`: `generate [--watch]`, `validate` (CI), `new block|field`, and the programmatic API (`@pagekitjs/cli/api`).
   - Split editor and render registries plus generated types.
   - `registryFromGlob` (host passes `import.meta.glob`) and `registryFromContext`.
   - **Recipes only** for Vite/Next wiring (Appendix D.4); no bundler plugins are published.
 - **Exit criteria:** adding `src/pagekit/blocks/pricing/{index.tsx,component.yaml}` makes the block appear in the running example apps **without editing any file** (codegen watch). A bad manifest fails `pagekit validate` with a file:line message.
 - **Phase 4 notes (as built):**
-  - `@pagekit/cli`: `generate [--watch] [--check]`, `validate`, `new block <Name> [--format yaml|json|ts]`, `new field <type>`; config `pagekit.config.{ts,mts,mjs,js,json}` (`dirs`, `out`, `renderOut`, `knownFieldTypes`, `knownComponents`, `importExtension`); programmatic API `@pagekit/cli/api` (`generate`, `validate`, `check`, `watch`, `loadConfig`, `defineConfig`, `newBlock`, `newField`). `fast-glob` dropped (plain `readdir`).
+  - `@pagekitjs/cli`: `generate [--watch] [--check]`, `validate`, `new block <Name> [--format yaml|json|ts]`, `new field <type>`; config `pagekit.config.{ts,mts,mjs,js,json}` (`dirs`, `out`, `renderOut`, `knownFieldTypes`, `knownComponents`, `importExtension`); programmatic API `@pagekitjs/cli/api` (`generate`, `validate`, `check`, `watch`, `loadConfig`, `defineConfig`, `newBlock`, `newField`). `fast-glob` dropped (plain `readdir`).
   - Discovery: `blocks/<folder>/index.{tsx,ts,jsx,js}` + one of `component.{yaml,yml,json,ts,mts,js}` (+ `hooks.ts`), code-first folders (no manifest: default-export `defineComponent`), `fields/<type>/index.tsx` (folder name = field type). `_folders` ignored.
   - Validation with `file:line:col` (YAML/JSON via the `yaml` CST): schema, parse errors, unknown field types, `hooks#name` without a matching export (static export scan), duplicate names, missing default export, field folder/type mismatch, `slot.allow/disallow` names (warning, error once `knownComponents` is set). `component.ts` manifests are imported and validated when the runtime can load TS (Bun, Node ≥ 22.18); otherwise a warning and `createPagekit` validates at runtime.
   - Output: `pagekit.generated.ts` (editor: blocks + hooks + fields, `manifests`, `registry`, `PagekitProps` with literal unions for select/radio, `Slot`, arrays/objects, and `FieldValue<typeof F>` for discovered fields) and `pagekit.generated.render.ts` (no field UIs; use with `unknownFieldTypes: "ignore"`). Deterministic; files are rewritten only on change. `--watch` keeps the last good output while a manifest is broken.
-  - Core: `PagekitRegistry.manifests` (`ManifestSource[]`, compiled by `createPagekit` after all field types are known), `CompileContext.unknownFieldTypes`, and `@pagekit/core/glob` (`registryFromGlob`, `registryFromContext`, `GlobRegistryError`).
+  - Core: `PagekitRegistry.manifests` (`ManifestSource[]`, compiled by `createPagekit` after all field types are known), `CompileContext.unknownFieldTypes`, and `@pagekitjs/core/glob` (`registryFromGlob`, `registryFromContext`, `GlobRegistryError`).
   - Recipes: `docs/recipes/` (any stack, Vite, Next, Bun, glob/require.context). The Vite recipe is live in `apps/playground` (host block `feature-list` + host field `rating`); `codegen.spec.ts` adds a block folder to the running dev server and sees it in the Insert panel (exit criterion). `bun run check:codegen` (CI) validates under Node and checks freshness under Bun.
-- **Deferred from 4:** `declare module "@pagekit/core" { interface Register }` augmentation for typed `Data` (core has no `Register` yet) → Phase 6 with versioning; Next recipe exercised end-to-end in `example-next` → Phase 5; better messages for zod union failures (currently "Invalid input" at the field path, with the right line) → Phase 7 docs/DX.
+- **Deferred from 4:** `declare module "@pagekitjs/core" { interface Register }` augmentation for typed `Data` (core has no `Register` yet) → Phase 6 with versioning; Next recipe exercised end-to-end in `example-next` → Phase 5; better messages for zod union failures (currently "Invalid input" at the field path, with the right line) → Phase 7 docs/DX.
 
 ### Phase 5: Persistence contracts and reference adapters (1.5 weeks) — status: done (PR #7)
 - **Deliverables:**
-  - `@pagekit/persistence`: envelope schema, `Transport`/`Storage`, error classes, `memoryStorage`, `transportFromStorage`, `fetchTransport`, `createRequestHandler` (Web `Request`/`Response`, `authorize` required), and `runStorageContract`/`runTransportContract`.
+  - `@pagekitjs/persistence`: envelope schema, `Transport`/`Storage`, error classes, `memoryStorage`, `transportFromStorage`, `fetchTransport`, `createRequestHandler` (Web `Request`/`Response`, `authorize` required), and `runStorageContract`/`runTransportContract`.
   - The **example apps** (private) implement them: `example-vite-hono` (Hono + SQLite/Drizzle Storage) and `example-next` (route handler + RSC page).
 - **Exit criteria:** E2E edit → autosave → publish → public page in both example apps; contract suites pass against the reference and example Storage implementations; the conflict test passes.
 - **Phase 5 notes (as built):**
@@ -1648,7 +1648,7 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - Errors carry `code` + `status`; `XError.is(e)` works across duplicate package copies (the editor uses it); new `ForbiddenError`, `ValidationError` (with `issues`), `errorFromStatus`.
   - `createRequestHandler`: body validation (400 + issues), `If-Match` must agree with the body revision, `ETag`/`Location`, 405 + `Allow`, 413 (`maxBodyBytes`, default 5 MB), 500 without leaking messages (`onError`), `authorize(req, action, id)` with actions `read|write|publish|delete|upload|view` and `{ userId }` → `updatedBy`/`published.by`, `hooks.beforeSave/beforePublish/afterPublish`, and `GET {base}/published/:slug…` (nested slugs) for public reads. `fetchTransport` takes dynamic `headers()` and `credentials`; `fetchPublished()` is the public client.
   - Reference adapters: `memoryStorage` (monotonic clock, unique slugs, safe ids next to seeds), shared helpers `listPages`, `newEnvelope`, `clock` for host adapters.
-  - Contract suites (`@pagekit/persistence/testing`): `runStorageContract` (11 cases incl. a 5-way concurrent write race) and `runTransportContract` (5 cases). Green against `memoryStorage`, `transportFromStorage`, `fetchTransport ↔ createRequestHandler`, `localStorageTransport`, the Drizzle/libSQL Storage (example-vite-hono, also through the Hono app) and the JSON-file Storage (example-next).
+  - Contract suites (`@pagekitjs/persistence/testing`): `runStorageContract` (11 cases incl. a 5-way concurrent write race) and `runTransportContract` (5 cases). Green against `memoryStorage`, `transportFromStorage`, `fetchTransport ↔ createRequestHandler`, `localStorageTransport`, the Drizzle/libSQL Storage (example-vite-hono, also through the Hono app) and the JSON-file Storage (example-next).
   - `apps/example-vite-hono` (host code): Hono app mounting the handler at `/api`, demo bearer auth, Drizzle + libSQL Storage with conditional `UPDATE … WHERE revision = ?`, disk `AssetStore` served at `/uploads`, SSR public pages (`renderToString(<PageRender>)`), Vite SPA editor at `/edit`, Bun entry.
   - `apps/example-next` (host code): Next 16 App Router; one catch-all route handler for the protocol, `/edit` (RSC page list + client create form), `/edit/[id]` (client `PageEditor`), `(site)/[[...slug]]` RSC public pages with `generateMetadata`; JSON-file Storage per process.
   - E2E (shared flows in `tooling/e2e/persistence-flows.ts`, run by both apps): edit text + insert → autosave → public page still 404 → publish → public page server-rendered with the edit → later drafts don't leak; two-tab conflict → Reload / Overwrite bar → Reload shows the other version → saving resumes. Plus uploads (Hono) and route-handler auth/validation/nested slugs (Next).
@@ -1659,11 +1659,11 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 - **Deliverables:** envelope versioning, `migratePage`, per-component migrations, `pagekit migrate --dry-run` (runs against any `Storage`), `MissingComponent` handling, and a legacy importer with fixtures. **Moved in:** revision history, kit-aware prop validation on save, migrate-on-read in the handler, nested `serverTransform`s, the typed `Register` interface.
 - **Exit criteria:** all legacy fixtures migrate idempotently and render identically to golden screenshots.
 - **Phase 6 notes (as built):**
-  - `@pagekit/core`: `migratePage` / `migratePageWithReport(page, kit, { puck })` = envelope upgrade (schemaVersion-less payloads → v1; `ENVELOPE_UPGRADES` table for future versions; unknown versions throw) → Puck `migrate` (only when needed: `zones`, legacy root shape, or explicit options; imported from the server-safe `@puckeditor/core/rsc` entry so core never loads dnd-kit) → per-component `migrations[v]` from the recorded version up to `kit.versions` (ids preserved, slots walked by a config-independent tree walker). Draft and the published snapshot migrate from their own versions (`published.components`, new optional envelope field written by `publish`). Pure; returns the same object when nothing changes (idempotency is a test). `createPagekit` rejects migration keys outside `2..version`.
+  - `@pagekitjs/core`: `migratePage` / `migratePageWithReport(page, kit, { puck })` = envelope upgrade (schemaVersion-less payloads → v1; `ENVELOPE_UPGRADES` table for future versions; unknown versions throw) → Puck `migrate` (only when needed: `zones`, legacy root shape, or explicit options; imported from the server-safe `@puckeditor/core/rsc` entry so core never loads dnd-kit) → per-component `migrations[v]` from the recorded version up to `kit.versions` (ids preserved, slots walked by a config-independent tree walker). Draft and the published snapshot migrate from their own versions (`published.components`, new optional envelope field written by `publish`). Pure; returns the same object when nothing changes (idempotency is a test). `createPagekit` rejects migration keys outside `2..version`.
   - Unknown components: `migratePage` keeps and reports them; `resolvePage` drops them by default (`missing: "drop" | "keep"`, `onMissing` logs once per type); the editor shows a `MissingComponent` placeholder (overridable via `missingComponent`) through `withMissingComponents(config, data)` (hidden category, props kept, deletable).
   - `validatePage(data, kit)`: manifest rules (required, maxLength, pattern), number min/max, select/radio options, array min/max, nested arrays/objects, custom field `value` Standard Schemas (sync or async), root fields; unknown types are issues only with `allowMissing: false`. Fallback-compiled fields keep `pagekitType` so validation finds the definition.
   - Nested `serverTransform`s: `kit.serverTransforms[Component]` keys are paths (`image`, `items[].image`, `media.poster`) and `root`; `transformAtPath` applies them.
-  - Typed `Register`: `@pagekit/core` exports `Register`, `RegisteredProps`, `PagekitNode`, `PagekitData`, `TypedPageEnvelope`. `pagekit generate` augments it (`register: false` opts out; `register.extend: ["@pagekit/blocks#BasicBlocksProps"]` adds preset props; `@pagekit/blocks` exports `BasicBlocksProps`). A CLI test type-checks a consumer with `@ts-expect-error` cases.
+  - Typed `Register`: `@pagekitjs/core` exports `Register`, `RegisteredProps`, `PagekitNode`, `PagekitData`, `TypedPageEnvelope`. `pagekit generate` augments it (`register: false` opts out; `register.extend: ["@pagekitjs/blocks#BasicBlocksProps"]` adds preset props; `@pagekitjs/blocks` exports `BasicBlocksProps`). A CLI test type-checks a consumer with `@ts-expect-error` cases.
   - Persistence: `Transport.saveDraft/publish` carry `components` (the editor sends `kit.versions`, so a migrated draft is never migrated twice); optional `Storage.history/getRevision` and `Transport.history/getRevision` (`RevisionInfo { revision, kind: create|draft|publish, at, by, title }`, `RevisionSnapshot` adds data/meta/components); `memoryStorage` keeps history (`historyLimit`, default 100; 0 disables). Contract suites gained "publish snapshots component versions", "history" (storage) and "history follows the editor's writes" (transport). `createRequestHandler({ kit })` migrates on read (`GET` page, published, revisions; read repair, nothing written) and validates draft/publish bodies (400 + `issues`; `rejectUnknownComponents` optional); routes `GET /pages/:id/revisions` and `/revisions/:rev`.
   - Editor: `PageEditor` migrates on load (`migrate={false}` opts out) and sends kit versions; header **Revision history** dialog (newest first, load more, Restore → migrate the snapshot, `controller.replace()`, autosave as a new revision; history is never rewritten).
   - CLI: `pagekit migrate --storage <module> --kit <module> [--dry-run|--check]` pages through any Storage, prints per-page reports, saves migrated drafts at the current revision (conflicts reported, not overwritten), leaves published snapshots to migrate-on-read. `pagekit import --legacy <dir> --importer <module>` runs `importLegacyPage` → `migratePage` → Storage (re-publishes the legacy live version, then puts the newer draft on top). Modules: default or named export, factories are called; TS modules need Bun or Node ≥ 22.18.
@@ -1673,11 +1673,11 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 - **Deferred from 6:** real legacy payloads from the previous app (the fixtures are synthetic; drop real ones into `fixtures/legacy/` and extend `importer.mjs`); history diff view and per-revision preview → Phase 8; history persistence in example-next's JSON-file storage (in-memory only); per-node versions (`props._v`) → only if cross-page copy/paste or templates land; validating custom field values in the examples' handlers (they use the render kit, so image/link/icon values are not schema-checked server side) → hosts that need it pass the editor kit.
 
 ### Phase 6b (v3): Advanced fields and extended block library (3–4 weeks) — status: done (PR #9)
-- **Advanced fields** (`@pagekit/fields`, built on the Phase 3b primitives, each with manifest `type`, options schema, value schema, docs and tests): `color` (tokens + custom, alpha, swatches), `spacing` (box model: margin/padding per side, linked values, token steps), `typography` (family, size, weight, line-height, letter-spacing, token presets), `media`/`image` (upload through `Transport.uploadAsset`, alt text, focal point, URL fallback), `link` (internal page via `Transport.listPages`, external URL, anchor, target/rel), `icon` (lucide picker with search), `responsive` (wrapper making any field per-breakpoint, keyed by theme breakpoints), `code` (lightweight editor, language option; lazy-loaded), `date` (date/datetime, locale-aware).
-- **Extended blocks** (`@pagekit/blocks`): hero, cards, grid/columns, image, video (embed + file), accordion, tabs, testimonial, pricing, nav/header, footer, form (fields + submit action contract, no backend), plus section/container/spacer/divider, button group, logo cloud, stats, CTA, FAQ. All blocks token-driven (no hard-coded colors), responsive via the `responsive` field, RSC-safe render, interactive parts isolated in small `"use client"` islands.
+- **Advanced fields** (`@pagekitjs/fields`, built on the Phase 3b primitives, each with manifest `type`, options schema, value schema, docs and tests): `color` (tokens + custom, alpha, swatches), `spacing` (box model: margin/padding per side, linked values, token steps), `typography` (family, size, weight, line-height, letter-spacing, token presets), `media`/`image` (upload through `Transport.uploadAsset`, alt text, focal point, URL fallback), `link` (internal page via `Transport.listPages`, external URL, anchor, target/rel), `icon` (lucide picker with search), `responsive` (wrapper making any field per-breakpoint, keyed by theme breakpoints), `code` (lightweight editor, language option; lazy-loaded), `date` (date/datetime, locale-aware).
+- **Extended blocks** (`@pagekitjs/blocks`): hero, cards, grid/columns, image, video (embed + file), accordion, tabs, testimonial, pricing, nav/header, footer, form (fields + submit action contract, no backend), plus section/container/spacer/divider, button group, logo cloud, stats, CTA, FAQ. All blocks token-driven (no hard-coded colors), responsive via the `responsive` field, RSC-safe render, interactive parts isolated in small `"use client"` islands.
 - **Exit criteria:** every block renders server-side and in the editor at three viewports and both themes; each field has unit + interaction tests and screenshots; bundle/CSS budgets respected.
 - **Phase 6b notes (as built):**
-  - Value shapes + pure CSS helpers moved to `@pagekit/core` (`values.ts`: `colorCss`, `spacingStyle`, `typographyStyle`/`TYPE_PRESETS`, `responsiveVars`/`valueAt`/`BREAKPOINTS` (640/768/1024), `gradientCss`, `shadowCss`, `focalPosition`, `linkProps`/`isSafeHref`, `formatDate`) so blocks render field values on the server without importing editor UI. Reference: [docs/reference/fields.md](reference/fields.md), [docs/reference/blocks.md](reference/blocks.md).
+  - Value shapes + pure CSS helpers moved to `@pagekitjs/core` (`values.ts`: `colorCss`, `spacingStyle`, `typographyStyle`/`TYPE_PRESETS`, `responsiveVars`/`valueAt`/`BREAKPOINTS` (640/768/1024), `gradientCss`, `shadowCss`, `focalPosition`, `linkProps`/`isSafeHref`, `formatDate`) so blocks render field values on the server without importing editor UI. Reference: [docs/reference/fields.md](reference/fields.md), [docs/reference/blocks.md](reference/blocks.md).
   - Fields: new `typography`, `responsive` (wraps any field config via `SubFieldProvider`; Base + SM/MD/LG overrides, inherited value shown, "Clear override"), `code` (lazy chunk, gutter, Tab/Shift-Tab, auto-indent), `date` (date or ISO datetime with offset, Intl preview), `gradient` (linear/radial, angle, 2–8 stops, token colours), `shadow` (tokens or custom layer, alpha colour). Upgrades: `color` tokens (`token:<name>`) + alpha, `spacing` unlink + `auto` margins + step subset, `image` focal point (pointer + keyboard), `link` anchor/title/rel (`noopener noreferrer` added for new tabs by `linkProps`), `icon` keyboard grid. New UI primitives: `Segmented`, `MiniSelect`, `SubRow`.
   - The `media` type is the upgraded `image` field (no separate alias); video stays a URL (YouTube/Vimeo/file) on the `Video` block.
   - Reset to default: `FieldShell` renders a reset button from `FieldResetProvider`; `createFieldTypesPlugin({ config })` supplies it for top-level props from the selected component's `defaultProps`, PageSettings from `pageMeta` defaults. Nested paths get none (explicitly, so nested shells never inherit the parent's).
@@ -1687,13 +1687,13 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 - **Deferred from 6b:** responsive variants for spacing/typography inside blocks (the field supports any type; blocks use it for columns only so far); multi-layer shadows UI (schema allows 4 layers, UI edits one); a richer code editor (syntax highlighting) if needed; theme-driven breakpoints and token lists → Phase 6c (theme builder); Tabs panels as slots (Puck array-of-slots) → revisit with Puck 0.24.
 
 ### Phase 6c (v3): Theme builder (2–3 weeks) — **done**
-- **Token model** (`@pagekit/core/theme`): a Zod-validated `Theme` JSON (`schemaVersion`, `colors` (semantic + palette, light/dark), `typography` (families, scale, weights, line-heights), `spacing` scale, `radius`, `shadows`, `breakpoints`), exported as JSON Schema. Maps 1:1 to `--pagekit-*` CSS variables; `themeToCss(theme)` emits a scoped `:root { … }` / `[data-theme=dark]` block that hosts can inline (no rebuild, consistent with `@theme inline`).
+- **Token model** (`@pagekitjs/core/theme`): a Zod-validated `Theme` JSON (`schemaVersion`, `colors` (semantic + palette, light/dark), `typography` (families, scale, weights, line-heights), `spacing` scale, `radius`, `shadows`, `breakpoints`), exported as JSON Schema. Maps 1:1 to `--pagekit-*` CSS variables; `themeToCss(theme)` emits a scoped `:root { … }` / `[data-theme=dark]` block that hosts can inline (no rebuild, consistent with `@theme inline`).
 - **Editor:** a Theme panel (plugin rail entry) editing tokens live with preview in the iframe, contrast checks, reset per token, and **export/import as JSON** (file + clipboard), validated with the schema.
 - **Rendering:** the theme is stored with the site (new optional `Storage`/`Transport` methods `getTheme`/`saveTheme`, or in page envelope `meta.theme` for single-page hosts) and applied by `<PageRender theme>`; blocks and advanced fields reference tokens (color/spacing/typography fields offer token values first).
 - **Breakpoints** drive editor viewports and the `responsive` field.
 - **Exit criteria:** editing a token updates the canvas instantly; exported JSON re-imports identically; a published page renders with the saved theme with no editor code; contract tests cover theme persistence.
 - **Phase 6c notes:**
-  - `Theme` (`schemaVersion: 1`) lives in `@pagekit/core` (main entry; the JSON Schema ships as `schema/theme.schema.json`). Palette tokens = the 11 semantic colours per mode; typography = 3 stacks + heading family/weight + base size; spacing = one unit (steps × unit); see `docs/reference/theme.md`.
+  - `Theme` (`schemaVersion: 1`) lives in `@pagekitjs/core` (main entry; the JSON Schema ships as `schema/theme.schema.json`). Palette tokens = the 11 semantic colours per mode; typography = 3 stacks + heading family/weight + base size; spacing = one unit (steps × unit); see `docs/reference/theme.md`.
   - Applied via render metadata (`pagekitTheme`): `PageRender siteTheme` → `pageRoot` → `PagekitRoot siteTheme` (inline variables for the page's mode; page `tokens` overrides still win). The editor passes the live theme the same way, plus `pagekitPreviewMode` while the Theme tab previews the other colour set.
   - Persistence: optional `getTheme`/`saveTheme` on `Storage` and `Transport` (revision concurrency, one theme per storage), `/theme` routes, `fetchSiteTheme`, `localStorageTransport` support; Drizzle (`site_theme` row) and Next file (sidecar JSON) adapters pass the contract; both example hosts render public pages with the saved theme.
   - Breakpoints drive the editor's tablet viewport (= md) and the responsive field's labels. Prebuilt block CSS keeps the default 640/768/1024 media queries; hosts compiling Tailwind get theme breakpoints from `themeToTailwind`.
@@ -1708,7 +1708,7 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 - **Exit criteria:** size budgets met (JS and CSS); axe checks clean; no host-CSS leakage in either direction in the matrix; no high-severity findings.
 
 - **Phase 7 notes:**
-  - **CSS host matrix** (`apps/catalogue/e2e/host-matrix.spec.ts`, hosts built by `scripts/build-hosts.mjs`) covers no host, Tailwind v3 (unlayered), Tailwind v4 (layered), Bootstrap 5 and a hostile unlayered global sheet. It compares computed styles of every element against the no-host baseline (inward) and every host element with and without pagekit CSS in both load orders (outward). Result: the standard build is clean under layered hosts (Tailwind v4). Unlayered hosts leak about 90 (Tailwind v3), 150 (Bootstrap) and 330 (global) properties. **Decision: ship `@pagekit/blocks/styles.important.css`**, which is clean under all of them. It combines `!important` utilities, unlayered scoped Preflight, base and prose, and a small inherit-reset. The scope element now pins its inherited text styles in every build. See `docs/guides/css-hosts.md`.
+  - **CSS host matrix** (`apps/catalogue/e2e/host-matrix.spec.ts`, hosts built by `scripts/build-hosts.mjs`) covers no host, Tailwind v3 (unlayered), Tailwind v4 (layered), Bootstrap 5 and a hostile unlayered global sheet. It compares computed styles of every element against the no-host baseline (inward) and every host element with and without pagekit CSS in both load orders (outward). Result: the standard build is clean under layered hosts (Tailwind v4). Unlayered hosts leak about 90 (Tailwind v3), 150 (Bootstrap) and 330 (global) properties. **Decision: ship `@pagekitjs/blocks/styles.important.css`**, which is clean under all of them. It combines `!important` utilities, unlayered scoped Preflight, base and prose, and a small inherit-reset. The scope element now pins its inherited text styles in every build. See `docs/guides/css-hosts.md`.
   - **`prefix()`**: not used (scoping plus `pk-*` tokens already isolate). **`syncHostStyles: false`**: `PageEditor canvasStyles` prunes mirrored host CSS from the canvas iframe and can inject stylesheets.
   - **axe in CI**: covers catalogue pages (light and dark), the field gallery and the editor shell (selection, layers, theme, page tabs). Fixes: light `muted-fg` darkened (4.5:1 on `muted`, added to `CONTRAST_PAIRS`), `--pagekit-ui-accent-text`/`-strong` tokens for accent text and filled buttons, dark `ui-success`, LogoCloud/CTA opacity, tabpanel ids/`aria-controls`, and the empty-list role. Exemptions: disabled gallery states (WCAG inactive UI) and Puck's Outline `nested-interactive` (upstream).
   - **One `.pagekit__root`** on public pages: roots marked `RENDERS_SCOPE` (`pageRoot`) make `PageRender` skip its wrapper (`wrap` is now auto). Kit tokens reach the root through metadata.
@@ -1728,10 +1728,10 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - **`create-pagekit`**: a zero-dependency scaffolder with a Vite + React template on the umbrella package (editor, public view, localStorage transport). `check:template` scaffolds inside the repo and typechecks and builds it against the workspace in CI. This check already caught a template bug.
   - **Release workflow**: `release.yml` runs the Changesets "Version Packages" PR (`changeset version && bun install`). Its publish step runs `bun pm pack`, then fails if the packed manifest still contains `workspace:`/`catalog:` ranges, then runs `npm publish <tgz>`. Auth uses npm trusted publishing (OIDC, `id-token: write`, `npm` environment, npm ≥ 11.5.1) with provenance. **It is dry-run only** (`release:dry`), and CI runs the same dry run on every PR. `RELEASING.md` lists the npm org and trusted-publisher setup.
   - **History compare/preview**: `diffPages` (core) matches nodes by id and reports added, removed, changed (with prop names) and moved nodes, ignoring sibling shifts and slot contents, plus root and meta keys. The History panel's **Compare** shows the changes since a revision and a read-only `<Render>` preview. Both are covered in the persistence flow of both example apps.
-- **Not done in Phase 8 (future work, Phase 9):** `@pagekit/ai`, the optional `@pagekit/editor-astryx` skin, a hosted docs deployment (Pages), the first real `0.1.0-beta` publish (needs the npm setup in `RELEASING.md`), and migrating your production app onto the published packages (the exit criterion).
+- **Not done in Phase 8 (future work, Phase 9):** `@pagekitjs/ai`, the optional `@pagekitjs/editor-astryx` skin, a hosted docs deployment (Pages), the first real `0.1.0-beta` publish (needs the npm setup in `RELEASING.md`), and migrating your production app onto the published packages (the exit criterion).
 
 ### Phase 9: Optional extensions (ongoing)
-- `@pagekit/ai` (client glue), templates/patterns library, i18n content, revisions UI, asset-upload reference adapter, multi-page site tree, `pagekit export`.
+- `@pagekitjs/ai` (client glue), templates/patterns library, i18n content, revisions UI, asset-upload reference adapter, multi-page site tree, `pagekit export`.
 - **1.0 criteria:** two minor Puck upgrades absorbed without breaking user data, API frozen, docs complete.
 
 | Phase | Duration | Cumulative (1 dev) |
@@ -1751,7 +1751,7 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 | 6c Theme builder | 2–3 wk | +2–3 wk |
 | **Revised total (1 dev)** | | **≈ 24–27 wk** |
 
-**v3 ordering:** 0 → 1 → 2 → 3 → 3b (gated on the design brief; if it is late, 4 and 5 run first) → 4 → 5 → 6 → 6b → 6c → 7 → 8. Phase 2's `@pagekit/fields` scope shrinks to the field registry, plugin plumbing and a minimal `color` field; the UI kit is 3b and the advanced fields are 6b.
+**v3 ordering:** 0 → 1 → 2 → 3 → 3b (gated on the design brief; if it is late, 4 and 5 run first) → 4 → 5 → 6 → 6b → 6c → 7 → 8. Phase 2's `@pagekitjs/fields` scope shrinks to the field registry, plugin plumbing and a minimal `color` field; the UI kit is 3b and the advanced fields are 6b.
 
 ---
 
@@ -1770,7 +1770,7 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 | 9 | Double prefix / wrong root mapping (`.pagekit__root .pagekit__root`, compound root selectors) | Medium / Low | Rule: never write the wrapper in source, use `:root`; CI check fails on double prefixes. |
 | 10 | Iframe preview unstyled or bloated | Medium / Medium | Root render emits the wrapper; `syncHostStyles` default; optional explicit injection list; E2E inside `frameLocator`. |
 | 11 | Global `@property`/`@keyframes` and shared layer names collide with host Tailwind | Low / Low | Same Tailwind major gives identical registrations; our keyframes are `pk-*`; namespaced-layer option from the Phase 0 spike. |
-| 12 | Scoped CSS size (preflight + utilities per package, duplicated tokens) | Medium / Low | `@source` limited to package sources; single shared tokens file; size budget in CI; optional combined `@pagekit/editor/all.css`. |
+| 12 | Scoped CSS size (preflight + utilities per package, duplicated tokens) | Medium / Low | `@source` limited to package sources; single shared tokens file; size budget in CI; optional combined `@pagekitjs/editor/all.css`. |
 | 13 | **Publishing gaps with Bun:** Changesets can't publish Bun workspaces; `bun publish` lacks OIDC/provenance; stale `bun.lock` packs old versions | Certain (known) / High | Pack-then-`npm publish` flow; `version-packages` runs `bun install`; release dry-run in Phase 0; publint/attw on tarballs; fall back to `bun publish` + token if needed. |
 | 14 | Bun/Turborepo integration edge cases (lockfile parsing, `turbo prune`, Bun version drift) | Low / Medium | Pin `packageManager: bun@1.4.x` and Turbo 2.11.x; text `bun.lock` only; CI `--frozen-lockfile`; `turbo prune` checked in the Phase 0 spike. |
 | 15 | Consumers on npm/pnpm/yarn hit `catalog:`/`workspace:` specifiers | Low / High | Only packed tarballs are published (rewritten); a tarball install test in CI with npm and pnpm. |
@@ -1853,7 +1853,7 @@ Save it, and the watcher regenerates the registry. "Pricing table" then appears 
 
 | Your current code | Pagekit equivalent |
 |---|---|
-| `createUsePuck()` in each file | `usePagekit` (pre-typed) exported from `@pagekit/editor` |
+| `createUsePuck()` in each file | `usePagekit` (pre-typed) exported from `@pagekitjs/editor` |
 | `ComponentIcons[name]` | `kit.meta(name).icon` from the manifest `icon` |
 | `config.categories` grouping in `BlocksPanel` | `kit.categories` (manifest `category` + options), with `other` handled |
 | `VIEWPORTS` constant | `viewports` prop (defaults provided) |
@@ -1876,7 +1876,7 @@ Save it, and the watcher regenerates the registry. "Pricing table" then appears 
 
 ## Appendix D: Example integrations (host code, *not* part of the packages)
 
-These live in docs and the private `apps/example-*` workspaces. They show how a platform plugs into the contracts. None of this code is published under `@pagekit/*`.
+These live in docs and the private `apps/example-*` workspaces. They show how a platform plugs into the contracts. None of this code is published under `@pagekitjs/*`.
 
 ### D.1 Hono backend: implement `Storage`, mount the generic handler
 
@@ -1884,8 +1884,8 @@ These live in docs and the private `apps/example-*` workspaces. They show how a 
 
 ```ts
 // your-api/src/pagekit-storage.ts  (Drizzle + Postgres, your schema)
-import type { Storage } from "@pagekit/persistence";
-import { ConflictError } from "@pagekit/persistence";
+import type { Storage } from "@pagekitjs/persistence";
+import { ConflictError } from "@pagekitjs/persistence";
 export function drizzleStorage(db: Db): Storage {
   return {
     async get(id) { return rowToEnvelope(await db.query.pages.findFirst({ where: eq(pages.id, id) })); },
@@ -1904,7 +1904,7 @@ export function drizzleStorage(db: Db): Storage {
 ```ts
 // your-api/src/app.ts
 import { Hono } from "hono";
-import { createRequestHandler } from "@pagekit/persistence";
+import { createRequestHandler } from "@pagekitjs/persistence";
 const pagesHandler = createRequestHandler({
   storage: drizzleStorage(db),
   basePath: "/api/pages",
@@ -1924,7 +1924,7 @@ Alternative: keep your existing Hono routes and write a custom `Transport` in th
 
 ```ts
 // app/api/pages/[...path]/route.ts
-import { createRequestHandler } from "@pagekit/persistence";
+import { createRequestHandler } from "@pagekitjs/persistence";
 const handler = createRequestHandler({ storage, basePath: "/api/pages", authorize });
 export { handler as GET, handler as POST, handler as PUT, handler as DELETE };
 ```
@@ -1932,8 +1932,8 @@ export { handler as GET, handler as POST, handler as PUT, handler as DELETE };
 ```tsx
 // app/[...slug]/page.tsx  (server component)
 import { notFound } from "next/navigation";
-import { PageRender, resolvePage } from "@pagekit/render";
-import "@pagekit/blocks/styles.css";
+import { PageRender, resolvePage } from "@pagekitjs/render";
+import "@pagekitjs/blocks/styles.css";
 import { kit } from "@/pagekit.config";
 export default async function Page({ params }: { params: Promise<{ slug?: string[] }> }) {
   const slug = "/" + ((await params).slug ?? []).join("/");
@@ -1964,7 +1964,7 @@ Convert Node requests with `@whatwg-node/server` or Node's `Request` support, or
 
 ```ts
 // vite.config.ts – optional inline plugin using the programmatic API (host code, ~10 lines)
-import { watch, generate } from "@pagekit/cli/api";
+import { watch, generate } from "@pagekitjs/cli/api";
 export default defineConfig({ plugins: [react(), {
   name: "pagekit-codegen",
   buildStart: () => generate({ root: "src/pagekit" }),
@@ -1974,7 +1974,7 @@ export default defineConfig({ plugins: [react(), {
 
 ```ts
 // Runtime glob alternative (Option B, Vite or Next ≥ 16.3 Turbopack)
-import { registryFromGlob } from "@pagekit/core";
+import { registryFromGlob } from "@pagekitjs/core";
 export const registry = registryFromGlob({
   components: import.meta.glob("./pagekit/blocks/*/index.tsx", { eager: true }),
   manifests: import.meta.glob("./pagekit/blocks/*/component.{yaml,json}", { eager: true, query: "?raw", import: "default" }),

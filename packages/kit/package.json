@@ -1,10 +1,12 @@
 {
-  "name": "pagekit",
+  "name": "@pagekitjs/kit",
   "version": "0.0.0",
-  "description": "pagekit in one install: re-exports @pagekit/* as subpaths (pagekit/editor, pagekit/render, pagekit/styles.css…).",
+  "description": "pagekit in one install: re-exports @pagekitjs/* as subpaths (@pagekitjs/kit/editor, @pagekitjs/kit/render, @pagekitjs/kit/styles.css\u2026).",
   "license": "MIT",
   "type": "module",
-  "sideEffects": ["*.css"],
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     "./core": {
       "types": "./core.d.ts",
@@ -42,18 +44,23 @@
     "./fields.css": "./fields.css",
     "./package.json": "./package.json"
   },
-  "files": ["*.js", "*.d.ts", "*.css", "README.md"],
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "*.css",
+    "README.md"
+  ],
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@pagekit/blocks": "workspace:^",
-    "@pagekit/core": "workspace:^",
-    "@pagekit/editor": "workspace:^",
-    "@pagekit/fields": "workspace:^",
-    "@pagekit/persistence": "workspace:^",
-    "@pagekit/render": "workspace:^"
+    "@pagekitjs/blocks": "workspace:^",
+    "@pagekitjs/core": "workspace:^",
+    "@pagekitjs/editor": "workspace:^",
+    "@pagekitjs/fields": "workspace:^",
+    "@pagekitjs/persistence": "workspace:^",
+    "@pagekitjs/render": "workspace:^"
   },
   "peerDependencies": {
     "@puckeditor/core": "catalog:",
@@ -61,7 +68,7 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@pagekit/tsconfig": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:testing"
@@ -72,7 +79,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Zetaduo/pagekit.git",
-    "directory": "packages/pagekit"
+    "directory": "packages/kit"
   },
   "homepage": "https://github.com/Zetaduo/pagekit#readme",
   "bugs": {

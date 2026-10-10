@@ -1,5 +1,5 @@
 "use client";
-import { defineField, FONT_FAMILIES, FONT_SIZES, FONT_WEIGHTS, LETTER_SPACINGS, LINE_HEIGHTS, TYPE_PRESETS, typographyStyle, type FieldRenderProps, type TypographyValue } from "@pagekit/core";
+import { defineField, FONT_FAMILIES, FONT_SIZES, FONT_WEIGHTS, LETTER_SPACINGS, LINE_HEIGHTS, TYPE_PRESETS, typographyStyle, type FieldRenderProps, type TypographyValue } from "@pagekitjs/core";
 import { z } from "zod";
 import { cx, MiniSelect, PillToggle, SubRow } from "./ui";
 

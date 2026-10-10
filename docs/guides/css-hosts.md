@@ -8,8 +8,8 @@ both load orders).
 
 | Host CSS | Use | Why |
 |---|---|---|
-| none / Tailwind **v4** (layered) | `@pagekit/blocks/styles.css` | Host rules live in cascade layers. Our scoped rules win by specificity inside the same layers. |
-| Tailwind **v3** (unlayered) | `@pagekit/blocks/styles.important.css` | Unlayered host rules beat any layered rule, whatever its specificity. |
+| none / Tailwind **v4** (layered) | `@pagekitjs/blocks/styles.css` | Host rules live in cascade layers. Our scoped rules win by specificity inside the same layers. |
+| Tailwind **v3** (unlayered) | `@pagekitjs/blocks/styles.important.css` | Unlayered host rules beat any layered rule, whatever its specificity. |
 | **Bootstrap 5** | `styles.important.css` | Same reason: unlayered element rules (`h1 { margin-bottom }`, `body { color }`). |
 | Plain global CSS (`* { box-sizing: content-box }`, `div { line-height: 2 }`…) | `styles.important.css` | Same reason. |
 | You want host typography inside pages | `styles.no-preflight.css` | No scoped Preflight. Host element styles show through. |

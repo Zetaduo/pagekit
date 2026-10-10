@@ -1,10 +1,10 @@
 "use client";
-import type { RevisionInfo, RevisionSnapshot } from "@pagekit/persistence";
+import type { RevisionInfo, RevisionSnapshot } from "@pagekitjs/persistence";
 import { Render } from "@puckeditor/core";
-import { Modal } from "@pagekit/fields";
+import { Modal } from "@pagekitjs/fields";
 import { History as HistoryIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { diffPages, migratePage, type PageDiff } from "@pagekit/core";
+import { diffPages, migratePage, type PageDiff } from "@pagekitjs/core";
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
 import { usePortalContainer } from "../portal";

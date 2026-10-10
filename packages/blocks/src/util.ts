@@ -32,9 +32,9 @@ export const gapClass: Record<Size, string> = { none: "gap-0", sm: "gap-2", md: 
 export const toggle = (label: string) =>
   ({ type: "radio" as const, label, options: [{ label: "On", value: true }, { label: "Off", value: false }] });
 
-/** Values of the @pagekit/fields `image` / `link` field types (shapes live in @pagekit/core). */
-export type { MediaValue as ImageValue, LinkValue } from "@pagekit/core";
-import type { Responsive } from "@pagekit/core";
+/** Values of the @pagekitjs/fields `image` / `link` field types (shapes live in @pagekitjs/core). */
+export type { MediaValue as ImageValue, LinkValue } from "@pagekitjs/core";
+import type { Responsive } from "@pagekitjs/core";
 
 /**
  * Responsive CSS variables for a value: `--{n}` plus `--{n}-sm|md|lg`. Unset breakpoints are written as `initial`

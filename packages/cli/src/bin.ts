@@ -3,8 +3,8 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { check, formatProblem, generate, ManifestError, validate, watch, type RunOptions } from "./generate";
 import { newBlock, newField, type ManifestFormat } from "./scaffold";
-import type { Pagekit } from "@pagekit/core";
-import type { Storage } from "@pagekit/persistence";
+import type { Pagekit } from "@pagekitjs/core";
+import type { Storage } from "@pagekitjs/persistence";
 
 const HELP = `pagekit <command> [options]
 

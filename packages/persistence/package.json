@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/persistence",
+  "name": "@pagekitjs/persistence",
   "version": "0.0.0",
   "description": "Backend-agnostic Storage/Transport contracts, reference adapters and a framework-neutral request handler for pagekit.",
   "license": "MIT",
@@ -40,7 +40,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pagekit/core": "workspace:^",
+    "@pagekitjs/core": "workspace:^",
     "zod": "catalog:"
   },
   "peerDependencies": {
@@ -53,7 +53,7 @@
     }
   },
   "devDependencies": {
-    "@pagekit/tsconfig": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
     "@puckeditor/core": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",

@@ -16,22 +16,22 @@
       },
     },
     "apps/catalogue": {
-      "name": "@pagekit/catalogue",
+      "name": "@pagekitjs/catalogue",
       "version": "0.0.0",
       "dependencies": {
         "@fontsource/inter": "^5.3.0",
-        "@pagekit/blocks": "workspace:*",
-        "@pagekit/core": "workspace:*",
-        "@pagekit/editor": "workspace:*",
-        "@pagekit/fields": "workspace:*",
-        "@pagekit/render": "workspace:*",
+        "@pagekitjs/blocks": "workspace:*",
+        "@pagekitjs/core": "workspace:*",
+        "@pagekitjs/editor": "workspace:*",
+        "@pagekitjs/fields": "workspace:*",
+        "@pagekitjs/render": "workspace:*",
         "@puckeditor/core": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
       },
       "devDependencies": {
         "@axe-core/playwright": "^4.13.0",
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@playwright/test": "catalog:testing",
         "@storybook/react-vite": "^10.6.1",
         "@tailwindcss/postcss": "catalog:",
@@ -50,10 +50,10 @@
       },
     },
     "apps/docs": {
-      "name": "@pagekit/docs",
+      "name": "@pagekitjs/docs",
       "version": "0.0.0",
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@types/node": "catalog:",
         "marked": "^16.0.0",
         "typedoc": "^0.28.0",
@@ -62,15 +62,15 @@
       },
     },
     "apps/example-next": {
-      "name": "@pagekit/example-next",
+      "name": "@pagekitjs/example-next",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/blocks": "workspace:*",
-        "@pagekit/core": "workspace:*",
-        "@pagekit/editor": "workspace:*",
-        "@pagekit/fields": "workspace:*",
-        "@pagekit/persistence": "workspace:*",
-        "@pagekit/render": "workspace:*",
+        "@pagekitjs/blocks": "workspace:*",
+        "@pagekitjs/core": "workspace:*",
+        "@pagekitjs/editor": "workspace:*",
+        "@pagekitjs/fields": "workspace:*",
+        "@pagekitjs/persistence": "workspace:*",
+        "@pagekitjs/render": "workspace:*",
         "@puckeditor/core": "catalog:",
         "next": "^16.4.0",
         "react": "catalog:",
@@ -78,7 +78,7 @@
         "server-only": "^0.0.1",
       },
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@playwright/test": "catalog:testing",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
@@ -88,16 +88,16 @@
       },
     },
     "apps/example-vite-hono": {
-      "name": "@pagekit/example-vite-hono",
+      "name": "@pagekitjs/example-vite-hono",
       "version": "0.0.0",
       "dependencies": {
         "@libsql/client": "^0.18.0",
-        "@pagekit/blocks": "workspace:*",
-        "@pagekit/core": "workspace:*",
-        "@pagekit/editor": "workspace:*",
-        "@pagekit/fields": "workspace:*",
-        "@pagekit/persistence": "workspace:*",
-        "@pagekit/render": "workspace:*",
+        "@pagekitjs/blocks": "workspace:*",
+        "@pagekitjs/core": "workspace:*",
+        "@pagekitjs/editor": "workspace:*",
+        "@pagekitjs/fields": "workspace:*",
+        "@pagekitjs/persistence": "workspace:*",
+        "@pagekitjs/render": "workspace:*",
         "@puckeditor/core": "catalog:",
         "drizzle-orm": "^0.45.4",
         "hono": "^4.13.13",
@@ -105,7 +105,7 @@
         "react-dom": "catalog:",
       },
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@playwright/test": "catalog:testing",
         "@types/bun": "latest",
         "@types/node": "catalog:",
@@ -118,24 +118,24 @@
       },
     },
     "apps/playground": {
-      "name": "@pagekit/playground",
+      "name": "@pagekitjs/playground",
       "version": "0.0.0",
       "dependencies": {
         "@fontsource/inter": "^5.3.0",
-        "@pagekit/blocks": "workspace:*",
-        "@pagekit/core": "workspace:*",
-        "@pagekit/editor": "workspace:*",
-        "@pagekit/fields": "workspace:*",
-        "@pagekit/persistence": "workspace:*",
-        "@pagekit/render": "workspace:*",
+        "@pagekitjs/blocks": "workspace:*",
+        "@pagekitjs/core": "workspace:*",
+        "@pagekitjs/editor": "workspace:*",
+        "@pagekitjs/fields": "workspace:*",
+        "@pagekitjs/persistence": "workspace:*",
+        "@pagekitjs/render": "workspace:*",
         "@puckeditor/core": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
       },
       "devDependencies": {
         "@axe-core/playwright": "^4.13.0",
-        "@pagekit/cli": "workspace:*",
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/cli": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@playwright/test": "catalog:testing",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
@@ -146,15 +146,15 @@
       },
     },
     "apps/spikes": {
-      "name": "@pagekit/spikes",
+      "name": "@pagekitjs/spikes",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/blocks": "workspace:*",
-        "@pagekit/core": "workspace:*",
-        "@pagekit/editor": "workspace:*",
-        "@pagekit/fields": "workspace:*",
-        "@pagekit/persistence": "workspace:*",
-        "@pagekit/render": "workspace:*",
+        "@pagekitjs/blocks": "workspace:*",
+        "@pagekitjs/core": "workspace:*",
+        "@pagekitjs/editor": "workspace:*",
+        "@pagekitjs/fields": "workspace:*",
+        "@pagekitjs/persistence": "workspace:*",
+        "@pagekitjs/render": "workspace:*",
         "@puckeditor/core": "catalog:",
         "@radix-ui/react-dialog": "^1.1.0",
         "lucide-react": "^1.55.0",
@@ -162,7 +162,7 @@
         "react-dom": "catalog:",
       },
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@playwright/test": "catalog:testing",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
@@ -174,18 +174,18 @@
       },
     },
     "packages/blocks": {
-      "name": "@pagekit/blocks",
+      "name": "@pagekitjs/blocks",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/core": "workspace:^",
+        "@pagekitjs/core": "workspace:^",
         "lucide-react": "^1.55.0",
         "tailwind-merge": "^3.7.0",
       },
       "devDependencies": {
-        "@pagekit/render": "workspace:*",
-        "@pagekit/tokens": "workspace:*",
-        "@pagekit/tsconfig": "workspace:*",
-        "@pagekit/vite-config": "workspace:*",
+        "@pagekitjs/render": "workspace:*",
+        "@pagekitjs/tokens": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
+        "@pagekitjs/vite-config": "workspace:*",
         "@puckeditor/core": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@testing-library/react": "catalog:testing",
@@ -207,19 +207,19 @@
       },
     },
     "packages/cli": {
-      "name": "@pagekit/cli",
+      "name": "@pagekitjs/cli",
       "version": "0.0.0",
       "bin": {
         "pagekit": "./dist/bin.js",
       },
       "dependencies": {
-        "@pagekit/core": "workspace:^",
-        "@pagekit/persistence": "workspace:^",
+        "@pagekitjs/core": "workspace:^",
+        "@pagekitjs/persistence": "workspace:^",
         "yaml": "catalog:",
       },
       "devDependencies": {
-        "@pagekit/blocks": "workspace:*",
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/blocks": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@types/node": "catalog:",
         "tsdown": "catalog:",
         "typescript": "catalog:",
@@ -227,13 +227,13 @@
       },
     },
     "packages/core": {
-      "name": "@pagekit/core",
+      "name": "@pagekitjs/core",
       "version": "0.0.0",
       "dependencies": {
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@puckeditor/core": "catalog:",
         "@types/react": "catalog:",
         "react": "catalog:",
@@ -259,18 +259,18 @@
       },
     },
     "packages/editor": {
-      "name": "@pagekit/editor",
+      "name": "@pagekitjs/editor",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/core": "workspace:^",
-        "@pagekit/fields": "workspace:^",
-        "@pagekit/persistence": "workspace:^",
+        "@pagekitjs/core": "workspace:^",
+        "@pagekitjs/fields": "workspace:^",
+        "@pagekitjs/persistence": "workspace:^",
         "lucide-react": "^1.55.0",
       },
       "devDependencies": {
-        "@pagekit/tokens": "workspace:*",
-        "@pagekit/tsconfig": "workspace:*",
-        "@pagekit/vite-config": "workspace:*",
+        "@pagekitjs/tokens": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
+        "@pagekitjs/vite-config": "workspace:*",
         "@puckeditor/core": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@testing-library/react": "catalog:testing",
@@ -293,18 +293,18 @@
       },
     },
     "packages/fields": {
-      "name": "@pagekit/fields",
+      "name": "@pagekitjs/fields",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/core": "workspace:^",
+        "@pagekitjs/core": "workspace:^",
         "lucide-react": "^1.55.0",
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@pagekit/blocks": "workspace:*",
-        "@pagekit/tokens": "workspace:*",
-        "@pagekit/tsconfig": "workspace:*",
-        "@pagekit/vite-config": "workspace:*",
+        "@pagekitjs/blocks": "workspace:*",
+        "@pagekitjs/tokens": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
+        "@pagekitjs/vite-config": "workspace:*",
         "@puckeditor/core": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@testing-library/react": "catalog:testing",
@@ -325,19 +325,19 @@
         "react-dom": "^18.2.0 || ^19.0.0",
       },
     },
-    "packages/pagekit": {
-      "name": "pagekit",
+    "packages/kit": {
+      "name": "@pagekitjs/kit",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/blocks": "workspace:^",
-        "@pagekit/core": "workspace:^",
-        "@pagekit/editor": "workspace:^",
-        "@pagekit/fields": "workspace:^",
-        "@pagekit/persistence": "workspace:^",
-        "@pagekit/render": "workspace:^",
+        "@pagekitjs/blocks": "workspace:^",
+        "@pagekitjs/core": "workspace:^",
+        "@pagekitjs/editor": "workspace:^",
+        "@pagekitjs/fields": "workspace:^",
+        "@pagekitjs/persistence": "workspace:^",
+        "@pagekitjs/render": "workspace:^",
       },
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@types/node": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:testing",
@@ -349,14 +349,14 @@
       },
     },
     "packages/persistence": {
-      "name": "@pagekit/persistence",
+      "name": "@pagekitjs/persistence",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/core": "workspace:^",
+        "@pagekitjs/core": "workspace:^",
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@puckeditor/core": "catalog:",
         "@types/react": "catalog:",
         "react": "catalog:",
@@ -374,13 +374,13 @@
       ],
     },
     "packages/render": {
-      "name": "@pagekit/render",
+      "name": "@pagekitjs/render",
       "version": "0.0.0",
       "dependencies": {
-        "@pagekit/core": "workspace:^",
+        "@pagekitjs/core": "workspace:^",
       },
       "devDependencies": {
-        "@pagekit/tsconfig": "workspace:*",
+        "@pagekitjs/tsconfig": "workspace:*",
         "@puckeditor/core": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
@@ -396,19 +396,19 @@
       },
     },
     "tooling/scripts": {
-      "name": "@pagekit/scripts",
+      "name": "@pagekitjs/scripts",
       "version": "0.0.0",
     },
     "tooling/tokens": {
-      "name": "@pagekit/tokens",
+      "name": "@pagekitjs/tokens",
       "version": "0.0.0",
     },
     "tooling/tsconfig": {
-      "name": "@pagekit/tsconfig",
+      "name": "@pagekitjs/tsconfig",
       "version": "0.0.0",
     },
     "tooling/vite-config": {
-      "name": "@pagekit/vite-config",
+      "name": "@pagekitjs/vite-config",
       "version": "0.0.0",
       "dependencies": {
         "@tailwindcss/postcss": "catalog:",
@@ -840,39 +840,41 @@
 
     "@oxc-resolver/binding-win32-x64-msvc": ["@oxc-resolver/binding-win32-x64-msvc@11.21.2", "", { "os": "win32", "cpu": "x64" }, "sha512-VPoCAhKvCQTlG7vxqaBXcmuvbh77BfnGXj8g0pbvVXpm1F/R8rDVwqIWcEbMzrI1JvJlm8v7T9uMVQb6UctMRg=="],
 
-    "@pagekit/blocks": ["@pagekit/blocks@workspace:packages/blocks"],
+    "@pagekitjs/blocks": ["@pagekitjs/blocks@workspace:packages/blocks"],
 
-    "@pagekit/catalogue": ["@pagekit/catalogue@workspace:apps/catalogue"],
+    "@pagekitjs/catalogue": ["@pagekitjs/catalogue@workspace:apps/catalogue"],
 
-    "@pagekit/cli": ["@pagekit/cli@workspace:packages/cli"],
+    "@pagekitjs/cli": ["@pagekitjs/cli@workspace:packages/cli"],
 
-    "@pagekit/core": ["@pagekit/core@workspace:packages/core"],
+    "@pagekitjs/core": ["@pagekitjs/core@workspace:packages/core"],
 
-    "@pagekit/docs": ["@pagekit/docs@workspace:apps/docs"],
+    "@pagekitjs/docs": ["@pagekitjs/docs@workspace:apps/docs"],
 
-    "@pagekit/editor": ["@pagekit/editor@workspace:packages/editor"],
+    "@pagekitjs/editor": ["@pagekitjs/editor@workspace:packages/editor"],
 
-    "@pagekit/example-next": ["@pagekit/example-next@workspace:apps/example-next"],
+    "@pagekitjs/example-next": ["@pagekitjs/example-next@workspace:apps/example-next"],
 
-    "@pagekit/example-vite-hono": ["@pagekit/example-vite-hono@workspace:apps/example-vite-hono"],
+    "@pagekitjs/example-vite-hono": ["@pagekitjs/example-vite-hono@workspace:apps/example-vite-hono"],
 
-    "@pagekit/fields": ["@pagekit/fields@workspace:packages/fields"],
+    "@pagekitjs/fields": ["@pagekitjs/fields@workspace:packages/fields"],
 
-    "@pagekit/persistence": ["@pagekit/persistence@workspace:packages/persistence"],
+    "@pagekitjs/kit": ["@pagekitjs/kit@workspace:packages/kit"],
 
-    "@pagekit/playground": ["@pagekit/playground@workspace:apps/playground"],
+    "@pagekitjs/persistence": ["@pagekitjs/persistence@workspace:packages/persistence"],
 
-    "@pagekit/render": ["@pagekit/render@workspace:packages/render"],
+    "@pagekitjs/playground": ["@pagekitjs/playground@workspace:apps/playground"],
 
-    "@pagekit/scripts": ["@pagekit/scripts@workspace:tooling/scripts"],
+    "@pagekitjs/render": ["@pagekitjs/render@workspace:packages/render"],
 
-    "@pagekit/spikes": ["@pagekit/spikes@workspace:apps/spikes"],
+    "@pagekitjs/scripts": ["@pagekitjs/scripts@workspace:tooling/scripts"],
 
-    "@pagekit/tokens": ["@pagekit/tokens@workspace:tooling/tokens"],
+    "@pagekitjs/spikes": ["@pagekitjs/spikes@workspace:apps/spikes"],
 
-    "@pagekit/tsconfig": ["@pagekit/tsconfig@workspace:tooling/tsconfig"],
+    "@pagekitjs/tokens": ["@pagekitjs/tokens@workspace:tooling/tokens"],
 
-    "@pagekit/vite-config": ["@pagekit/vite-config@workspace:tooling/vite-config"],
+    "@pagekitjs/tsconfig": ["@pagekitjs/tsconfig@workspace:tooling/tsconfig"],
+
+    "@pagekitjs/vite-config": ["@pagekitjs/vite-config@workspace:tooling/vite-config"],
 
     "@playwright/test": ["@playwright/test@1.64.0", "", { "dependencies": { "playwright": "1.64.0" }, "bin": { "playwright": "cli.js" } }, "sha512-oTN9FNYuN6bqQMwiho6jJKLCG2/QOYCixGXuCjRmzOq23eODeukuY2XiAVoVpAECbuezMt1MHQjAiQxK8F+Y+g=="],
 
@@ -1609,8 +1611,6 @@
     "oxc-resolver": ["oxc-resolver@11.21.2", "", { "optionalDependencies": { "@oxc-resolver/binding-android-arm-eabi": "11.21.2", "@oxc-resolver/binding-android-arm64": "11.21.2", "@oxc-resolver/binding-darwin-arm64": "11.21.2", "@oxc-resolver/binding-darwin-x64": "11.21.2", "@oxc-resolver/binding-freebsd-x64": "11.21.2", "@oxc-resolver/binding-linux-arm-gnueabihf": "11.21.2", "@oxc-resolver/binding-linux-arm-musleabihf": "11.21.2", "@oxc-resolver/binding-linux-arm64-gnu": "11.21.2", "@oxc-resolver/binding-linux-arm64-musl": "11.21.2", "@oxc-resolver/binding-linux-ppc64-gnu": "11.21.2", "@oxc-resolver/binding-linux-riscv64-gnu": "11.21.2", "@oxc-resolver/binding-linux-riscv64-musl": "11.21.2", "@oxc-resolver/binding-linux-s390x-gnu": "11.21.2", "@oxc-resolver/binding-linux-x64-gnu": "11.21.2", "@oxc-resolver/binding-linux-x64-musl": "11.21.2", "@oxc-resolver/binding-openharmony-arm64": "11.21.2", "@oxc-resolver/binding-wasm32-wasi": "11.21.2", "@oxc-resolver/binding-win32-arm64-msvc": "11.21.2", "@oxc-resolver/binding-win32-x64-msvc": "11.21.2" } }, "sha512-w5tLwYN3Zo24w5EeWJjJWZOwhYqTtC8PS2B1tIt7BZUuqTIcU07sQValbDw+rq7+AuAGzOHklgK+ifsy4lpXfw=="],
 
     "package-manager-detector": ["package-manager-detector@1.9.0", "", {}, "sha512-zAMfbta9nPA8AKkA4WdmNAT8R8s6Dk0/xwPsqNnRidMFcLo1YkLuPDTgs2f64XdzS8vbLNnoJ+uUIkgbz7oRHA=="],
-
-    "pagekit": ["pagekit@workspace:packages/pagekit"],
 
     "parse5": ["parse5@7.3.0", "", { "dependencies": { "entities": "^6.0.0" } }, "sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw=="],
 

@@ -1,10 +1,10 @@
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
-import "@pagekit/blocks/styles.css";
-import { PageRender } from "@pagekit/render";
+import "@pagekitjs/blocks/styles.css";
+import { PageRender } from "@pagekitjs/render";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { Data } from "@pagekit/core";
+import type { Data } from "@pagekitjs/core";
 import { kit, transport } from "./kit";
 
 /** The "public page": renders the PUBLISHED data only. */

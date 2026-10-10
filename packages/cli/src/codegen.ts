@@ -51,7 +51,7 @@ export interface Generated {
 
 function body(cfg: ResolvedConfig, d: Discovery, file: string, withFields: boolean): { imports: string[]; lines: string[] } {
   const ext = cfg.importExtension;
-  const imports: string[] = [`import type { PagekitRegistry } from "@pagekit/core";`];
+  const imports: string[] = [`import type { PagekitRegistry } from "@pagekitjs/core";`];
   const manifestEntries: string[] = [];
   const sources: string[] = [];
   const codeFirst: string[] = [];
@@ -102,8 +102,8 @@ export function renderModules(cfg: ResolvedConfig, d: Discovery): Generated {
             if (!mod || !name) throw new Error(`pagekit: register.extend entries look like "module#TypeName", got "${spec}"`);
             return `import type { ${name} as RegisterExtend${i} } from ${literal(mod)};`;
           }),
-          "/** Typed pages: `PagekitData`, `PagekitNode`, `TypedPageEnvelope` from @pagekit/core use these props. */",
-          'declare module "@pagekit/core" {',
+          "/** Typed pages: `PagekitData`, `PagekitNode`, `TypedPageEnvelope` from @pagekitjs/core use these props. */",
+          'declare module "@pagekitjs/core" {',
           `  interface Register {
     props: PagekitProps${cfg.register.extend.map((_, i) => ` & RegisterExtend${i}`).join("")};
   }`,

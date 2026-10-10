@@ -1,4 +1,4 @@
-import { focalPosition, linkProps } from "@pagekit/core";
+import { focalPosition, linkProps } from "@pagekitjs/core";
 import type { CSSProperties, ReactNode } from "react";
 import { IconGlyph } from "./IconGlyph";
 import { cn, injected, type ImageValue, type LinkValue } from "./util";

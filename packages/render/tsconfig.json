@@ -1,1 +1,1 @@
-{ "extends": "@pagekit/tsconfig/react.json", "compilerOptions": { "noEmit": true }, "include": ["src", "test", "*.config.ts"] }
+{ "extends": "@pagekitjs/tsconfig/react.json", "compilerOptions": { "noEmit": true }, "include": ["src", "test", "*.config.ts"] }

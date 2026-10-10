@@ -1,8 +1,8 @@
 import "@puckeditor/core/puck.css";
-import "pagekit/editor.css";
-import "pagekit/fields.css";
-import "pagekit/styles.css";
-import { PageEditor } from "pagekit/editor";
+import "@pagekitjs/kit/editor.css";
+import "@pagekitjs/kit/fields.css";
+import "@pagekitjs/kit/styles.css";
+import { PageEditor } from "@pagekitjs/kit/editor";
 import { createRoot } from "react-dom/client";
 import { kit, transport } from "./kit";
 

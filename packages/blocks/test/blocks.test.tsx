@@ -2,8 +2,8 @@
 import { iconNames } from "lucide-react/dynamic.mjs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createPagekit, type Data } from "@pagekit/core";
-import { PageRender, resolvePage } from "@pagekit/render";
+import { createPagekit, type Data } from "@pagekitjs/core";
+import { PageRender, resolvePage } from "@pagekitjs/render";
 import { basicBlocks, BLOCK_FIELD_TYPES, createEmbedBlock, pageRoot, parseVideoUrl } from "../src";
 
 // Render-only kit: no field UIs imported (blocks reference image/link/icon by type name only).

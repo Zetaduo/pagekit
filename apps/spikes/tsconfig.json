@@ -1,5 +1,5 @@
 {
-  "extends": "@pagekit/tsconfig/react.json",
+  "extends": "@pagekitjs/tsconfig/react.json",
   "compilerOptions": { "noEmit": true, "types": ["node"] },
   "include": ["test", "e2e", "scripts", "fixtures/**/*.tsx"],
   "exclude": ["fixtures/legacy-shell"]

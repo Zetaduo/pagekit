@@ -26,3 +26,17 @@ test("editor shell: narrow overlay (light)", async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("shell-light-narrow-overlay.png");
 });
+
+// Phase 6c: the Theme tab against DESIGN.md (colours open, contrast list), light and dark chrome.
+for (const theme of ["light", "dark"] as const) {
+  test(`theme panel (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?theme=${theme}`);
+    await expect(page.frameLocator("iframe#preview-frame").locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+    await page.getByRole("tab", { name: "Theme" }).click();
+    await expect(page.locator("[data-pk-theme-status]")).not.toHaveAttribute("data-pk-theme-status", "loading");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("[data-pk-panel=theme]")).toHaveScreenshot(`theme-panel-${theme}.png`);
+  });
+}

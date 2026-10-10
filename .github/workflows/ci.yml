@@ -25,3 +25,16 @@ jobs:
       - run: bun run check:pack
       - run: bunx playwright install --with-deps chromium
       - run: bun run test:e2e
+      # Visual baselines: written on CI when missing (download this artifact and commit it), compared otherwise.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines
+          path: apps/catalogue/e2e/__screenshots__/
+          if-no-files-found: ignore
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: apps/*/test-results/
+          if-no-files-found: ignore

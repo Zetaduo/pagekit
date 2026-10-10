@@ -1,0 +1,36 @@
+{
+  "name": "@pagekit/catalogue",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Block + field catalogue (not published): fixture pages for Playwright (viewports, host isolation, visual baselines) and Storybook stories.",
+  "scripts": {
+    "build": "vite build && storybook build --quiet -o storybook-static",
+    "typecheck": "tsc --noEmit",
+    "storybook": "storybook dev -p 6006",
+    "test:e2e": "vite build && playwright test -c e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@pagekit/blocks": "workspace:*",
+    "@pagekit/core": "workspace:*",
+    "@pagekit/editor": "workspace:*",
+    "@pagekit/fields": "workspace:*",
+    "@pagekit/render": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@pagekit/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:testing",
+    "@storybook/react-vite": "^10.6.1",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "storybook": "^10.6.1",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

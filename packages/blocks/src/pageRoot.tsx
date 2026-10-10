@@ -40,8 +40,12 @@ export function tokenStyle(tokens: PagekitRootProps["tokens"]): Record<string, s
 export function PagekitRoot({ children, theme = "light", fontPair = "system", maxWidth = "full", background = "bg", tokens, className }: PagekitRootProps) {
   const style = { ...fontPairs[fontPair], ...tokenStyle(tokens) } as CSSProperties;
   return (
-    <div className={cn(PAGEKIT_SCOPE_CLASS, "min-h-full font-pk-sans antialiased", toneClass[background] || "text-pk-fg", className)} data-pk-root="" data-theme={theme} style={style}>
-      <div className={cn("mx-auto w-full", maxW[maxWidth])}>{children}</div>
+    // Utilities can't style the scope element itself (prefixwrap emits `.pagekit__root .x`), so the page surface
+    // is an inner element; the root only carries the scope class, theme and token variables.
+    <div className={cn(PAGEKIT_SCOPE_CLASS, className)} data-pk-root="" data-theme={theme} style={style}>
+      <div data-pk-page="" className={cn("min-h-full font-pk-sans antialiased", toneClass[background] || "text-pk-fg")}>
+        <div className={cn("mx-auto w-full", maxW[maxWidth])}>{children}</div>
+      </div>
     </div>
   );
 }

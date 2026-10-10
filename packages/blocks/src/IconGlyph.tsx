@@ -1,5 +1,5 @@
 "use client";
-import { DynamicIcon, iconNames, type IconName } from "lucide-react/dynamic";
+import { DynamicIcon, iconNames, type IconName } from "lucide-react/dynamic.mjs"; // explicit file: lucide-react has no exports map, so the bare subpath fails in Node ESM
 
 /**
  * Client island: lucide icons load lazily by name so the block library never bundles all ~1,600 icons.

@@ -1,6 +1,6 @@
 "use client";
 import { defineField, type FieldRenderProps } from "@pagekit/core";
-import { DynamicIcon, iconNames, type IconName } from "lucide-react/dynamic";
+import { DynamicIcon, iconNames, type IconName } from "lucide-react/dynamic.mjs"; // explicit file: lucide-react has no exports map, so the bare subpath fails in Node ESM
 import { useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { cx, helperClass, iconButtonClass, inputClass, Popover } from "./ui";

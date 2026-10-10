@@ -11,3 +11,6 @@ coverage/
 !.env.example
 bun.lockb
 packages/core/schema/
+storybook-static/
+test-results/
+playwright-report/

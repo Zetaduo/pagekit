@@ -42,4 +42,12 @@ const html = renderToStaticMarkup(h(PageRender, { kit, data: await resolvePage(l
 assert.match(html, /class="pagekit__root/);
 assert.match(html, /Canary<\/h2>/);
 assert.match(html, /<strong>OK<\/strong>/);
+// Every default block renders from the published dist under plain Node/Bun (no bundler).
+for (const [type, c] of Object.entries(kit.renderConfig.components)) {
+  const data = { root: { props: {} }, content: [{ type, props: { ...(c.defaultProps ?? {}), id: `x-${type}` } }] };
+  const out = renderToStaticMarkup(h(PageRender, { kit, data: await resolvePage(data, kit) }));
+  assert.ok(out.length > 40, `${type} rendered`);
+}
+for (const css of ["@pagekit/blocks/styles.no-preflight.css", "@pagekit/blocks/theme.css"]) assert.ok(require.resolve(css), `${css} resolvable`);
+
 console.log(`canary smoke OK (${process.versions.bun ? `bun ${process.versions.bun}` : `node ${process.versions.node}`})`);

@@ -7,6 +7,12 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Host Tailwind-v4 base rules (layered) would otherwise colour our text: inherit inside the root.
+   prefixwrap turns these into `.pagekit__root h1` etc. (higher specificity than a host's bare `h1`). */
+@layer base {
+  h1, h2, h3, h4, h5, h6, p, blockquote, figcaption, li, dt, dd, label { color: inherit; }
+}
+
 /* Rich text output (Paragraph). Preflight unstyles everything, so restore readable defaults. */
 @layer components {
   .pk-prose { line-height: 1.7; }

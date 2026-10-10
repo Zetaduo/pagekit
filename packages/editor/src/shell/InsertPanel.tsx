@@ -2,6 +2,7 @@
 import { createUsePuck, Drawer } from "@puckeditor/core";
 import { GripVertical, Search } from "lucide-react";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useUiState } from "../ui-state";
 import { useEditor } from "../context";
 import { ComponentIcon } from "./ComponentIcon";
 import { cx, SectionHeader } from "./ui";
@@ -27,7 +28,7 @@ export function InsertPanel() {
   const dispatch = usePuck((s) => s.dispatch);
   const contentLength = usePuck((s) => s.appState.data.content.length);
   const [q, setQ] = useState("");
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [collapsed, setCollapsed] = useUiState<Record<string, boolean>>("insert.collapsed", {});
   const list = useRef<HTMLDivElement>(null);
 
   const groups = useMemo<Group[]>(() => {

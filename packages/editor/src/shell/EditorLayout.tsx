@@ -4,6 +4,7 @@ import { Layers, Palette, PanelLeftClose, PlusSquare } from "lucide-react";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
+import { useUiState } from "../ui-state";
 import { Canvas } from "./Canvas";
 import { Header } from "./Header";
 import { InsertPanel } from "./InsertPanel";
@@ -40,8 +41,8 @@ const isNarrow = () => typeof window !== "undefined" && typeof window.matchMedia
 export function EditorLayout() {
   const { strings: t, slots } = useEditor();
   const isPreview = usePuck((s) => s.appState.ui.previewMode === "interactive");
-  const [leftTab, setLeftTab] = useState<string>("insert");
-  const [leftOpen, setLeftOpen] = useState(true);
+  const [leftTab, setLeftTab] = useUiState<string>("left.tab", "insert");
+  const [leftOpen, setLeftOpen] = useUiState("left.open", true);
   // Below 840px the left panel is an overlay over the canvas, opened from the rail; separate from the desktop toggle.
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);

@@ -35,3 +35,14 @@ export { ThemePanel } from "./theme/ThemePanel";
 export { useSiteTheme, type SiteThemeState, type ThemeSaveStatus } from "./theme/state";
 export { createCanvasStylesPlugin, isEditorStylesheet, type CanvasStylesOptions } from "./canvas-styles";
 export { BlockErrorBoundary, withErrorBoundaries } from "./boundary";
+export {
+  createUiStore,
+  UiStateProvider,
+  useUiState,
+  useUiStore,
+  uiStorageKey,
+  UI_STATE_VERSION,
+  type UiStore,
+  type UiStorage,
+  type UiStateOptions,
+} from "./ui-state";

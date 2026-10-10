@@ -15,3 +15,5 @@ storybook-static/
 test-results/
 playwright-report/
 test/.tmp/
+.e2e/
+apps/example-vite-hono/data/

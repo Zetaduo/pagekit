@@ -125,3 +125,13 @@ export function useSubField(): SubFieldRenderer {
 const PortalContext = createContext<HTMLElement | null>(null);
 export const FieldPortalProvider = PortalContext.Provider;
 export const useFieldPortal = () => useContext(PortalContext);
+
+/** Externally computed errors by control id ("*" = any field in the subtree) (e.g. the editor's Page tab with localised messages); wins over built-in rules. */
+const ErrorsContext = createContext<Record<string, string | null> | null>(null);
+export const FieldErrorsProvider = ErrorsContext.Provider;
+export const useFieldErrors = () => useContext(ErrorsContext);
+
+/** Prop path for fields rendered through a renderer that drops `name` (Puck's public AutoField). */
+const NameContext = createContext<string | null>(null);
+export const FieldNameProvider = NameContext.Provider;
+export const useFieldName = () => useContext(NameContext);

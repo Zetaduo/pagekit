@@ -24,7 +24,7 @@ function SubFields({ fields, value, onChange, base, readOnly }: { fields: Record
     <div className="flex flex-col gap-3">
       {Object.entries(fields).map(([k, f]) => (
         <div key={k}>
-          {render({ field: f, name: `${base}.${k}`, id: `${controlId({ name: base })}-${k}`, value: value?.[k], onChange: (v) => onChange({ ...value, [k]: v }), readOnly: readOnly || f.readOnly })}
+          {render({ field: f.label ? f : { ...f, label: humanizeLocal(k) }, name: `${base}.${k}`, id: `${controlId({ name: base })}-${k}`, value: value?.[k], onChange: (v) => onChange({ ...value, [k]: v }), readOnly: readOnly || f.readOnly })}
         </div>
       ))}
     </div>

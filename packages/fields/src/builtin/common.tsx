@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { fieldRules, validate, type FieldRules } from "../shell";
+import { fieldRules, useFieldErrors, validate, type FieldRules } from "../shell";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyField = { type: string; label?: string; [k: string]: any };
@@ -30,7 +30,10 @@ export function useFieldState(p: BuiltinFieldProps<any, any>) {
   const [touched, setTouched] = useState(false);
   const raw = validate(p.value, rules);
   const empty = p.value === undefined || p.value === null || p.value === "";
-  const error = p.error !== undefined ? p.error : raw && (!empty || touched) ? raw : null;
+  const external = useFieldErrors();
+  const id = controlId(p);
+  const forced = p.error !== undefined ? p.error : external && id in external ? external[id] : external && "*" in external ? external["*"] : undefined;
+  const error = forced !== undefined ? forced : raw && (!empty || touched) ? raw : null;
   const disabled = !!(p.disabled || rules.disabled);
-  return { rules, error, disabled, readOnly: !!p.readOnly, onBlur: () => setTouched(true), id: controlId(p) };
+  return { rules, error, disabled, readOnly: !!p.readOnly, onBlur: () => setTouched(true), id };
 }

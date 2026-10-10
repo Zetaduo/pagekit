@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { FieldShell } from "../shell";
 import { cx } from "../ui";
 import { useFieldState, type BuiltinFieldProps } from "./common";
-import { controlClass } from "./text";
+import { controlClass, editableClass } from "./text";
 
 type NumberFieldDef = { type: "number"; label?: string; min?: number; max?: number; step?: number; placeholder?: string };
 
@@ -61,7 +61,7 @@ export function NumberField(p: BuiltinFieldProps<NumberFieldDef, number | undefi
           aria-valuenow={typeof p.value === "number" ? p.value : undefined}
           aria-valuemin={p.field.min}
           aria-valuemax={p.field.max}
-          className={cx(controlClass, "h-(--pagekit-ui-control-h) px-2 font-ui-mono tabular-nums", unit && "pr-10")}
+          className={cx(controlClass, editableClass, "h-(--pagekit-ui-control-h) px-2 font-ui-mono tabular-nums", unit && "pr-10")}
           value={draft}
           placeholder={p.field.placeholder ?? s.rules.placeholder}
           readOnly={s.readOnly}

@@ -1,0 +1,26 @@
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@puckeditor/core/puck.css";
+import "@pagekit/editor/styles.css";
+import "@pagekit/fields/styles.css";
+import "@pagekit/blocks/styles.css";
+import { PageEditor } from "@pagekit/editor";
+import { createRoot } from "react-dom/client";
+import { kit, transport } from "./kit";
+
+const params = new URLSearchParams(location.search);
+const pageId = params.get("page") ?? "home";
+const theme = params.get("theme") === "dark" ? "dark" : "light";
+
+createRoot(document.getElementById("root")!).render(
+  <PageEditor
+    kit={kit}
+    transport={transport}
+    pageId={pageId}
+    theme={theme}
+    autosave={{ debounceMs: Number(params.get("debounce") ?? 800) }}
+    onExit={() => location.assign(`/view.html?page=${encodeURIComponent(pageId)}`)}
+    slots={{ headerEnd: <a href={`/view.html?page=${encodeURIComponent(pageId)}`} target="_blank" rel="noreferrer" className="px-2 text-ui-label text-ui-accent">View</a> }}
+  />,
+);

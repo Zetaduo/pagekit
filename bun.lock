@@ -42,6 +42,32 @@
         "vite": "catalog:",
       },
     },
+    "apps/playground": {
+      "name": "@pagekit/playground",
+      "version": "0.0.0",
+      "dependencies": {
+        "@fontsource/inter": "^5.3.0",
+        "@pagekit/blocks": "workspace:*",
+        "@pagekit/core": "workspace:*",
+        "@pagekit/editor": "workspace:*",
+        "@pagekit/fields": "workspace:*",
+        "@pagekit/persistence": "workspace:*",
+        "@pagekit/render": "workspace:*",
+        "@puckeditor/core": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+      },
+      "devDependencies": {
+        "@pagekit/tsconfig": "workspace:*",
+        "@playwright/test": "catalog:testing",
+        "@types/node": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "@vitejs/plugin-react": "catalog:",
+        "typescript": "catalog:",
+        "vite": "catalog:",
+      },
+    },
     "apps/spikes": {
       "name": "@pagekit/spikes",
       "version": "0.0.0",
@@ -150,6 +176,7 @@
       "dependencies": {
         "@pagekit/core": "workspace:^",
         "@pagekit/persistence": "workspace:^",
+        "lucide-react": "^1.55.0",
       },
       "devDependencies": {
         "@pagekit/tokens": "workspace:*",
@@ -609,6 +636,8 @@
     "@pagekit/fields": ["@pagekit/fields@workspace:packages/fields"],
 
     "@pagekit/persistence": ["@pagekit/persistence@workspace:packages/persistence"],
+
+    "@pagekit/playground": ["@pagekit/playground@workspace:apps/playground"],
 
     "@pagekit/render": ["@pagekit/render@workspace:packages/render"],
 

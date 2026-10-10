@@ -1,0 +1,17 @@
+import { expect, test } from "@playwright/test";
+
+// The editor shell against DESIGN.md: light/dark, nothing selected and a block selected.
+for (const theme of ["light", "dark"] as const) {
+  test(`editor shell (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    await expect(frame.locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`shell-${theme}.png`);
+    await frame.locator('[data-pk="Button"]').first().click();
+    await expect(page.getByRole("tab", { name: "Properties" })).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveScreenshot(`shell-${theme}-selected.png`);
+  });
+}

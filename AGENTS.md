@@ -51,8 +51,9 @@ Puck is always a **peer dependency** (single instance: its store/context are sha
 | `tooling/vite-config` | `@pagekit/vite-config` | – | private | `pagekitLibrary()` preset: Tailwind → prefixwrap PostCSS chain, preserveModules, directive preservation, externals. |
 | `tooling/tokens` | `@pagekit/tokens` | – | private | `tokens.css`: `--pagekit-*` defaults and the `@theme inline` map (`pk-*` utilities). |
 | `tooling/scripts` | `@pagekit/scripts` | – | private | `check-css-scope.ts`, `emit-schema.ts`, `release.ts`. |
-| `apps/` | – | – | private | Example apps, docs site, Storybook (not yet created). The ONLY place Hono/Next code may live. |
-| `docs/` | – | – | – | `roadmap.md`, `reference/legacy-shell/*` (Steve's original editor files, reference only, not compiled). |
+| `apps/spikes` | `@pagekit/spikes` | – | private | Phase 0 spikes kept as regression tests: CSS-scoping E2E (Playwright), directive and RSC-graph checks, legacy shell compile. |
+| `apps/` (others) | – | – | private | Example apps, docs site, Storybook (later phases). The ONLY place Hono/Next code may live. |
+| `docs/` | – | – | – | `roadmap.md`, `spikes/` (findings + decision records), `design/` (editor design brief; source of truth for UI), `reference/legacy-shell/*` (Steve's original editor files; compiled only by `apps/spikes` with stubs). |
 | `fixtures/legacy/` | – | – | – | Legacy page payloads for migration tests. |
 
 Planned (not yet scaffolded): `@pagekit/editor-astryx`, `@pagekit/ai`, the umbrella `pagekit` package.
@@ -66,14 +67,16 @@ bun install                    # install; CI uses --frozen-lockfile
 bun run build                  # turbo run build (all packages)
 bun run typecheck              # turbo run typecheck (tsc --noEmit per package)
 bun run test                   # turbo run test (vitest run per package)
-bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root (after build)
+bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root + token defaults present (after build)
+bun run check:pack             # publish dry-run on a temp copy (changeset version, bun install, bun pm pack, npm publish --dry-run, turbo prune)
+bun run test:e2e               # Playwright CSS-scoping E2E (CI installs chromium; locally PW_CHROME=/usr/bin/google-chrome works)
 bun run changeset              # add a changeset
 bunx turbo run build --filter=@pagekit/core      # one package (+ its deps)
 cd packages/cli && bun run test                  # inside a package
 ```
 
 Notes:
-- tsdown is run as `bun --bun tsdown` so it works on the Bun runtime regardless of the local Node version.
+- tsdown and Changesets need Node ≥ 22. Package scripts run them on Bun (`bun --bun tsdown`, `bun --bun x changeset`), so they work on older local Node versions too. CI uses Node 22.
 - `typecheck` and `test` depend on `^build`: workspace packages are consumed through their built `dist/`.
 - Add dependencies with `bun add <pkg> --cwd packages/<name>`; shared versions go into the root `catalog` and are referenced as `"catalog:"` (test tools: `"catalog:testing"`). Internal deps use `workspace:^` (published) or `workspace:*` (private tooling).
 
@@ -110,23 +113,35 @@ blocks/<kebab-folder>/
 - Source CSS imports `tailwindcss/theme.css`, `preflight.css`, `utilities.css` separately in layers, restricts `@source` to the package, and imports `@pagekit/tokens`.
 - The wrapper class must be an ancestor of everything we render: the editor root, `<PageRender>`'s root, the page root inside the iframe, and the portal container. Use `PAGEKIT_SCOPE_CLASS` from `@pagekit/core` in JSX rather than a string literal.
 - **Never portal to `document.body`.** Use `usePortalContainer()` (or `ctx.portalContainer` in fields) and pass it to `createPortal`, Radix `container`, floating-ui `root`, etc.
+- In package CSS entries, **all `@import`s must come before `@source`/`@custom-variant`**, or they are silently dropped (Phase 0 bug: token defaults vanished).
+- Vite library builds strip `import "./styles.css"` from JS. Consumers import `@pagekit/*/styles.css` themselves, so never rely on a side-effect CSS import.
+- Unlayered host element rules (`button {}`) beat our layered utilities. Give interactive primitives component classes with enough specificity until the `important` build ships (Phase 7).
 - Never import or wrap Puck's CSS (`@puckeditor/core/puck.css`); it is blacklisted in the preset. Files named `*.global.css` are the only intentional global escape hatch and need review.
 - `bun run check:css-scope` must pass.
 
 **Dependencies and boundaries**
 - `@puckeditor/core`, `react`, `react-dom` are **peers**; never bundle them (they are externals in every build) and never list them in `dependencies`.
 - **No framework imports in `packages/*`**: no `next`, `next/*`, `hono`, `express`, `@remix-run/*`, `vite` runtime APIs, etc. Use Web-standard `Request`/`Response`/`fetch`. Framework code goes only in `apps/*` or docs.
-- `@pagekit/render` must never import from `@pagekit/editor` or any editor-only module.
+- `@pagekit/render` must never import from `@pagekit/editor` or any editor-only module. Under `react-server`, Puck exports only `Render`, `migrate`, `resolveAllData`, `transformProps` and `walkTree`. Render paths (render package, block `render`s) may import only these from Puck. `apps/spikes/test/rsc-graph.test.ts` enforces the graph.
 - `yaml`, `fast-glob` (and later `chokidar`) are CLI-only; never import them from browser packages.
 - Tailwind, `@tailwindcss/postcss`, `postcss-prefixwrap` are **devDependencies** of UI packages; consumers get precompiled CSS.
 - UI packages ship ESM only; headless packages ship ESM + CJS.
+
+## 5b. Editor UI and fields (v3 requirements)
+
+- The editor UI is a **custom, pixel-perfect design** specified in `docs/design/`. Match it exactly (spacing, type, color, radius, states, motion) using `--pagekit-*` tokens. Never hard-code colors or sizes that a token covers. Until the brief lands, keep UI token-driven so the reskin stays cheap.
+- **Every Puck default field UI is replaced** (`text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external`, `custom`) by our own components registered through one `overrides.fieldTypes` plugin (`createFieldTypesPlugin`). Don't render Puck's `children` default UI. Wrap every field in our `FieldShell` (label, description, error, reset).
+- Custom field types: `defineField({ type, render, options? })`, rendered natively via `overrides.fieldTypes`. The renderer receives `ctx.portalContainer` and must use it for overlays. Puck renders each field twice (desktop + mobile layouts), so never use fixed DOM `id`s in field components.
+- Advanced fields (color, spacing, typography, media, link, icon, responsive, code, date), extended blocks and the **theme builder** (tokens as CSS variables, editable, JSON import/export) are planned phases (roadmap Phases 3b, 6b, 6c). Blocks must read styling from tokens so themes apply.
 
 ## 6. Testing
 
 - Vitest is the only test runner (`vitest run`); do not use `bun test`. UI packages run in `jsdom` (configured in `vite.config.ts`).
 - Put tests in `packages/<pkg>/test/`. Cover: manifest schema valid/invalid fixtures, compiler output, codegen with tmp dirs, server render of blocks (output contains `.pagekit__root`), persistence via `runStorageContract` and the `createRequestHandler` ↔ `fetchTransport` round trip.
 - New `Storage`/`Transport` adapters must pass `@pagekit/persistence/testing`.
-- Planned: Playwright E2E (host CSS isolation, portals, iframe), publint/attw on packed tarballs.
+- Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode). Extend it when touching CSS, portals or the root wrapper.
+- Puck in jsdom: use `test/setup.ts` (ResizeObserver/matchMedia shims) and `findAll*` queries (each field renders twice).
+- Planned: publint/attw on packed tarballs (hook into `check-pack.ts`), visual baselines.
 
 ## 7. Changesets and releases
 
@@ -150,7 +165,9 @@ blocks/<kebab-folder>/
 
 Do:
 - Read `docs/roadmap.md` for the relevant section before implementing a feature, and cite it in the PR.
-- Run `bun install`, `bun run build`, `bun run typecheck`, `bun run test`, and `bun run check:css-scope` before declaring work done.
+- Run `bun install`, `bun run build`, `bun run typecheck`, `bun run test`, `bun run check:css-scope` (and `bun run test:e2e` / `bun run check:pack` when touching CSS or packaging) before declaring work done.
+- Record spike results and changed decisions in `docs/spikes/` and update the roadmap/AGENTS.md in the same PR.
+- Work phase by phase: one branch `phase-<n>-<slug>` and one PR per phase, stacked on the previous phase branch until it's merged.
 - Keep the public API minimal and exported from `src/index.ts`; update `package.json#exports` and build entries together.
 - Add or update tests with every behaviour change; add a changeset for published packages.
 - Use catalog versions for shared deps; keep peers as peers.

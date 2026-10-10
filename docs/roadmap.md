@@ -9,6 +9,14 @@
 > 2. UI styling uses **Tailwind v4**, and all CSS is **scoped under `.pagekit__root`** with `postcss-prefixwrap` in the Vite build.
 > 3. The monorepo uses **Bun workspaces + Turborepo**, with a verified Changesets + Bun publish flow.
 
+> **v3 changes (Oct 10, 2026, Steve's new requirements; details in §19 "v3 additions"):**
+> 1. **Custom, pixel-perfect editor UI** from a design brief (Dribbble/Behance/Pinterest research) that will land in `docs/design/`. The ported Astryx shell becomes a structural reference only.
+> 2. **Replace ALL of Puck's default field UIs** (`text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external`, `custom`) with our own UI-first field components through Puck's `overrides.fieldTypes`.
+> 3. **Advanced fields** (color, spacing/box model, typography, media/image, link, icon picker, responsive values, code, date) and an **extended block library** (hero, cards, grid, image, video, accordion, tabs, testimonial, pricing, nav, footer, form…) after the core work.
+> 4. **Theme builder:** design tokens as CSS variables (colors, typography, spacing, radius, shadows, breakpoints), editable in the editor, applied to rendered sites, exportable/importable as JSON.
+>
+> **Phase 0 status:** done. Findings and decision record: [`docs/spikes/phase-0.md`](spikes/phase-0.md).
+
 ---
 
 ## 0. TL;DR (key recommendations)
@@ -1530,7 +1538,7 @@ jobs:
 
 Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can run in parallel with a second developer (about 9–11 weeks). Dropping the Hono/Next adapters and discovery plugins saves about a week; the CSS scoping work and its tests add about a week back.
 
-### Phase 0: Spikes and decisions (1 week)
+### Phase 0: Spikes and decisions (1 week) ✅ done, see [docs/spikes/phase-0.md](spikes/phase-0.md)
 - **Deliverables:** a spike repo (Bun workspace) verifying:
   - (a) **CSS scoping:** Vite library build with `@tailwindcss/postcss` → `PrefixWrap(".pagekit__root")`, an editor inside a host page with aggressive global CSS, Puck CSS unwrapped, a scoped Radix dialog in the portal root, blocks styled inside the iframe via the root wrapper + `syncHostStyles`. Layer merge vs namespaced layers decision. Whether the `important` build is needed.
   - (b) **Publish dry-run:** `changeset version && bun install`, `bun pm pack`, inspect the tarball (`workspace:`/`catalog:` rewritten), `npm publish --dry-run`, plus `turbo prune` with `bun.lock`.
@@ -1565,6 +1573,16 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - `@pagekit/editor-astryx` (optional; can slip to Phase 8).
 - **Exit criteria:** the playground edits and autosaves to localStorage; Playwright smoke tests including portal and iframe styling pass; there are no `@/` or `next/*` imports in any package.
 
+### Phase 3b (v3): Custom editor design + UI-first field kit (3–4 weeks)
+- **Inputs:** the design brief in `docs/design/` (tokens, layout, component specs, states, motion). Work starts when the brief lands; Phase 3 builds structure against placeholder styling so this phase is a reskin, not a rewrite.
+- **Deliverables:**
+  - **Pixel-perfect editor chrome** (header, rails, blocks drawer, outline, inspector, canvas toolbar, empty/loading/error states, dark mode) implemented with scoped Tailwind + `--pagekit-*` editor tokens; Puck's own visible UI (`Puck.Fields`, drawer items, outline, action bar, component overlay) restyled through `overrides` (`fields`, `fieldLabel`, `drawerItem`, `componentItem`, `actionBar`, `componentOverlay`, `outline`, `header`) and the `--puck-*` bridge.
+  - **`@pagekit/fields` UI kit replacing every Puck default field UI** via one plugin supplying `overrides.fieldTypes` for `text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external` and `custom` (custom = our frame + label around the user `render`). Shared primitives: `FieldShell` (label, description, required, error, readOnly, reset-to-default), inputs, segmented control, combobox, popover, sortable list (array), collapsible group (object), external picker dialog. All overlays use `usePortalContainer()`.
+  - Keyboard and a11y parity with Puck's defaults (focus order, labels, `aria-*`, array add/remove/reorder by keyboard), inline-edit (`contentEditable`) untouched.
+  - Visual regression baselines (Playwright screenshots) against the design comps, per field × state × theme.
+- **Phase 0 evidence:** `overrides.fieldTypes` replaces the whole field including the label for user types, and works nested in `array`/`object` (see spike c). Built-in types receive `children` (Puck's default UI) which we deliberately do not render.
+- **Exit criteria:** no Puck default field UI visible anywhere in the editor; screenshot diffs vs. comps within tolerance; axe clean; all field types usable by keyboard.
+
 ### Phase 4: Discovery tooling (1.5 weeks)
 - **Deliverables:**
   - `@pagekit/cli`: `generate [--watch]`, `validate` (CI), `new block|field`, and the programmatic API (`@pagekit/cli/api`).
@@ -1582,6 +1600,18 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 ### Phase 6: Versioning and migrations (1 week)
 - **Deliverables:** envelope versioning, `migratePage`, per-component migrations, `pagekit migrate --dry-run` (runs against any `Storage`), `MissingComponent` handling, and a legacy importer with fixtures.
 - **Exit criteria:** all legacy fixtures migrate idempotently and render identically to golden screenshots.
+
+### Phase 6b (v3): Advanced fields and extended block library (3–4 weeks)
+- **Advanced fields** (`@pagekit/fields`, built on the Phase 3b primitives, each with manifest `type`, options schema, value schema, docs and tests): `color` (tokens + custom, alpha, swatches), `spacing` (box model: margin/padding per side, linked values, token steps), `typography` (family, size, weight, line-height, letter-spacing, token presets), `media`/`image` (upload through `Transport.uploadAsset`, alt text, focal point, URL fallback), `link` (internal page via `Transport.listPages`, external URL, anchor, target/rel), `icon` (lucide picker with search), `responsive` (wrapper making any field per-breakpoint, keyed by theme breakpoints), `code` (lightweight editor, language option; lazy-loaded), `date` (date/datetime, locale-aware).
+- **Extended blocks** (`@pagekit/blocks`): hero, cards, grid/columns, image, video (embed + file), accordion, tabs, testimonial, pricing, nav/header, footer, form (fields + submit action contract, no backend), plus section/container/spacer/divider, button group, logo cloud, stats, CTA, FAQ. All blocks token-driven (no hard-coded colors), responsive via the `responsive` field, RSC-safe render, interactive parts isolated in small `"use client"` islands.
+- **Exit criteria:** every block renders server-side and in the editor at three viewports and both themes; each field has unit + interaction tests and screenshots; bundle/CSS budgets respected.
+
+### Phase 6c (v3): Theme builder (2–3 weeks)
+- **Token model** (`@pagekit/core/theme`): a Zod-validated `Theme` JSON (`schemaVersion`, `colors` (semantic + palette, light/dark), `typography` (families, scale, weights, line-heights), `spacing` scale, `radius`, `shadows`, `breakpoints`), exported as JSON Schema. Maps 1:1 to `--pagekit-*` CSS variables; `themeToCss(theme)` emits a scoped `:root { … }` / `[data-theme=dark]` block that hosts can inline (no rebuild, consistent with `@theme inline`).
+- **Editor:** a Theme panel (plugin rail entry) editing tokens live with preview in the iframe, contrast checks, reset per token, and **export/import as JSON** (file + clipboard), validated with the schema.
+- **Rendering:** the theme is stored with the site (new optional `Storage`/`Transport` methods `getTheme`/`saveTheme`, or in page envelope `meta.theme` for single-page hosts) and applied by `<PageRender theme>`; blocks and advanced fields reference tokens (color/spacing/typography fields offer token values first).
+- **Breakpoints** drive editor viewports and the `responsive` field.
+- **Exit criteria:** editing a token updates the canvas instantly; exported JSON re-imports identically; a published page renders with the saved theme with no editor code; contract tests cover theme persistence.
 
 ### Phase 7: Hardening (1.5–2 weeks)
 - **Deliverables:**
@@ -1609,6 +1639,13 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 | 6 Migrations | 1 wk | 11.5 wk |
 | 7 Hardening (incl. CSS) | 1.5–2 wk | 13.5 wk |
 | 8 Docs + beta | 1.5–2 wk | 15–15.5 wk (+ buffer → 16) |
+| **v3 additions** | | |
+| 3b Custom design + UI-first field kit | 3–4 wk | +3–4 wk |
+| 6b Advanced fields + extended blocks | 3–4 wk | +3–4 wk |
+| 6c Theme builder | 2–3 wk | +2–3 wk |
+| **Revised total (1 dev)** | | **≈ 24–27 wk** |
+
+**v3 ordering:** 0 → 1 → 2 → 3 → 3b (gated on the design brief; if it is late, 4 and 5 run first) → 4 → 5 → 6 → 6b → 6c → 7 → 8. Phase 2's `@pagekit/fields` scope shrinks to the field registry, plugin plumbing and a minimal `color` field; the UI kit is 3b and the advanced fields are 6b.
 
 ---
 

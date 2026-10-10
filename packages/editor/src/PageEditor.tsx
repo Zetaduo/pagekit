@@ -6,6 +6,7 @@ import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
 import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
+import { withErrorBoundaries } from "./boundary";
 import { createCanvasStylesPlugin, type CanvasStylesOptions } from "./canvas-styles";
 import { createFieldTypesPlugin } from "./field-types";
 import { useControllerState, usePersistenceController } from "./persistence/hooks";
@@ -57,6 +58,8 @@ export interface PageEditorProps {
   migrate?: boolean;
   /** Placeholder for blocks whose component no longer exists (default: a dashed "Missing block" note). */
   missingComponent?: ComponentType<MissingComponentProps>;
+  /** Called when a block throws while rendering in the canvas (it shows an inline error instead). */
+  onBlockError?: (type: string, error: unknown) => void;
   /** Which styles reach the canvas iframe (`syncHostStyles: false` keeps host global CSS out). */
   canvasStyles?: CanvasStylesOptions;
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
@@ -142,7 +145,7 @@ export function PageEditor(props: PageEditorProps) {
   // Placeholders for unknown block types in the data Puck mounts with (recomputed when the data is replaced).
   const mountData = controller ? state.data : (props.initialData ?? EMPTY);
   const config = useMemo(
-    () => (mountData ? withMissingComponents(kit.editorConfig, mountData, props.missingComponent) : kit.editorConfig),
+    () => withErrorBoundaries(mountData ? withMissingComponents(kit.editorConfig, mountData, props.missingComponent) : kit.editorConfig, props.onBlockError),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [kit, state.dataVersion, props.initialData, props.missingComponent, mountData === null],
   );

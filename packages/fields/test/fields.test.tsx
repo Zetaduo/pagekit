@@ -71,3 +71,40 @@ describe("spacing", () => {
     expect(() => parseStandard(spacingField.value!, { padding: { top: "5", right: "0", bottom: "0", left: "0" } })).toThrow();
   });
 });
+
+describe("transport-backed UIs", () => {
+  it("image uploads through ctx.transport.uploadAsset and keeps typed alt text", async () => {
+    const onChange = vi.fn();
+    const uploadAsset = vi.fn(async () => ({ src: "/u/a.png", width: 10, height: 5, alt: "a" }));
+    render(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={{ src: "", alt: "Typed" }} onChange={onChange} ctx={{ portalContainer: null, transport: { uploadAsset } }} />);
+    const file = new File([new Uint8Array(4)], "a.png", { type: "image/png" });
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Hero file"), { target: { files: [file] } });
+    });
+    expect(uploadAsset).toHaveBeenCalledWith(file);
+    expect(onChange).toHaveBeenLastCalledWith({ src: "/u/a.png", width: 10, height: 5, alt: "Typed" });
+  });
+
+  it("image shows upload errors and hides the button without a transport", async () => {
+    const uploadAsset = vi.fn(async () => { throw new Error("Too big"); });
+    const { unmount } = render(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={() => {}} ctx={{ portalContainer: null, transport: { uploadAsset } }} />);
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Hero file"), { target: { files: [new File(["x"], "x.png", { type: "image/png" })] } });
+    });
+    expect(screen.getByRole("alert").textContent).toBe("Too big");
+    unmount();
+    render(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={() => {}} ctx={{ portalContainer: null }} />);
+    expect(screen.queryByText("Upload image")).toBeNull();
+  });
+
+  it("link page picker lists pages from ctx.transport.listPages and sets the path", async () => {
+    const onChange = vi.fn();
+    const listPages = vi.fn(async (q?: { search?: string }) =>
+      [{ id: "1", title: "Home", slug: "home" }, { id: "2", title: "Pricing", slug: "pricing" }].filter((p) => !q?.search || p.slug.includes(q.search)));
+    render(<LinkInput field={{ type: "link", label: "Href" }} name="href" value={null} onChange={onChange} ctx={{ portalContainer: null, transport: { listPages } }} />);
+    fireEvent.click(screen.getByLabelText("Href: choose page"));
+    expect(await screen.findByRole("option", { name: /Pricing/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("option", { name: /Pricing/ }));
+    expect(onChange).toHaveBeenLastCalledWith({ href: "/pricing" });
+  });
+});

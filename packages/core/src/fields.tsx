@@ -17,6 +17,16 @@ export interface FieldRenderProps<V = unknown, O = Record<string, unknown>> {
 
 export interface FieldContext {
   portalContainer: HTMLElement | null;
+  /**
+   * The editor's Transport capabilities that field UIs may use (structural, so core doesn't depend on
+   * @pagekit/persistence). Absent outside `<PageEditor transport>`: fields hide upload / page-picker UI.
+   */
+  transport?: FieldTransport;
+}
+
+export interface FieldTransport {
+  listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
+  uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
 }
 
 /** Field definition contract (roadmap §8.2). */

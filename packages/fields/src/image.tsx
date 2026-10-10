@@ -1,14 +1,33 @@
 "use client";
 import { defineField, type FieldRenderProps } from "@pagekit/core";
-import { useId } from "react";
+import { useId, useRef, useState } from "react";
 import { z } from "zod";
-import { helperClass, inputClass, Labeled, monoInputClass } from "./ui";
+import { cx, helperClass, inputClass, Labeled, monoInputClass } from "./ui";
 
 export interface ImageValue { src: string; alt?: string; width?: number; height?: number }
 export interface ImageOptions { /** Show width/height inputs (default true). */ dimensions?: boolean }
 
-export function ImageInput({ field, name, value, onChange, readOnly }: FieldRenderProps<ImageValue | null, ImageOptions>) {
+export function ImageInput({ field, name, value, onChange, readOnly, ctx }: FieldRenderProps<ImageValue | null, ImageOptions>) {
   const id = useId();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const upload = ctx.transport?.uploadAsset;
+  const onFile = async (file: File | undefined) => {
+    if (!file || !upload) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await upload(file);
+      // Keep alt text the editor already typed; the asset's alt is only a suggestion.
+      onChange({ ...r, alt: v.alt || r.alt || "" });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
   const v = value ?? { src: "" };
   const set = (patch: Partial<ImageValue>) => {
     const next = { ...v, ...patch };
@@ -20,6 +39,16 @@ export function ImageInput({ field, name, value, onChange, readOnly }: FieldRend
       <div className="flex aspect-video items-center justify-center overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle">
         {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : <span className={helperClass}>No image</span>}
       </div>
+      {upload && !readOnly ? (
+        <div className="flex flex-col gap-1">
+          <input ref={fileRef} type="file" accept="image/*" hidden aria-label={`${field.label ?? name} file`} onChange={(e) => void onFile(e.currentTarget.files?.[0])} />
+          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}
+            className="h-8 rounded-ui-sm border border-ui-border-input bg-ui-panel px-3 text-ui-body font-medium text-ui-text hover:border-ui-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-60">
+            {busy ? "Uploading…" : v.src ? "Replace image" : "Upload image"}
+          </button>
+          {error ? <span role="alert" className={cx("text-ui-helper text-ui-danger")}>{error}</span> : null}
+        </div>
+      ) : null}
       <Labeled label="URL" htmlFor={`${id}-src`}>
         <input id={`${id}-src`} aria-label={`${field.label ?? name} URL`} className={inputClass} placeholder="https://…" value={v.src} readOnly={readOnly} onChange={(e) => set({ src: e.currentTarget.value.trim() })} />
       </Labeled>

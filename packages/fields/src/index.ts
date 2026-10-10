@@ -7,7 +7,7 @@ import { spacingField } from "./spacing";
 
 export { colorField, ColorInput, normalizeHex, type ColorOptions } from "./color";
 export { imageField, ImageInput, imageValue, type ImageValue, type ImageOptions } from "./image";
-export { linkField, LinkInput, linkValue, isSafeHref, type LinkValue, type LinkOptions } from "./link";
+export { linkField, LinkInput, linkValue, isSafeHref, pagePath, type LinkValue, type LinkOptions } from "./link";
 export { iconField, IconInput, type IconOptions } from "./icon";
 export { spacingField, SpacingInput, spacingStyle, SPACE_KEYS, type SpaceKey, type SpacingValue, type SpacingSides, type SpacingOptions } from "./spacing";
 export { Popover, PillToggle } from "./ui";

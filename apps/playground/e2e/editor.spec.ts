@@ -125,3 +125,52 @@ test("dark theme applies to chrome and portal", async ({ page }) => {
   expect(bg).not.toBe("rgb(255, 255, 255)");
   expect(await page.locator(".pagekit__portal-root").first().getAttribute("data-theme")).toBe("dark");
 });
+
+test("narrow screens: the left panel opens as an overlay from the rail; Escape / backdrop / rail close it", async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 800 });
+  await open(page);
+  const left = page.locator("[data-pk-left]");
+  const rail = page.locator("[data-pk-rail]");
+  await expect(left).toBeHidden();
+  // The shell still fills the viewport below Puck's own breakpoint.
+  expect((await page.locator("[data-pk-shell]").boundingBox())!.height).toBeGreaterThan(700);
+  await rail.getByRole("button", { name: "Insert" }).click();
+  await expect(left).toBeVisible();
+  const railBox = (await rail.boundingBox())!;
+  // Floats next to the rail, over the canvas (polled: it slides in over 180ms).
+  await expect.poll(async () => Math.round((await left.boundingBox())!.x)).toBe(Math.round(railBox.x + railBox.width));
+  expect(await left.evaluate((el) => getComputedStyle(el).position)).toBe("absolute");
+  await expect(page.locator("[data-pk-backdrop]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(left).toBeHidden();
+  await rail.getByRole("button", { name: "Layers" }).click();
+  await expect(left.getByRole("tab", { name: "Layers" })).toHaveAttribute("aria-selected", "true");
+  await page.locator("[data-pk-backdrop]").click({ position: { x: 600, y: 400 } });
+  await expect(left).toBeHidden();
+  await rail.getByRole("button", { name: "Insert" }).click();
+  await rail.getByRole("button", { name: "Insert" }).click();
+  await expect(left).toBeHidden();
+  // Widening to desktop shows the docked panel again.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(left).toBeVisible();
+  expect(await left.evaluate((el) => getComputedStyle(el).position)).toBe("static");
+});
+
+test("pagekit field UIs replace Puck's: humanised labels, our controls, restyled action bar", async ({ page }) => {
+  await open(page);
+  await frame(page).locator('[data-pk="Heading"]').first().click();
+  const right = page.locator("[data-pk-right]");
+  await expect(right.locator("[data-pk-field]").first()).toBeVisible();
+  // Puck's default inputs are gone: every field is framed by FieldShell.
+  expect(await right.locator('[class*="_Input-input"]').count()).toBe(0);
+  await expect(right.getByRole("combobox", { name: "Level" })).toBeVisible();
+  await expect(right.getByRole("radiogroup", { name: "Align" })).toBeVisible();
+  await right.getByRole("combobox", { name: "Level" }).click();
+  await expect(page.locator(".pagekit__portal-root [role=listbox]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  const bar = frame(page).locator("[data-pk-action-bar]");
+  await expect(bar).toBeVisible();
+  expect(await bar.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(17, 19, 24)"); // --pagekit-ui-primary
+  expect(await bar.evaluate((el) => getComputedStyle(el).height)).toBe("32px");
+  await expect(bar).toContainText("Heading");
+});

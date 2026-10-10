@@ -15,3 +15,14 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page).toHaveScreenshot(`shell-${theme}-selected.png`);
   });
 }
+
+test("editor shell: narrow overlay (light)", async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 800 });
+  await page.goto("/index.html");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("/index.html");
+  await expect(page.frameLocator("iframe#preview-frame").locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+  await page.locator("[data-pk-rail]").getByRole("button", { name: "Insert" }).click();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("shell-light-narrow-overlay.png");
+});

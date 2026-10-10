@@ -32,7 +32,11 @@
       "dependsOn": [
         "^build"
       ],
-      "cache": false
+      "cache": false,
+      "passThroughEnv": [
+        "PW_CHROME",
+        "CI"
+      ]
     }
   }
 }

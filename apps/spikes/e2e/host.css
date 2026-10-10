@@ -1,0 +1,9 @@
+/* A deliberately hostile host stylesheet (roadmap §16 "CSS behaviour"). */
+/* Unlayered legacy globals (Bootstrap / Tailwind v3 style): these beat ANY layered rule. */
+button { background-color: rgb(255, 0, 0); border: 3px solid rgb(0, 128, 0); }
+body { font-family: Georgia, serif; margin: 8px; }
+/* Layered host rules (Tailwind v4 style): these must lose to pagekit inside .pagekit__root. */
+@layer base {
+  h2 { color: rgb(255, 0, 0); font-weight: 300; margin: 20px; }
+  p { line-height: 3; }
+}

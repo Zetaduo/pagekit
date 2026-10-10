@@ -9,7 +9,12 @@ let files = 0;
 
 for await (const file of new Glob("packages/*/dist/**/*.css").scan()) {
   files++;
-  const root = postcss.parse(await Bun.file(file).text(), { from: file });
+  const css = await Bun.file(file).text();
+  // Regression guard (Phase 0 finding): a misplaced @import silently dropped the token defaults.
+  if (file.endsWith("styles.css") && !/\.pagekit__root\s*\{[^}]*--pagekit-color-bg/.test(css)) {
+    errors.push(`${file}: token defaults (--pagekit-*) missing on .pagekit__root`);
+  }
+  const root = postcss.parse(css, { from: file });
   root.walkRules((rule: Rule) => {
     let p = rule.parent;
     while (p && p.type !== "root") {

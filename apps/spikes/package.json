@@ -19,7 +19,8 @@
     "@puckeditor/core": "catalog:",
     "lucide-react": "^1.55.0",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "@radix-ui/react-dialog": "^1.1.0"
   },
   "devDependencies": {
     "@pagekit/tsconfig": "workspace:*",

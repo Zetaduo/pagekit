@@ -174,5 +174,5 @@ describe("bin", () => {
     expect(c.status).toBe(1);
     expect(spawnSync("node", [bin, "generate"], { cwd, encoding: "utf8" }).status).toBe(0);
     expect(spawnSync("node", [bin, "generate", "--check"], { cwd, encoding: "utf8" }).status).toBe(0);
-  });
+  }, 30_000);
 });

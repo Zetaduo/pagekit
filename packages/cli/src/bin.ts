@@ -2,7 +2,6 @@
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { check, formatProblem, generate, ManifestError, validate, watch, type RunOptions } from "./generate";
-import { describeReport, importLegacy, loadExport, migrateAll } from "./migrate";
 import { newBlock, newField, type ManifestFormat } from "./scaffold";
 import type { Pagekit } from "@pagekit/core";
 import type { Storage } from "@pagekit/persistence";
@@ -97,6 +96,8 @@ async function main(): Promise<void> {
   }
   if (cmd === "migrate" || cmd === "import") {
     if (!values.storage || !values.kit) throw new Error(`pagekit ${cmd}: --storage <module> and --kit <module> are required`);
+    // Loaded lazily: keeps `generate`/`validate` startup fast.
+    const { describeReport, importLegacy, loadExport, migrateAll } = await import("./migrate");
     const storage = await loadExport<Storage>(values.storage, ["storage", "createStorage"]);
     const kit = await loadExport<Pagekit>(values.kit, ["kit", "renderKit"]);
     const dryRun = !!values["dry-run"] || !!values.check;

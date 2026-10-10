@@ -45,8 +45,8 @@
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "check:css-scope": "bun tooling/scripts/check-css-scope.ts",
-    "changeset": "changeset",
-    "version-packages": "changeset version && bun install",
+    "changeset": "bun --bun x changeset",
+    "version-packages": "bun --bun x changeset version && bun install",
     "release": "turbo run build --filter=./packages/* && bun tooling/scripts/release.ts && changeset tag",
     "test:e2e": "turbo run test:e2e",
     "check:pack": "bun tooling/scripts/check-pack.ts"

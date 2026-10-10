@@ -1,0 +1,25 @@
+# Host block discovered by `pagekit generate` (see vite.config.ts for the watch wiring).
+schemaVersion: 1
+name: FeatureList
+label: Feature list
+category: marketing
+icon: list-checks
+description: A titled list of features with a star rating
+keywords: [benefits, usp]
+fields:
+  title:
+    type: text
+    default: Why pagekit
+    required: true
+  rating:
+    type: rating
+    label: Rating
+    default: 4
+  features:
+    type: array
+    itemSummary: "{{label}}"
+    default:
+      - { label: Manifest-driven blocks }
+      - { label: Typed codegen }
+    fields:
+      label: { type: text, default: Feature }

@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "vite build && playwright test -c e2e/playwright.config.ts"
+    "test:e2e": "vite build && playwright test -c e2e/playwright.config.ts",
+    "generate": "pagekit generate",
+    "validate": "pagekit validate && pagekit generate --check"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -30,6 +32,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "@pagekit/cli": "workspace:*"
   }
 }

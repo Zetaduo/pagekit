@@ -18,10 +18,19 @@ export default defineConfig({
     { name: "functional", testIgnore: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     ...(visual ? [{ name: "visual", testMatch: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 } }] : []),
   ],
-  webServer: {
-    command: "bunx --bun vite preview --host 127.0.0.1",
-    cwd: "..",
-    url: "http://127.0.0.1:4190/index.html",
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: "bunx --bun vite preview --host 127.0.0.1",
+      cwd: "..",
+      url: "http://127.0.0.1:4190/index.html",
+      reuseExistingServer: false,
+    },
+    // Dev server with the codegen watch recipe, for codegen.spec.ts (Phase 4 exit criterion).
+    {
+      command: "bunx --bun vite --host 127.0.0.1 --port 4191 --strictPort",
+      cwd: "..",
+      url: "http://127.0.0.1:4191/index.html",
+      reuseExistingServer: false,
+    },
+  ],
 });

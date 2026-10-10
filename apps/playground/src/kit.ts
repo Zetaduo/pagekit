@@ -2,9 +2,13 @@ import { createPagekit, ENVELOPE_SCHEMA_VERSION, type Data, type PageEnvelope } 
 import { basicBlocks, pageRoot } from "@pagekit/blocks";
 import { defaultFields } from "@pagekit/fields";
 import { localStorageTransport } from "@pagekit/persistence";
+// Host blocks/fields under src/pagekit/, discovered by `pagekit generate` (kept fresh by the Vite recipe in dev).
+import { registry } from "./pagekit/pagekit.generated";
 
 export const kit = createPagekit({
   presets: [defaultFields, basicBlocks],
+  registry,
+  categories: { marketing: { title: "Marketing" } },
   root: pageRoot as never,
   pageMeta: {
     description: { type: "textarea", label: "SEO description", maxLength: 160 },

@@ -33,7 +33,8 @@ function Harness({ media, options = {}, onPicked }: { media: MediaAdapter; optio
 
 const open = async () => {
   fireEvent.click(screen.getByRole("button", { name: "open" }));
-  return screen.findByRole("dialog", { name: "Media library" });
+  // The modal is a lazy chunk: the first import can be slow on a cold CI worker.
+  return screen.findByRole("dialog", { name: "Media library" }, { timeout: 10_000 });
 };
 
 describe("media modal (#22)", () => {

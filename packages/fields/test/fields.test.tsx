@@ -9,7 +9,7 @@ const ctx = { portalContainer: null };
 describe("defaultFields", () => {
   it("registers every type the default blocks need", () => {
     const kit = createPagekit({ presets: [defaultFields, basicBlocks] });
-    expect(kit.fields.types().sort()).toEqual(["color", "icon", "image", "link", "spacing"]);
+    expect(kit.fields.types().sort()).toEqual(["code", "color", "date", "gradient", "icon", "image", "link", "responsive", "shadow", "spacing", "typography"]);
   });
 });
 

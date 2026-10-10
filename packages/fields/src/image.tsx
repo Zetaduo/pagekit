@@ -1,11 +1,47 @@
 "use client";
-import { defineField, type FieldRenderProps } from "@pagekit/core";
+import { defineField, focalPosition, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekit/core";
 import { useId, useRef, useState } from "react";
 import { z } from "zod";
 import { cx, helperClass, inputClass, Labeled, monoInputClass } from "./ui";
 
-export interface ImageValue { src: string; alt?: string; width?: number; height?: number }
-export interface ImageOptions { /** Show width/height inputs (default true). */ dimensions?: boolean }
+export type ImageValue = MediaValue;
+export interface ImageOptions {
+  /** Show width/height inputs (default true). */
+  dimensions?: boolean;
+  /** Focal point picker on the preview (default true): blocks crop around it (`object-position`). */
+  focal?: boolean;
+}
+
+const clamp01 = (n: number) => Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
+
+/** Click/drag on the preview to set the focal point; arrow keys nudge it (Shift = 10%). */
+function FocalPicker({ src, alt, focal, onChange, disabled, label }: { src: string; alt: string; focal: FocalPoint | undefined; onChange: (f: FocalPoint) => void; disabled?: boolean; label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const f = focal ?? { x: 0.5, y: 0.5 };
+  const at = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    onChange({ x: clamp01((e.clientX - r.left) / r.width), y: clamp01((e.clientY - r.top) / r.height) });
+  };
+  return (
+    <div ref={box} className="relative aspect-video overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle"
+      onPointerDown={(e) => { if (disabled) return; e.currentTarget.setPointerCapture?.(e.pointerId); at(e); }}
+      onPointerMove={(e) => { if (!disabled && e.buttons === 1) at(e); }}>
+      <img src={src} alt={alt} draggable={false} className="pointer-events-none size-full object-cover select-none" style={{ objectPosition: focalPosition(focal) }} />
+      <button type="button" role="slider" aria-label={`${label}: focal point`} aria-valuetext={`${Math.round(f.x * 100)}% × ${Math.round(f.y * 100)}%`} aria-valuenow={Math.round(f.x * 100)} aria-valuemin={0} aria-valuemax={100}
+        disabled={disabled} data-pk-focal=""
+        onKeyDown={(e) => {
+          const step = e.shiftKey ? 0.1 : 0.01;
+          const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          onChange({ x: clamp01(f.x + d[0]!), y: clamp01(f.y + d[1]!) });
+        }}
+        className="absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-ui-full border-2 border-white bg-ui-accent/70 shadow-[0_0_0_1px_rgb(0_0_0/0.35),0_1px_4px_rgb(0_0_0/0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent"
+        style={{ left: `${f.x * 100}%`, top: `${f.y * 100}%` }} />
+    </div>
+  );
+}
 
 export function ImageInput({ field, name, value, onChange, readOnly, ctx }: FieldRenderProps<ImageValue | null, ImageOptions>) {
   const id = useId();
@@ -36,9 +72,19 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
   const num = (s: string) => (s === "" ? undefined : Math.max(0, Math.round(Number(s)) || 0));
   return (
     <div className="flex flex-col gap-3" data-pk-field="image">
-      <div className="flex aspect-video items-center justify-center overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle">
-        {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : <span className={helperClass}>No image</span>}
-      </div>
+      {v.src && field.focal !== false ? (
+        <FocalPicker src={v.src} alt={v.alt ?? ""} focal={v.focal} disabled={readOnly} label={field.label ?? name} onChange={(focal) => set({ focal })} />
+      ) : (
+        <div className="flex aspect-video items-center justify-center overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle">
+          {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : <span className={helperClass}>No image</span>}
+        </div>
+      )}
+      {v.src && field.focal !== false && v.focal ? (
+        <div className="-mt-1 flex items-center justify-between">
+          <span className={helperClass} data-pk-focal-value="">Focal {Math.round(v.focal.x * 100)}% × {Math.round(v.focal.y * 100)}%</span>
+          {!readOnly ? <button type="button" className="text-ui-helper font-medium text-ui-accent hover:underline" onClick={() => { const { focal: _f, ...rest } = v; onChange(rest.src ? rest : null); }}>Center</button> : null}
+        </div>
+      ) : null}
       {upload && !readOnly ? (
         <div className="flex flex-col gap-1">
           <input ref={fileRef} type="file" accept="image/*" hidden aria-label={`${field.label ?? name} file`} onChange={(e) => void onFile(e.currentTarget.files?.[0])} />
@@ -69,13 +115,16 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
   );
 }
 
-export const imageValue = z.object({ src: z.string().min(1), alt: z.string().optional(), width: z.number().int().nonnegative().optional(), height: z.number().int().nonnegative().optional() }).nullable();
+export const imageValue = z.object({
+  src: z.string().min(1), alt: z.string().optional(), width: z.number().int().nonnegative().optional(), height: z.number().int().nonnegative().optional(),
+  focal: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
+}).nullable();
 
 export const imageField = defineField<ImageValue | null, ImageOptions>({
   type: "image",
   label: "Image",
   defaultValue: null,
-  options: z.object({ dimensions: z.boolean().optional() }),
+  options: z.object({ dimensions: z.boolean().optional(), focal: z.boolean().optional() }),
   value: imageValue,
   render: ImageInput,
 });

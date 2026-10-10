@@ -39,3 +39,4 @@ export { migratePage, migratePageWithReport, migrateTree, findMissingComponents,
 export { validatePage, type PropIssue, type ValidatePageOptions } from "./validate";
 export { importLegacyPage, type LegacyImportOptions, type LegacyImportResult } from "./legacy";
 export { mapNodes, eachNode, isNode, transformAtPath } from "./tree";
+export * from "./values";

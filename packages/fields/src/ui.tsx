@@ -159,3 +159,75 @@ export function Modal({ open, onClose, title, container, children, footer, width
   );
   return container ? createPortal(body, container) : body;
 }
+
+/** Segmented control (DESIGN.md §6, same look as the radio field) for compact in-field choices. Arrow keys move. */
+export function Segmented<T extends string | number>({ value, options, onChange, label, disabled, size = "md" }: {
+  value: T | undefined;
+  options: readonly { value: T; label: ReactNode; title?: string }[];
+  onChange: (v: T) => void;
+  label: string;
+  disabled?: boolean;
+  size?: "sm" | "md";
+}) {
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const idx = options.findIndex((o) => o.value === value);
+  return (
+    <div role="radiogroup" aria-label={label} data-disabled={disabled || undefined}
+      className={cx("flex items-stretch gap-0.5 rounded-ui-md bg-ui-subtle p-0.5 data-disabled:opacity-60", size === "sm" ? "h-6" : "h-(--pagekit-ui-segmented-h)")}>
+      {options.map((o, i) => (
+        <button key={String(o.value)} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={i === idx}
+          aria-label={o.title} title={o.title} disabled={disabled} tabIndex={i === idx || (idx < 0 && i === 0) ? 0 : -1}
+          onClick={() => onChange(o.value)}
+          onKeyDown={(e) => {
+            const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+            if (!d) return;
+            e.preventDefault();
+            const n = (i + d + options.length) % options.length;
+            onChange(options[n]!.value);
+            refs.current[n]?.focus();
+          }}
+          className={cx("inline-flex min-w-0 flex-1 items-center justify-center truncate rounded-ui-sm px-1.5 font-medium text-ui-secondary transition-colors duration-120 hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent aria-checked:bg-ui-panel aria-checked:text-ui-text aria-checked:shadow-[0_0_0_1px_var(--pagekit-ui-divider)]", size === "sm" ? "text-ui-helper" : "text-ui-body")}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export const selectClass =
+  "h-8 w-full min-w-0 appearance-none rounded-ui-sm border border-ui-border-input bg-ui-panel pr-7 pl-2 text-ui-body text-ui-text hover:border-ui-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:bg-ui-sunken";
+
+/** Native select styled as an input, for compact sub-controls inside composite fields. */
+export function MiniSelect<T extends string | number>({ value, options, onChange, label, disabled, placeholder }: {
+  value: T | undefined;
+  options: readonly { value: T; label: string }[];
+  onChange: (v: T | undefined) => void;
+  label: string;
+  disabled?: boolean;
+  placeholder?: string;
+}) {
+  return (
+    <div className="relative min-w-0">
+    <select aria-label={label} disabled={disabled} className={selectClass} value={value === undefined ? "" : String(value)}
+      onChange={(e) => {
+        const raw = e.currentTarget.value;
+        const o = options.find((x) => String(x.value) === raw);
+        onChange(o?.value);
+      }}>
+      {placeholder !== undefined ? <option value="">{placeholder}</option> : null}
+      {options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
+    </select>
+    <svg aria-hidden viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-ui-tertiary"><path d="M4 6l4 4 4-4" /></svg>
+    </div>
+  );
+}
+
+/** Compact "label · control" row used inside composite fields. */
+export function SubRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+      <span className="truncate text-ui-helper text-ui-tertiary">{label}</span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}

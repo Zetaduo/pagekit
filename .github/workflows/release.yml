@@ -1,0 +1,46 @@
+name: Release
+# Changesets flow: pending changesets → "Version Packages" PR (changeset version && bun install, so bun.lock gets the
+# new versions). When that PR merges, the publish step packs every public package (bun pm pack rewrites
+# workspace:/catalog: ranges) and publishes the tarballs with npm. Auth is npm trusted publishing (OIDC), no
+# NPM_TOKEN, and provenance attestations are added automatically.
+#
+# DRY RUN ONLY for now: the publish step runs `release:dry`. To go live, after the npm setup in RELEASING.md,
+# change `publish: bun run release:dry` to `publish: bun run release`.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency: release-${{ github.ref }}
+
+permissions:
+  contents: write # version commits + tags
+  pull-requests: write # the Version Packages PR
+  id-token: write # npm trusted publishing (OIDC) + provenance
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: npm # the environment name the npm trusted publisher is bound to
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - uses: changesets/action@v1
+        with:
+          version: bun run version-packages
+          publish: bun run release:dry
+          commit: "chore: version packages"
+          title: "chore: version packages"
+          createGithubReleases: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

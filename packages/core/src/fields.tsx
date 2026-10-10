@@ -1,13 +1,15 @@
+import type { FieldTransformFn, UiState } from "@puckeditor/core";
 import type { ComponentType, ReactElement } from "react";
+import { parseStandard, type StandardSchemaV1 } from "./standard";
 
 /** Props every pagekit field UI receives (same in native and fallback mode). */
 export interface FieldRenderProps<V = unknown, O = Record<string, unknown>> {
-  /** The field definition as written in the Puck config (includes custom option keys). */
-  field: { type: string; label?: string } & O;
+  /** The field as written in the Puck config (includes validated custom option keys). */
+  field: { type: string; label?: string; metadata?: Record<string, unknown> } & O;
   name: string;
   id?: string;
   value: V;
-  onChange: (value: V) => void;
+  onChange: (value: V, uiState?: Partial<UiState>) => void;
   readOnly?: boolean;
   /** Pagekit context: scoped portal container. NEVER portal to document.body. */
   ctx: FieldContext;
@@ -15,16 +17,33 @@ export interface FieldRenderProps<V = unknown, O = Record<string, unknown>> {
 
 export interface FieldContext {
   portalContainer: HTMLElement | null;
+  /**
+   * The editor's Transport capabilities that field UIs may use (structural, so core doesn't depend on
+   * @pagekit/persistence). Absent outside `<PageEditor transport>`: fields hide upload / page-picker UI.
+   */
+  transport?: FieldTransport;
 }
 
+export interface FieldTransport {
+  listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
+  uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
+}
+
+/** Field definition contract (roadmap §8.2). */
 export interface PagekitFieldDef<V = unknown, O = Record<string, unknown>> {
   /** Field type id, lowercase kebab (`color`, `image-picker`). Must not shadow a built-in. */
   type: string;
   label?: string;
   defaultValue?: V;
-  /** Optional validator for per-use options (Standard Schema compatible: anything with `parse`). */
-  options?: { parse: (input: unknown) => O };
+  /** Validates per-use options from manifests/code (Standard Schema: zod, valibot, arktype…). */
+  options?: StandardSchemaV1<unknown, O>;
+  /** Validates saved values (server side, AI schema). */
+  value?: StandardSchemaV1<unknown, V>;
   render: ComponentType<FieldRenderProps<V, O>>;
+  /** Editor-only canvas transform (Puck `fieldTransforms[type]`). */
+  canvasTransform?: FieldTransformFn<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** Optional render-time normalisation, applied by `resolvePage`. */
+  serverTransform?: (value: V) => unknown;
 }
 
 export function defineField<V, O = Record<string, unknown>>(def: PagekitFieldDef<V, O>): PagekitFieldDef<V, O> {
@@ -33,31 +52,38 @@ export function defineField<V, O = Record<string, unknown>>(def: PagekitFieldDef
 
 /**
  * How custom field types reach Puck:
- * - `native`: field stays `{ type: "color" }`; a plugin supplies `overrides.fieldTypes.color` (Puck-documented,
- *   verified for nested array/object use in Phase 0, see docs/spikes/phase-0.md).
+ * - `native`: field stays `{ type: "color", ...options }`; `createFieldTypesPlugin` (editor) supplies
+ *   `overrides.fieldTypes.color`. Verified at top level and nested in array/object (Phase 0).
  * - `fallback`: each use compiles to `{ type: "custom", render }`.
  */
 export type FieldMode = "native" | "fallback";
 
-const RESERVED = new Set([
+/** Puck's built-in field types plus pagekit sugar; custom types may not reuse these names. */
+export const RESERVED_FIELD_TYPES: ReadonlySet<string> = new Set([
   "text", "textarea", "richtext", "number", "select", "radio", "array", "object", "slot", "external", "custom", "toggle",
 ]);
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyFieldDef = PagekitFieldDef<any, any>;
+
 export interface FieldRegistry {
   readonly mode: FieldMode;
-  get(type: string): PagekitFieldDef<any, any> | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
+  get(type: string): AnyFieldDef | undefined;
+  has(type: string): boolean;
   types(): string[];
-  /** Compile one use of a custom field type into a Puck field object. */
-  compile(type: string, field: Record<string, unknown>, ctx?: () => FieldContext): Record<string, unknown>;
+  all(): AnyFieldDef[];
+  /** Compile one use of a custom field type (`{ type, label?, ...options }`) into a Puck field object. */
+  compile(field: Record<string, unknown>, where?: string, ctx?: () => FieldContext): Record<string, unknown>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function createFieldRegistry(defs: PagekitFieldDef<any, any>[], opts: { mode?: FieldMode } = {}): FieldRegistry {
+const BASE_KEYS = ["type", "label", "labelIcon", "metadata", "visible", "ai"] as const;
+
+export function createFieldRegistry(defs: readonly AnyFieldDef[] = [], opts: { mode?: FieldMode } = {}): FieldRegistry {
   const mode = opts.mode ?? "native";
-  const map = new Map<string, PagekitFieldDef<any, any>>(); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const map = new Map<string, AnyFieldDef>();
   for (const d of defs) {
     if (!/^[a-z][\w-]*$/.test(d.type)) throw new Error(`pagekit: invalid field type id "${d.type}"`);
-    if (RESERVED.has(d.type)) throw new Error(`pagekit: field type "${d.type}" shadows a built-in`);
+    if (RESERVED_FIELD_TYPES.has(d.type)) throw new Error(`pagekit: field type "${d.type}" shadows a built-in`);
     if (map.has(d.type)) throw new Error(`pagekit: duplicate field type "${d.type}"`);
     map.set(d.type, d);
   }
@@ -65,20 +91,31 @@ export function createFieldRegistry(defs: PagekitFieldDef<any, any>[], opts: { m
   return {
     mode,
     get: (t) => map.get(t),
+    has: (t) => map.has(t),
     types: () => [...map.keys()],
-    compile(type, field, ctx = noCtx) {
+    all: () => [...map.values()],
+    compile(field, where = String(field.type), ctx = noCtx) {
+      const type = String(field.type);
       const def = map.get(type);
-      if (!def) throw new Error(`pagekit: unknown field type "${type}"`);
-      const { type: _t, label, ...rest } = field;
-      const opts = def.options ? (def.options.parse(rest) as Record<string, unknown>) : rest;
-      const base = { label: (label as string | undefined) ?? def.label, ...opts };
-      if (mode === "native") return { ...base, type };
+      if (!def) throw new Error(`pagekit: unknown field type "${type}" in ${where}`);
+      const base: Record<string, unknown> = {};
+      const rest: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(field)) {
+        if (v === undefined) continue;
+        ((BASE_KEYS as readonly string[]).includes(k) ? base : rest)[k] = v;
+      }
+      const opts = def.options ? (parseStandard(def.options, rest, `options for "${type}" in ${where}`) as Record<string, unknown>) : rest;
+      const out: Record<string, unknown> = { ...base, label: base.label ?? def.label, ...opts };
+      if (out.label === undefined) delete out.label;
+      if (mode === "native") return { ...out, type };
       const Render = def.render;
       return {
-        ...base,
+        ...out,
         type: "custom",
+        /** Original pagekit type, so validation/AI can find the definition after fallback compilation. */
+        pagekitType: type,
         render: (p: { field: Record<string, unknown>; name: string; id: string; value: unknown; onChange: (v: unknown) => void; readOnly?: boolean }): ReactElement => (
-          <Render {...p} field={{ ...p.field, type }} ctx={ctx()} />
+          <Render {...p} value={p.value ?? def.defaultValue} field={{ ...p.field, type }} ctx={ctx()} />
         ),
       };
     },

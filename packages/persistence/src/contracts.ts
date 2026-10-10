@@ -1,20 +1,73 @@
-import type { Data, PageEnvelope, PageMeta } from "@pagekit/core";
+import type { Data, PageEnvelope, PageMeta, Theme } from "@pagekit/core";
 
-export interface PageSummary { id: string; title: string; slug: string; updatedAt: string }
+/** The site theme (theme builder) with optimistic-concurrency revision (0 = never saved). */
+export interface SiteTheme { theme: Theme; revision: number; updatedAt: string; updatedBy?: string }
+
+export interface PageSummary { id: string; title: string; slug: string; updatedAt: string; publishedAt?: string }
 export interface NewPage { title: string; slug: string; template?: string; data?: Data }
-export interface DraftPatch { data: Data; meta?: Partial<PageMeta> }
+export interface DraftPatch {
+  data: Data;
+  meta?: Partial<PageMeta>;
+  /** Component versions at save time (prop migrations, Phase 6). */
+  components?: Record<string, number>;
+  /** Who saved (from `authorize`), stored as `updatedBy`. */
+  by?: string;
+}
 
 /** What the editor needs, client side (roadmap §11.2). */
 export interface Transport {
   load(id: string): Promise<PageEnvelope>;
-  saveDraft(id: string, input: { data: Data; meta?: Partial<PageMeta>; revision: number }): Promise<{ revision: number; updatedAt: string }>;
-  publish(id: string, input: { data?: Data; meta?: Partial<PageMeta>; revision: number }): Promise<{ revision: number; publishedAt: string }>;
+  /** `components`: the kit's component versions the data conforms to (after migrate-on-read); stored with the draft. */
+  saveDraft(id: string, input: { data: Data; meta?: Partial<PageMeta>; revision: number; components?: Record<string, number> }): Promise<{ revision: number; updatedAt: string }>;
+  publish(id: string, input: { data?: Data; meta?: Partial<PageMeta>; revision: number; components?: Record<string, number> }): Promise<{ revision: number; publishedAt: string }>;
+  /** Revision history (optional; enables the editor's History panel). */
+  history?(id: string, q?: { cursor?: string; limit?: number }): Promise<{ items: RevisionInfo[]; cursor?: string }>;
+  getRevision?(id: string, revision: number): Promise<RevisionSnapshot>;
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
   create?(input: NewPage): Promise<PageEnvelope>;
-  uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
+  uploadAsset?(file: File): Promise<AssetResult>;
+  /** Site theme (Phase 6c). Both or neither; without them the Theme tab works locally and can only export. */
+  getTheme?(): Promise<SiteTheme | null>;
+  saveTheme?(theme: Theme, revision: number): Promise<SiteTheme>;
 }
 
-/** What a backend needs, server side or in-process (roadmap §11.3). */
+/** One entry of a page's history: every successful saveDraft/publish creates one. */
+export interface RevisionInfo {
+  revision: number;
+  kind: "create" | "draft" | "publish";
+  at: string;
+  by?: string;
+  title: string;
+}
+/** The page state at that revision (draft data + meta + component versions). */
+export interface RevisionSnapshot extends RevisionInfo {
+  data: Data;
+  meta: PageMeta;
+  components: Record<string, number>;
+}
+
+export interface AssetResult { src: string; width?: number; height?: number; alt?: string }
+
+/** Where uploaded assets go (server side or in-process). The reference HTTP protocol exposes it as `POST /assets`. */
+export interface AssetStore {
+  upload(file: File): Promise<AssetResult>;
+}
+
+/**
+ * What a backend needs, server side or in-process (roadmap §11.3). Semantics (checked by `runStorageContract`):
+ * - `revision` starts at 1 and every successful `saveDraft`/`publish` increments it by exactly 1;
+ * - a stale `expectedRevision` throws `ConflictError` and changes nothing; concurrent writes with the same
+ *   revision: exactly one wins (do it atomically, e.g. `UPDATE … WHERE id = ? AND revision = ?`);
+ * - slugs are unique among pages (draft meta); `create`/`saveDraft` with a taken slug throw `ConflictError`;
+ * - `publish` snapshots the current draft + meta; later drafts don't change `published`;
+ * - `getBySlug(s, { published: true })` matches the *published* slug; unknown ids throw `NotFoundError` on writes;
+ * - returned envelopes are copies (mutating them does not change storage);
+ * - `list` is ordered by `updatedAt` desc then id, `search` matches title or slug case-insensitively, and the
+ *   opaque `cursor` pages through results without gaps or duplicates;
+ * - `publish` stores the draft's `components` with the snapshot (`published.components`);
+ * - optional `history`: newest first, one entry per create/saveDraft/publish; `getRevision` returns that state
+ *   (or throws NotFoundError when pruned/unknown). Adapters may cap history length.
+ */
 export interface Storage {
   get(id: string): Promise<PageEnvelope | null>;
   getBySlug(slug: string, opts?: { published?: boolean }): Promise<PageEnvelope | null>;
@@ -23,4 +76,9 @@ export interface Storage {
   saveDraft(id: string, patch: DraftPatch, expectedRevision: number): Promise<PageEnvelope>;
   publish(id: string, expectedRevision: number, by?: string): Promise<PageEnvelope>;
   delete?(id: string): Promise<void>;
+  history?(id: string, q?: { cursor?: string; limit?: number }): Promise<{ items: RevisionInfo[]; cursor?: string }>;
+  getRevision?(id: string, revision: number): Promise<RevisionSnapshot>;
+  /** Site theme (Phase 6c, optional): one per storage. `expectedRevision` is 0 for the first save; stale → ConflictError. */
+  getTheme?(): Promise<SiteTheme | null>;
+  saveTheme?(theme: Theme, expectedRevision: number, by?: string): Promise<SiteTheme>;
 }

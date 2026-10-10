@@ -2,10 +2,29 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "linked": [["@pagekit/core", "@pagekit/editor", "@pagekit/render", "@pagekit/blocks", "@pagekit/fields", "@pagekit/persistence"]],
+  "linked": [
+    [
+      "@pagekit/core",
+      "@pagekit/editor",
+      "@pagekit/render",
+      "@pagekit/blocks",
+      "@pagekit/fields",
+      "@pagekit/persistence",
+      "pagekit"
+    ]
+  ],
   "fixed": [],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@pagekit/tsconfig", "@pagekit/vite-config", "@pagekit/tokens", "@pagekit/scripts"]
+  "ignore": [
+    "@pagekit/tsconfig",
+    "@pagekit/vite-config",
+    "@pagekit/tokens",
+    "@pagekit/scripts"
+  ],
+  "privatePackages": {
+    "version": false,
+    "tag": false
+  }
 }

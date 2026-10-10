@@ -35,7 +35,8 @@
       "cache": false,
       "passThroughEnv": [
         "PW_CHROME",
-        "CI"
+        "CI",
+        "PK_VISUAL"
       ]
     }
   }

@@ -1,0 +1,40 @@
+/*
+ * Puck token bridge: Puck 0.22+ reads --puck-* custom properties (declared on :root in @layer puck-tokens).
+ * Re-pointing them at our editor UI tokens on the editor root (`:root` → `.pagekit__root` via prefixwrap)
+ * makes Puck's own pieces (fields, outline, action bar, drop zones, drawer) match DESIGN.md, in both themes,
+ * without touching Puck's CSS. Custom properties inherit, so the nearer declaration wins over :root.
+ */
+:root {
+  --puck-font-family: var(--pagekit-ui-font-sans);
+  --puck-font-family-monospaced: var(--pagekit-ui-font-mono);
+  --puck-color-text: var(--pagekit-ui-text);
+  --puck-color-text-secondary: var(--pagekit-ui-text-secondary);
+  --puck-color-text-muted: var(--pagekit-ui-text-tertiary);
+  --puck-color-text-subtle: var(--pagekit-ui-text-tertiary);
+  --puck-color-text-inverse: var(--pagekit-ui-on-accent);
+  --puck-color-surface: var(--pagekit-ui-panel);
+  --puck-color-surface-subtle: var(--pagekit-ui-subtle);
+  --puck-color-surface-muted: var(--pagekit-ui-sunken);
+  --puck-color-border: var(--pagekit-ui-divider);
+  --puck-color-border-muted: var(--pagekit-ui-divider);
+  --puck-color-border-hover: var(--pagekit-ui-text-tertiary);
+  --puck-color-interactive: var(--pagekit-ui-accent);
+  --puck-color-interactive-hover: var(--pagekit-ui-accent);
+  --puck-color-interactive-active: var(--pagekit-ui-accent);
+  --puck-color-interactive-soft: var(--pagekit-ui-accent-soft);
+  --puck-color-interactive-soft-hover: var(--pagekit-ui-accent-soft);
+  --puck-color-interactive-subtle: var(--pagekit-ui-accent-soft);
+  --puck-color-focus-ring: var(--pagekit-ui-accent);
+  --puck-color-selection-border: var(--pagekit-ui-accent);
+  --puck-color-selection-bg: var(--pagekit-ui-accent-soft);
+  --puck-color-overlay-backdrop: var(--pagekit-ui-backdrop);
+  --puck-color-azure-04: var(--pagekit-ui-accent);
+  --puck-color-azure-05: var(--pagekit-ui-accent);
+  --puck-color-azure-09: var(--pagekit-ui-accent-soft);
+  --puck-color-azure-10: var(--pagekit-ui-accent-soft);
+  --puck-field-color-bg: var(--pagekit-ui-panel);
+  --puck-field-color-border: var(--pagekit-ui-border-input);
+  --puck-field-color-text: var(--pagekit-ui-text);
+  --puck-field-radius: var(--pagekit-ui-radius-sm);
+  --puck-radius-m: var(--pagekit-ui-radius-md);
+}

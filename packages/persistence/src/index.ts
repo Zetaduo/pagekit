@@ -1,5 +1,12 @@
+/**
+ * `@pagekit/persistence` public API.
+ * @packageDocumentation
+ * @module @pagekit/persistence
+ */
 export * from "./contracts";
 export * from "./errors";
-export { memoryStorage, memoryTransport, transportFromStorage } from "./memory";
-export { localStorageTransport } from "./local-storage";
-export { createRequestHandler, fetchTransport, type RequestHandlerOptions } from "./http";
+export { DataSchema, PageMetaSchema, PageEnvelopeSchema, NewPageSchema, DraftInputSchema, PublishInputSchema, SLUG_RE, parseOrThrow, isPageEnvelope } from "./schema";
+export { memoryStorage, memoryTransport, transportFromStorage, listPages, newEnvelope, clock, PUCK_VERSION, snapshotOf, pageHistory, type MemoryStorageOptions } from "./memory";
+export { localStorageTransport, type LocalStorageTransportOptions } from "./local-storage";
+export { inlineAssetStore, imageSize, validateAsset, type InlineAssetOptions } from "./assets";
+export { createRequestHandler, fetchTransport, fetchPublished, fetchSiteTheme, type RequestHandlerOptions, type FetchTransportOptions, type PersistenceHooks, type Action, type AuthResult, type PublishedPage } from "./http";

@@ -1,0 +1,92 @@
+{
+  "id": "about-us",
+  "schemaVersion": 1,
+  "puck": "0.23.0",
+  "components": {
+    "Section": 1,
+    "Box": 1,
+    "Flex": 1,
+    "Grid": 1,
+    "Multicolumn": 1,
+    "Spacer": 1,
+    "Divider": 1,
+    "Heading": 1,
+    "Text": 1,
+    "Paragraph": 1,
+    "Quote": 1,
+    "List": 1,
+    "Button": 1,
+    "ButtonGroup": 1,
+    "Image": 1,
+    "Video": 1,
+    "Gallery": 1,
+    "Icon": 1,
+    "Hero": 1,
+    "NavHeader": 1,
+    "Footer": 1,
+    "Banner": 1,
+    "Cards": 1,
+    "FeatureGrid": 1,
+    "Steps": 1,
+    "Stats": 1,
+    "LogoCloud": 1,
+    "Testimonial": 1,
+    "Pricing": 1,
+    "CTA": 1,
+    "FAQ": 1,
+    "Accordion": 1,
+    "Tabs": 1,
+    "Form": 1
+  },
+  "meta": {
+    "title": "About us",
+    "slug": "about-us"
+  },
+  "draft": {
+    "root": {
+      "props": {
+        "title": "About us"
+      }
+    },
+    "content": [
+      {
+        "type": "Heading",
+        "props": {
+          "id": "a1",
+          "text": "About us",
+          "level": "h1",
+          "size": "2xl",
+          "align": "left"
+        }
+      },
+      {
+        "type": "Text",
+        "props": {
+          "id": "a2",
+          "text": "We started in a garage in 2019.",
+          "variant": "body",
+          "align": "left"
+        }
+      },
+      {
+        "type": "Divider",
+        "props": {
+          "id": "a3",
+          "style": "dashed",
+          "thickness": "1",
+          "color": "border"
+        }
+      },
+      {
+        "type": "Quote",
+        "props": {
+          "id": "a4",
+          "quote": "Ship small, ship often.",
+          "cite": "The team"
+        }
+      }
+    ]
+  },
+  "revision": 1,
+  "updatedAt": "1970-01-01T00:00:00.000Z"
+}

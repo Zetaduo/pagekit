@@ -1,0 +1,13 @@
+{
+  "extends": "@pagekit/tsconfig/react.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "allowJs": false,
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["next-env.d.ts", "app", "lib", "test", "e2e", "next.config.ts", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", ".next"]
+}

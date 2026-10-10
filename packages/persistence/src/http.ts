@@ -1,90 +1,320 @@
-import type { PageEnvelope } from "@pagekit/core";
-import type { Storage, Transport } from "./contracts";
-import { ConflictError, NotFoundError, PersistenceError, UnauthorizedError } from "./errors";
+import { migratePage, parseTheme, validatePage, type Pagekit, type PageEnvelope, type Theme } from "@pagekit/core";
+import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
+import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
+import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";
 
-type Action = "read" | "write" | "publish";
+/** `view` = public reads (`GET /published/:slug`, `GET /theme`); `theme` = saving the site theme; the rest are editor actions. */
+export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view" | "theme";
+export type AuthResult = boolean | { userId: string };
+
+export interface PersistenceHooks {
+  /** Runs before a draft is stored; throw (e.g. ValidationError) to reject. */
+  beforeSave?(ctx: { id: string; patch: DraftPatch; req: Request }): void | Promise<void>;
+  /** Runs before publishing the current draft; throw to reject (SEO checks, approvals…). */
+  beforePublish?(page: PageEnvelope, ctx: { req: Request }): void | Promise<void>;
+  afterPublish?(page: PageEnvelope, ctx: { req: Request }): void | Promise<void>;
+}
 
 export interface RequestHandlerOptions {
   storage: Storage;
-  authorize?: (req: Request, action: Action, id?: string) => Promise<boolean | { userId: string }>;
+  /** Called for every request. Return false (→ 401) or `{ userId }` (stored as `updatedBy`/`published.by`). */
+  authorize?: (req: Request, action: Action, id?: string) => AuthResult | Promise<AuthResult>;
+  /** Explicit opt-out of auth (demos/tests only). */
   allowAnonymous?: boolean;
   basePath?: string;
+  /** Enables `POST /assets` (multipart, field "file"). */
+  assets?: AssetStore;
+  hooks?: PersistenceHooks;
+  /**
+   * With a kit: pages are migrated on read (GET page, published, revisions; a "read repair" saved on the next draft
+   * save) and draft/publish bodies are validated against the kit's field schemas (400 with `issues`).
+   */
+  kit?: Pagekit;
+  /** With `kit`: reject data using component types the kit doesn't know. Default false (kept, reported by migrations). */
+  rejectUnknownComponents?: boolean;
+  /** Reject JSON bodies larger than this (bytes, by Content-Length). Default 5 MB. */
+  maxBodyBytes?: number;
+  /** Unexpected errors (→ 500). Default: console.error. */
+  onError?: (e: unknown, req: Request) => void;
 }
 
-const json = (body: unknown, status = 200): Response =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
+const etag = (rev: number) => ({ etag: `"${rev}"` });
 
-/** Framework-neutral handler for the reference REST protocol (roadmap §11.4). Web-standard Request/Response only. */
+/** `If-Match: "3"` / `3` → 3. */
+function ifMatch(req: Request): number | undefined {
+  const h = req.headers.get("if-match");
+  if (!h) return undefined;
+  const n = Number(h.replace(/^W\//, "").replace(/"/g, "").trim());
+  if (!Number.isInteger(n)) throw new ValidationError("If-Match must be a revision number");
+  return n;
+}
+
+/**
+ * Framework-neutral handler for the reference REST protocol (roadmap §11.4). Web-standard Request/Response only:
+ * mount it in Hono (`app.all("/api/*", (c) => handler(c.req.raw))`), a Next route handler, Bun.serve, Deno…
+ */
 export function createRequestHandler(o: RequestHandlerOptions): (req: Request) => Promise<Response> {
   if (!o.authorize && !o.allowAnonymous) {
     throw new Error("pagekit: createRequestHandler requires `authorize` unless `allowAnonymous: true` is set");
   }
   const base = (o.basePath ?? "").replace(/\/$/, "");
-  return async (req) => {
-    const url = new URL(req.url);
-    if (!url.pathname.startsWith(base)) return json({ error: "Not found" }, 404);
-    const parts = url.pathname.slice(base.length).split("/").filter(Boolean);
-    if (parts[0] !== "pages") return json({ error: "Not found" }, 404);
-    const id = parts[1];
-    const action: Action = req.method === "GET" ? "read" : parts[2] === "publish" ? "publish" : "write";
+  const maxBody = o.maxBodyBytes ?? 5 * 1024 * 1024;
+  const auth = async (req: Request, action: Action, id?: string): Promise<string | undefined> => {
+    if (!o.authorize) return undefined;
+    const r = await o.authorize(req, action, id);
+    if (!r) throw new UnauthorizedError();
+    return typeof r === "object" ? r.userId : undefined;
+  };
+  const body = async (req: Request): Promise<unknown> => {
+    const len = Number(req.headers.get("content-length") ?? 0);
+    if (len > maxBody) throw new PersistenceError(`Body larger than ${maxBody} bytes`, 413);
+    const text = await req.text();
+    if (text.length > maxBody) throw new PersistenceError(`Body larger than ${maxBody} bytes`, 413);
     try {
-      if (o.authorize) {
-        const ok = await o.authorize(req, action, id);
-        if (!ok) throw new UnauthorizedError();
+      return JSON.parse(text);
+    } catch {
+      throw new ValidationError("Body must be JSON");
+    }
+  };
+
+  const migrate = (p: PageEnvelope): PageEnvelope => (o.kit ? migratePage(p, o.kit) : p);
+  const checkData = async (data: unknown) => {
+    if (!o.kit) return;
+    const issues = await validatePage(data as never, o.kit, { allowMissing: !o.rejectUnknownComponents });
+    if (issues.length) throw new ValidationError(`Invalid page data: ${issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`).join("; ")}${issues.length > 5 ? ` (+${issues.length - 5} more)` : ""}`, issues.map((i) => ({ path: i.path, message: i.message })));
+  };
+
+  const route = async (req: Request): Promise<Response> => {
+    const url = new URL(req.url);
+    if (url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return json({ error: "Not found" }, 404);
+    const parts = url.pathname.slice(base.length).split("/").filter(Boolean).map(decodeURIComponent);
+    const m = req.method.toUpperCase();
+
+    if (parts[0] === "assets" && parts.length === 1) {
+      if (!o.assets) return json({ error: "Not found" }, 404);
+      if (m !== "POST") return json({ error: "Method not allowed" }, 405, { allow: "POST" });
+      await auth(req, "upload");
+      const file = (await req.formData()).get("file");
+      if (!file || typeof file === "string") throw new ValidationError('Expected multipart field "file"');
+      return json(await o.assets.upload(file as File), 201);
+    }
+
+    if (parts[0] === "theme" && parts.length === 1) {
+      if (!o.storage.getTheme || !o.storage.saveTheme) return json({ error: "Not found" }, 404);
+      if (m === "GET") {
+        await auth(req, "view");
+        const t = await o.storage.getTheme();
+        if (!t) return json({ error: "No site theme" }, 404);
+        return json(t, 200, { "cache-control": "public, max-age=0, must-revalidate", ...etag(t.revision) });
       }
-      if (!id && req.method === "GET") {
+      if (m === "PUT") {
+        const by = await auth(req, "theme");
+        const b = (await body(req)) as { theme?: unknown; revision?: unknown };
+        if (typeof b?.revision !== "number") throw new ValidationError("Expected { theme, revision }");
+        let theme: Theme;
+        try { theme = parseTheme(b.theme); } catch (e) { throw new ValidationError((e as Error).message); }
+        const t = await o.storage.saveTheme(theme, revisionOf(req, b.revision), by);
+        return json(t, 200, etag(t.revision));
+      }
+      return json({ error: "Method not allowed" }, 405, { allow: "GET, PUT" });
+    }
+
+    if (parts[0] === "published" && parts.length >= 1) {
+      if (m !== "GET") return json({ error: "Method not allowed" }, 405, { allow: "GET" });
+      const slug = parts.slice(1).join("/");
+      await auth(req, "view", slug);
+      const raw = await o.storage.getBySlug(slug, { published: true });
+      if (!raw?.published) throw new NotFoundError(`No published page at "/${slug}"`);
+      const page = migrate(raw);
+      const { data, meta, at, revision } = page.published!;
+      return json({ id: page.id, data, meta, publishedAt: at, revision }, 200, { "cache-control": "public, max-age=0, must-revalidate", ...etag(revision) });
+    }
+
+    if (parts[0] !== "pages" || parts.length > 4) return json({ error: "Not found" }, 404);
+    const [, id, sub, rev] = parts;
+    if (rev !== undefined && sub !== "revisions") return json({ error: "Not found" }, 404);
+
+    if (!id) {
+      if (m === "GET") {
+        await auth(req, "read");
         const search = url.searchParams.get("search");
         const cursor = url.searchParams.get("cursor");
-        return json(await o.storage.list({ ...(search ? { search } : {}), ...(cursor ? { cursor } : {}) }));
+        const limit = url.searchParams.get("limit");
+        return json(await o.storage.list({ ...(search ? { search } : {}), ...(cursor ? { cursor } : {}), ...(limit ? { limit: Number(limit) } : {}) }));
       }
-      if (!id && req.method === "POST") return json(await o.storage.create(await req.json()), 201);
-      if (id && req.method === "GET" && !parts[2]) {
+      if (m === "POST") {
+        await auth(req, "write");
+        const input = parseOrThrow(NewPageSchema, await body(req), "page");
+        const page = await o.storage.create(input as never);
+        return json(page, 201, { location: `${base}/pages/${encodeURIComponent(page.id)}`, ...etag(page.revision) });
+      }
+      return json({ error: "Method not allowed" }, 405, { allow: "GET, POST" });
+    }
+
+    if (!sub) {
+      if (m === "GET") {
+        await auth(req, "read", id);
         const page = await o.storage.get(id);
-        if (!page) throw new NotFoundError();
-        return json(page);
+        if (!page) throw new NotFoundError(`Page "${id}" not found`);
+        return json(migrate(page), 200, etag(page.revision));
       }
-      if (id && req.method === "PUT" && parts[2] === "draft") {
-        const body = (await req.json()) as { data: PageEnvelope["draft"]; meta?: PageEnvelope["meta"]; revision: number };
-        const page = await o.storage.saveDraft(id, body.meta ? { data: body.data, meta: body.meta } : { data: body.data }, body.revision);
-        return json({ revision: page.revision, updatedAt: page.updatedAt });
-      }
-      if (id && req.method === "POST" && parts[2] === "publish") {
-        const body = (await req.json()) as { revision: number };
-        const page = await o.storage.publish(id, body.revision);
-        return json({ revision: page.revision, publishedAt: page.published?.at ?? page.updatedAt });
-      }
-      if (id && req.method === "DELETE" && o.storage.delete) {
+      if (m === "DELETE") {
+        if (!o.storage.delete) return json({ error: "Method not allowed" }, 405, { allow: "GET" });
+        await auth(req, "delete", id);
         await o.storage.delete(id);
         return new Response(null, { status: 204 });
       }
-      return json({ error: "Method not allowed" }, 405);
+      return json({ error: "Method not allowed" }, 405, { allow: o.storage.delete ? "GET, DELETE" : "GET" });
+    }
+
+    if (sub === "draft") {
+      if (m !== "PUT") return json({ error: "Method not allowed" }, 405, { allow: "PUT" });
+      const by = await auth(req, "write", id);
+      const input = parseOrThrow(DraftInputSchema, await body(req), "draft");
+      const rev = revisionOf(req, input.revision);
+      await checkData(input.data);
+      const patch: DraftPatch = { data: input.data as never, ...(input.meta ? { meta: input.meta as never } : {}), ...(input.components ? { components: input.components } : {}), ...(by ? { by } : {}) };
+      await o.hooks?.beforeSave?.({ id, patch, req });
+      const page = await o.storage.saveDraft(id, patch, rev);
+      return json({ revision: page.revision, updatedAt: page.updatedAt }, 200, etag(page.revision));
+    }
+
+    if (sub === "revisions") {
+      if (m !== "GET") return json({ error: "Method not allowed" }, 405, { allow: "GET" });
+      if (!o.storage.history || !o.storage.getRevision) return json({ error: "History not supported" }, 404);
+      await auth(req, "read", id);
+      if (rev === undefined) {
+        const cursor = url.searchParams.get("cursor");
+        const limit = url.searchParams.get("limit");
+        return json(await o.storage.history(id, { ...(cursor ? { cursor } : {}), ...(limit ? { limit: Number(limit) } : {}) }));
+      }
+      const n = Number(rev);
+      if (!Number.isInteger(n)) throw new ValidationError("Revision must be a number");
+      const snap = await o.storage.getRevision(id, n);
+      if (!o.kit) return json(snap);
+      const m2 = migrate({ id, schemaVersion: 1, puck: "", components: snap.components, meta: snap.meta, draft: snap.data, revision: snap.revision, updatedAt: snap.at });
+      return json({ ...snap, data: m2.draft, components: m2.components });
+    }
+
+    if (sub === "publish") {
+      if (m !== "POST") return json({ error: "Method not allowed" }, 405, { allow: "POST" });
+      const by = await auth(req, "publish", id);
+      const input = parseOrThrow(PublishInputSchema, await body(req), "publish request");
+      let rev = revisionOf(req, input.revision);
+      // Publishing may carry the latest draft (Transport.publish({ data, meta })): save it first, same revision check.
+      if (input.data) {
+        await checkData(input.data);
+        const patch: DraftPatch = { data: input.data as never, ...(input.meta ? { meta: input.meta as never } : {}), ...(input.components ? { components: input.components } : {}), ...(by ? { by } : {}) };
+        await o.hooks?.beforeSave?.({ id, patch, req });
+        rev = (await o.storage.saveDraft(id, patch, rev)).revision;
+      }
+      if (o.hooks?.beforePublish) {
+        const current = await o.storage.get(id);
+        if (!current) throw new NotFoundError(`Page "${id}" not found`);
+        await o.hooks.beforePublish(current, { req });
+      }
+      const page = await o.storage.publish(id, rev, by);
+      await o.hooks?.afterPublish?.(page, { req });
+      return json({ revision: page.revision, publishedAt: page.published?.at ?? page.updatedAt }, 200, etag(page.revision));
+    }
+    return json({ error: "Not found" }, 404);
+  };
+
+  return async (req) => {
+    try {
+      return await route(req);
     } catch (e) {
-      if (e instanceof PersistenceError) return json({ error: e.message }, e.status);
-      throw e;
+      if (e instanceof ValidationError) return json({ error: e.message, issues: e.issues }, 400);
+      if (PersistenceError.is(e)) return json({ error: e.message }, e.status);
+      (o.onError ?? ((err) => console.error("pagekit: request failed", err)))(e, req);
+      return json({ error: "Internal error" }, 500);
     }
   };
 }
 
-/** Client for the reference REST protocol. */
-export function fetchTransport(opts: { baseUrl: string; headers?: Record<string, string>; fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> }): Transport {
-  const f = opts.fetch ?? globalThis.fetch;
+function revisionOf(req: Request, bodyRev: number): number {
+  const h = ifMatch(req);
+  if (h !== undefined && h !== bodyRev) throw new ValidationError(`If-Match (${h}) and body revision (${bodyRev}) disagree`);
+  return bodyRev;
+}
+
+export interface FetchTransportOptions {
+  baseUrl: string;
+  headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>);
+  /** `false` omits `uploadAsset` (server without `POST /assets`), which hides upload UIs. */
+  assets?: boolean;
+  fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  /** `false` omits `history`/`getRevision` (server without revision routes), which hides the History panel. */
+  history?: boolean;
+  /** `false` omits `getTheme`/`saveTheme` (server without `/theme`): the Theme tab then only edits/exports locally. */
+  theme?: boolean;
+  /** Passed to fetch (e.g. "include" for cookie auth across origins). */
+  credentials?: RequestCredentials;
+}
+
+/** Client for the reference REST protocol. Maps HTTP errors back to the pagekit error classes. */
+export function fetchTransport(opts: FetchTransportOptions): Transport {
+  const f = opts.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(i, init));
   const base = opts.baseUrl.replace(/\/$/, "");
   const call = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
+    const isForm = typeof FormData !== "undefined" && init.body instanceof FormData;
+    const extra = typeof opts.headers === "function" ? await opts.headers() : opts.headers;
     const res = await f(`${base}${path}`, {
       ...init,
-      headers: { "content-type": "application/json", ...opts.headers, ...(init.headers as Record<string, string> | undefined) },
+      ...(opts.credentials ? { credentials: opts.credentials } : {}),
+      // FormData sets its own multipart boundary header.
+      headers: { accept: "application/json", ...(isForm || !init.body ? {} : { "content-type": "application/json" }), ...extra, ...(init.headers as Record<string, string> | undefined) },
     });
-    if (res.status === 409 || res.status === 412) throw new ConflictError();
-    if (res.status === 404) throw new NotFoundError();
-    if (res.status === 401 || res.status === 403) throw new UnauthorizedError();
-    if (!res.ok) throw new PersistenceError(`Request failed: ${res.status}`, res.status);
+    if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
     return (await res.json()) as T;
   };
+  const enc = encodeURIComponent;
   return {
-    load: (id) => call(`/pages/${encodeURIComponent(id)}`),
-    saveDraft: (id, input) => call(`/pages/${encodeURIComponent(id)}/draft`, { method: "PUT", body: JSON.stringify(input), headers: { "if-match": String(input.revision) } }),
-    publish: (id, input) => call(`/pages/${encodeURIComponent(id)}/publish`, { method: "POST", body: JSON.stringify(input), headers: { "if-match": String(input.revision) } }),
-    listPages: async (q) => (await call<{ items: Array<{ id: string; title: string; slug: string }> }>(`/pages${q?.search ? `?search=${encodeURIComponent(q.search)}` : ""}`)).items,
+    load: (id) => call(`/pages/${enc(id)}`),
+    saveDraft: (id, input) => call(`/pages/${enc(id)}/draft`, { method: "PUT", body: JSON.stringify(input), headers: { "if-match": `"${input.revision}"` } }),
+    publish: (id, input) => call(`/pages/${enc(id)}/publish`, { method: "POST", body: JSON.stringify(input), headers: { "if-match": `"${input.revision}"` } }),
+    listPages: async (q) => (await call<{ items: Array<{ id: string; title: string; slug: string }> }>(`/pages${q?.search ? `?search=${enc(q.search)}` : ""}`)).items.map(({ id, title, slug }) => ({ id, title, slug })),
     create: (input) => call(`/pages`, { method: "POST", body: JSON.stringify(input) }),
+    ...(opts.history === false ? {} : {
+      history: (id: string, q?: { cursor?: string; limit?: number }) => {
+        const qs = new URLSearchParams({ ...(q?.cursor ? { cursor: q.cursor } : {}), ...(q?.limit ? { limit: String(q.limit) } : {}) }).toString();
+        return call<{ items: RevisionInfo[]; cursor?: string }>(`/pages/${enc(id)}/revisions${qs ? `?${qs}` : ""}`);
+      },
+      getRevision: (id: string, rev: number) => call<RevisionSnapshot>(`/pages/${enc(id)}/revisions/${rev}`),
+    }),
+    ...(opts.theme === false ? {} : {
+      getTheme: async () => {
+        try { return await call<SiteTheme>(`/theme`); } catch (e) { if (NotFoundError.is(e)) return null; throw e; }
+      },
+      saveTheme: (theme: Theme, revision: number) => call<SiteTheme>(`/theme`, { method: "PUT", body: JSON.stringify({ theme, revision }), headers: { "if-match": `"${revision}"` } }),
+    }),
+    ...(opts.assets === false ? {} : { uploadAsset: (file: File) => {
+      const body = new FormData();
+      body.append("file", file, file.name);
+      return call<AssetResult>(`/assets`, { method: "POST", body });
+    } }),
   };
+}
+
+export interface PublishedPage { id: string; data: PageEnvelope["draft"]; meta: PageEnvelope["meta"]; publishedAt: string; revision: number }
+
+/** Public read of a published page by slug (`GET {base}/published/:slug`). Resolves null when not published. */
+export async function fetchPublished(opts: { baseUrl: string; slug: string; fetch?: FetchTransportOptions["fetch"]; headers?: Record<string, string> }): Promise<PublishedPage | null> {
+  const f = opts.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(i, init));
+  const slug = opts.slug.replace(/^\/+|\/+$/g, "").split("/").map(encodeURIComponent).join("/");
+  const res = await f(`${opts.baseUrl.replace(/\/$/, "")}/published/${slug}`, { headers: { accept: "application/json", ...opts.headers } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
+  return (await res.json()) as PublishedPage;
+}
+
+/** Public read of the site theme (`GET {base}/theme`) for rendering. Resolves null when none is saved. */
+export async function fetchSiteTheme(opts: { baseUrl: string; fetch?: FetchTransportOptions["fetch"]; headers?: Record<string, string> }): Promise<Theme | null> {
+  const f = opts.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(i, init));
+  const res = await f(`${opts.baseUrl.replace(/\/$/, "")}/theme`, { headers: { accept: "application/json", ...opts.headers } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
+  return ((await res.json()) as SiteTheme).theme;
 }

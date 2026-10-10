@@ -58,10 +58,14 @@ describe("native custom field types via overrides.fieldTypes", () => {
 
   it("fallback mode compiles to type: custom", () => {
     const registry = createFieldRegistry([swatch], { mode: "fallback" });
-    const f = registry.compile("swatch", { type: "swatch", tone: "cool" });
+    const f = registry.compile({ type: "swatch", tone: "cool" });
     expect(f.type).toBe("custom");
     expect(f.tone).toBe("cool");
     expect(typeof f.render).toBe("function");
-    expect(createFieldTypesPlugin(registry).overrides?.fieldTypes).toEqual({});
+    expect(createFieldTypesPlugin(registry, { builtins: false }).overrides?.fieldTypes).toEqual({});
+    // Default: every Puck built-in + the custom frame are replaced.
+    expect(Object.keys(createFieldTypesPlugin(registry).overrides?.fieldTypes ?? {}).sort()).toEqual(
+      ["array", "custom", "external", "number", "object", "radio", "richtext", "select", "text", "textarea"],
+    );
   });
 });

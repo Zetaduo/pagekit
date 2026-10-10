@@ -7,6 +7,10 @@
 @import "@pagekit/tokens";
 /* editor UI tokens (--pagekit-ui-*), chrome + field UIs only; never in blocks */
 @import "@pagekit/tokens/editor-ui.css";
+/* Puck token bridge (--puck-* → --pagekit-ui-*) */
+@import "./puck-tokens.css";
+/* restyled Puck chrome (drop zones, action bar, overlay, drag items) */
+@import "./chrome.css";
 
 @source not "../node_modules";
 @source "./";

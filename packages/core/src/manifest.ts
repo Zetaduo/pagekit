@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { flattenIssues, type FlatIssue } from "./issues";
 
 const titleCase = (v: string): string =>
   v.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -29,8 +30,7 @@ export const BUILTIN_FIELD_TYPES = [
 export type BuiltinFieldType = (typeof BUILTIN_FIELD_TYPES)[number];
 
 // Recursive schema: explicit type annotation required for z.lazy.
-export const FieldManifest: z.ZodType<Record<string, unknown>, unknown> = z.lazy(() =>
-  z.union([
+export const BuiltinFieldManifest: z.ZodType<Record<string, unknown>, unknown> = z.lazy(() =>
     z.discriminatedUnion("type", [
       Base.extend({ type: z.literal("text"), placeholder: z.string().optional(), contentEditable: z.boolean().optional(), pattern: z.string().optional(), maxLength: z.number().optional() }),
       Base.extend({ type: z.literal("textarea"), placeholder: z.string().optional(), contentEditable: z.boolean().optional() }),
@@ -44,6 +44,11 @@ export const FieldManifest: z.ZodType<Record<string, unknown>, unknown> = z.lazy
       Base.extend({ type: z.literal("slot"), allow: z.array(z.string()).optional(), disallow: z.array(z.string()).optional(), minEmptyHeight: z.union([z.number(), z.string()]).optional() }),
       Base.extend({ type: z.literal("external"), fetchList: HookRef, mapProp: HookRef.optional(), mapRow: HookRef.optional(), getItemSummary: HookRef.optional(), showSearch: z.boolean().optional(), placeholder: z.string().optional() }),
     ]),
+);
+
+export const FieldManifest: z.ZodType<Record<string, unknown>, unknown> = z.lazy(() =>
+  z.union([
+    BuiltinFieldManifest,
     // Custom field types; validated in a second pass against the field's own options schema.
     Base.extend({
       type: z
@@ -83,13 +88,28 @@ export type ManifestResult =
   | { success: true; data: ComponentManifest }
   | { success: false; issues: Array<{ path: string; message: string }> };
 
+const RESERVED = "reserved built-in field type";
+/**
+ * A built-in field with bad options fails every union branch, and zod reports the custom-type branch ("reserved
+ * built-in field type"). Re-validate such fields against the built-in schema to report the real problem.
+ */
+function explainBuiltins(input: unknown, issues: FlatIssue[]): FlatIssue[] {
+  return issues.flatMap((i) => {
+    if (i.message !== RESERVED || !i.path.endsWith(".type")) return [i];
+    const at = i.path.slice(0, -".type".length);
+    const value = at.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], input);
+    const r = BuiltinFieldManifest.safeParse(value);
+    return r.success ? [i] : flattenIssues(r.error.issues as never, at);
+  });
+}
+
 /** Validate an already-parsed (YAML/JSON) manifest object. */
 export function parseManifest(input: unknown): ManifestResult {
   const r = ComponentManifest.safeParse(input);
   if (r.success) return { success: true, data: r.data };
   return {
     success: false,
-    issues: r.error.issues.map((i) => ({ path: i.path.map(String).join("."), message: i.message })),
+    issues: explainBuiltins(input, flattenIssues(r.error.issues as never)),
   };
 }
 

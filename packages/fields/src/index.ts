@@ -1,3 +1,38 @@
-import "./styles.css";
+/**
+ * `@pagekit/fields` public API.
+ * @packageDocumentation
+ * @module @pagekit/fields
+ */
+import type { PagekitRegistry } from "@pagekit/core";
+import { colorField } from "./color";
+import { iconField } from "./icon";
+import { imageField } from "./image";
+import { linkField } from "./link";
+import { spacingField } from "./spacing";
+import { typographyField } from "./typography";
+import { responsiveField } from "./responsive";
+import { codeField } from "./code";
+import { dateField } from "./date";
+import { gradientField } from "./gradient";
+import { shadowField } from "./shadow";
 
-export { colorField, ColorInput } from "./color";
+export { colorField, ColorInput, normalizeHex, colorValue, type ColorOptions } from "./color";
+export { typographyField, TypographyInput, typographyValue, typographyStyle, TYPE_PRESETS, type TypographyOptions, type TypographyValue } from "./typography";
+export { BreakpointsProvider, responsiveField, ResponsiveInput, type ResponsiveOptions } from "./responsive";
+export { codeField, CodeInput, CODE_LANGUAGES, type CodeOptions } from "./code";
+export { dateField, DateInput, formatDate, localToIso, type DateOptions } from "./date";
+export { gradientField, GradientInput, gradientValue, gradientCss, type GradientOptions, type GradientValue } from "./gradient";
+export { shadowField, ShadowInput, shadowValue, shadowCss, type ShadowOptions, type ShadowValue } from "./shadow";
+export { imageField, ImageInput, imageValue, type ImageValue, type ImageOptions } from "./image";
+export { linkField, LinkInput, linkValue, isSafeHref, linkProps, pagePath, type LinkValue, type LinkOptions } from "./link";
+export { iconField, IconInput, type IconOptions } from "./icon";
+export { spacingField, SpacingInput, spacingStyle, spacingValue, SPACE_KEYS, type SpaceKey, type SpaceSide, type SpacingValue, type SpacingSides, type SpacingOptions } from "./spacing";
+export { Popover, PillToggle, Segmented, MiniSelect, SubRow } from "./ui";
+
+/** Default field preset for `createPagekit({ presets: [defaultFields, basicBlocks] })`. */
+export const defaultFields: PagekitRegistry = {
+  fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField],
+};
+export { Modal, cx, helperClass, inputClass, monoInputClass } from "./ui";
+export { FieldShell, FieldResetProvider, useFieldReset, type FieldReset, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
+export * from "./builtin";

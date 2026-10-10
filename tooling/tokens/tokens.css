@@ -1,21 +1,69 @@
-/* Source tokens. Written against :root on purpose: postcss-prefixwrap rewrites
-   :root to .pagekit__root. Never write .pagekit__root in source. */
+/*
+ * Site theme tokens (--pagekit-*): style RENDERED pages; edited by the theme builder (Phase 6c).
+ * Written against :root on purpose: postcss-prefixwrap rewrites :root to .pagekit__root.
+ * Never write .pagekit__root in source. The utility map lives in theme.css (also published for hosts).
+ */
+@import "./theme.css";
+
 :root {
   --pagekit-color-bg: oklch(1 0 0);
   --pagekit-color-fg: oklch(0.21 0.02 265);
+  --pagekit-color-muted: oklch(0.967 0.003 265);
+  --pagekit-color-muted-fg: oklch(0.5 0.02 265); /* ≥ 4.5:1 on bg and muted (axe) */
+  --pagekit-color-surface: oklch(0.985 0.002 265);
+  --pagekit-color-border: oklch(0.92 0.004 265);
   --pagekit-color-primary: oklch(0.55 0.2 265);
-  --pagekit-radius-lg: 0.75rem;
+  --pagekit-color-primary-fg: oklch(0.99 0 0);
+  --pagekit-color-secondary: oklch(0.95 0.01 265);
+  --pagekit-color-secondary-fg: oklch(0.25 0.03 265);
+  --pagekit-color-accent: oklch(0.7 0.16 45);
+
   --pagekit-font-sans: ui-sans-serif, system-ui, sans-serif;
+  --pagekit-font-serif: ui-serif, Georgia, serif;
+  --pagekit-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pagekit-font-heading: var(--pagekit-font-sans);
+  --pagekit-heading-weight: 600;
+  --pagekit-text-base: 1rem;
+
+  --pagekit-radius-sm: 0.25rem;
+  --pagekit-radius-md: 0.5rem;
+  --pagekit-radius-lg: 0.75rem;
+  --pagekit-radius-xl: 1rem;
+
+  --pagekit-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --pagekit-shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+  --pagekit-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.12);
+
+  --pagekit-container-sm: 40rem;
+  --pagekit-container-md: 48rem;
+  --pagekit-container-lg: 64rem;
+  --pagekit-container-xl: 80rem;
+
+  --pagekit-breakpoint-sm: 640px;
+  --pagekit-breakpoint-md: 768px;
+  --pagekit-breakpoint-lg: 1024px;
+
+  /* spacing scale used by the spacing field and Spacer (token keys 0..24) */
+  --pagekit-space-0: 0px;
+  --pagekit-space-1: 0.25rem;
+  --pagekit-space-2: 0.5rem;
+  --pagekit-space-3: 0.75rem;
+  --pagekit-space-4: 1rem;
+  --pagekit-space-6: 1.5rem;
+  --pagekit-space-8: 2rem;
+  --pagekit-space-12: 3rem;
+  --pagekit-space-16: 4rem;
+  --pagekit-space-24: 6rem;
 }
 :root[data-theme="dark"] {
   --pagekit-color-bg: oklch(0.18 0.02 265);
   --pagekit-color-fg: oklch(0.96 0 0);
-}
-
-@theme inline {
-  --color-pk-bg: var(--pagekit-color-bg);
-  --color-pk-fg: var(--pagekit-color-fg);
-  --color-pk-primary: var(--pagekit-color-primary);
-  --radius-pk-lg: var(--pagekit-radius-lg);
-  --font-pk-sans: var(--pagekit-font-sans);
+  --pagekit-color-muted: oklch(0.25 0.02 265);
+  --pagekit-color-muted-fg: oklch(0.72 0.02 265);
+  --pagekit-color-surface: oklch(0.22 0.02 265);
+  --pagekit-color-border: oklch(0.32 0.02 265);
+  --pagekit-color-primary: oklch(0.68 0.17 265);
+  --pagekit-color-primary-fg: oklch(0.15 0.02 265);
+  --pagekit-color-secondary: oklch(0.28 0.02 265);
+  --pagekit-color-secondary-fg: oklch(0.95 0 0);
 }

@@ -1,0 +1,9 @@
+{
+  "root": { "props": { "title": "About us" } },
+  "content": [
+    { "type": "HeadingBlock", "props": { "id": "a1", "title": "About us", "tag": "h1", "size": "2xl", "align": "left" } },
+    { "type": "TextBlock", "props": { "id": "a2", "body": "We started in a garage in 2019.", "align": "left" } },
+    { "type": "Divider", "props": { "id": "a3", "style": "dashed", "thickness": "1", "color": "border" } },
+    { "type": "Quote", "props": { "id": "a4", "quote": "Ship small, ship often.", "cite": "The team" } }
+  ]
+}

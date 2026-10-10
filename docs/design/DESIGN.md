@@ -26,18 +26,18 @@ Status: v1 (Oct 10, 2026). Source: the research in [`inspiration/REPORT.md`](ins
 | Sunken / disabled | `--pagekit-ui-sunken` | `#E9EDF1` | `#0F0F0E` |
 | Raised (popover, modal) | `--pagekit-ui-raised` | `#FFFFFF` | `#1B1A17` |
 | Divider | `--pagekit-ui-divider` | `#D8DDE3` | `#2A2A28` |
-| Input border | `--pagekit-ui-border-input` | `#B9C1CA` | `#3A3A37` |
+| Input border | `--pagekit-ui-border-input` | `#8A94A1` | `#6B665E` |
 | Text primary | `--pagekit-ui-text` | `#161B22` | `#F1E2D4` (warm cream) |
 | Text secondary (labels) | `--pagekit-ui-text-secondary` | `#4A5563` | `#C4B8AC` |
-| Text tertiary (helper, placeholder) | `--pagekit-ui-text-tertiary` | `#8A94A1` | `#8C847B` |
+| Text tertiary (helper, placeholder) | `--pagekit-ui-text-tertiary` | `#6B7480` | `#8C847B` |
 | Accent (selection, focus, toggles, drop zone) | `--pagekit-ui-accent` | `#646BF0` | `#8B92FF` |
 | Accent soft (drop highlight, selected row) | `--pagekit-ui-accent-soft` | `#EEF0FE` | `#23253F` |
 | Primary action bg / fg | `--pagekit-ui-primary` / `--pagekit-ui-on-primary` | `#111318` / `#FFFFFF` | `#F1E2D4` / `#141414` |
 | Warning (unsaved changes) | `--pagekit-ui-warning` | `#C2661F` | same |
-| Danger / success (validation only) | `--pagekit-ui-danger` / `--pagekit-ui-success` | `#D92D20` / `#12805C` | same |
+| Danger / success (validation only) | `--pagekit-ui-danger` / `--pagekit-ui-success` | `#D92D20` / `#12805C` | `#F0645A` / same |
 | Focus ring | `--pagekit-ui-focus-ring` | `0 0 0 2px accent` | same |
 
-Dark-mode secondary/tertiary/sunken/input-border values are derived (the research gives only canvas, panel, raised, border, text and accent). Check them against WCAG AA (4.5:1 for text, 3:1 for control borders) in Phase 3b.
+Dark-mode secondary/tertiary/sunken/input-border values are derived (the research gives only canvas, panel, raised, border, text and accent). Phase 3b checked every pair against WCAG AA (4.5:1 for text, 3:1 for control borders and accent) and adjusted light tertiary (`#8A94A1` → `#6B7480`), input borders (light `#B9C1CA` → `#8A94A1`, dark `#3A3A37` → `#6B665E`) and dark danger (`#F0645A`). `bun run check:contrast` enforces this in CI.
 
 ## 3. Typography
 

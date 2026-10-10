@@ -44,13 +44,14 @@ Puck is always a **peer dependency** (single instance: its store/context are sha
 | `packages/persistence` | `@pagekit/persistence` | tsdown (ESM+CJS) | yes | `Storage`/`Transport` contracts, errors, `memoryStorage`, `transportFromStorage`, `memoryTransport`, `localStorageTransport`, `fetchTransport`, `createRequestHandler`; `./testing` contract suite. |
 | `packages/render` | `@pagekit/render` | tsdown (ESM+CJS) | yes | `<PageRender>` and `resolvePage`. No editor imports, ever. |
 | `packages/editor` | `@pagekit/editor` | Vite lib (ESM) | yes | `<PageEditor>`, `PagekitPortalProvider`/`usePortalContainer`; later the ported shell and persistence controller. Ships `styles.css`. |
-| `packages/blocks` | `@pagekit/blocks` | Vite lib (ESM) | yes | Default block library (`basicBlocks`). Ships `styles.css`. |
-| `packages/fields` | `@pagekit/fields` | Vite lib (ESM) | yes | Default custom field types (color, image, link…). Ships `styles.css`. |
+| `packages/blocks` | `@pagekit/blocks` | Vite lib (ESM) | yes | Default blocks (Layout, Typography, Actions, Media), `pageRoot`/`PagekitRoot`, presets (`basicBlocks`, `layoutPreset`…), opt-in `createEmbedBlock({ sanitize })`. Ships `styles.css`, `styles.no-preflight.css`, `theme.css` (raw `@theme` map for host Tailwind). |
+| `packages/fields` | `@pagekit/fields` | Vite lib (ESM) | yes | Default field types `color`, `image`, `link`, `icon`, `spacing`, `typography`, `responsive`, `code`, `date`, `gradient`, `shadow` (`defaultFields` preset; see docs/reference/fields.md), shared portal-aware `Popover`, `Segmented`, `MiniSelect`. Ships `styles.css`. |
 | `packages/cli` | `@pagekit/cli` | tsdown (ESM, node) | yes | `pagekit generate` / `pagekit validate`: folder discovery + Zod validation + registry codegen. |
 | `tooling/tsconfig` | `@pagekit/tsconfig` | – | private | `base.json`, `library.json`, `react.json`, `node.json`. |
 | `tooling/vite-config` | `@pagekit/vite-config` | – | private | `pagekitLibrary()` preset: Tailwind → prefixwrap PostCSS chain, preserveModules, directive preservation, externals. |
 | `tooling/tokens` | `@pagekit/tokens` | – | private | `tokens.css`: SITE theme tokens (`--pagekit-color-*` …, `pk-*` utilities). `editor-ui.css`: EDITOR UI tokens (`--pagekit-ui-*`, `ui-*` utilities) from `docs/design/DESIGN.md`; imported by editor/fields only. |
 | `tooling/scripts` | `@pagekit/scripts` | – | private | `check-css-scope.ts`, `emit-schema.ts`, `release.ts`. |
+| `apps/catalogue` | `@pagekit/catalogue` | – | private | Block/field catalogue: Playwright pages (render + editor at 3 viewports, host isolation, visual baselines) and the Storybook (`bun run --filter @pagekit/catalogue storybook`). |
 | `apps/spikes` | `@pagekit/spikes` | – | private | Phase 0 spikes kept as regression tests: CSS-scoping E2E (Playwright), directive and RSC-graph checks, legacy shell compile. |
 | `apps/` (others) | – | – | private | Example apps, docs site, Storybook (later phases). The ONLY place Hono/Next code may live. |
 | `docs/` | – | – | – | `roadmap.md`, `spikes/` (findings + decision records), `design/` (editor design brief; source of truth for UI), `reference/legacy-shell/*` (Steve's original editor files; compiled only by `apps/spikes` with stubs). |
@@ -68,6 +69,9 @@ bun run build                  # turbo run build (all packages)
 bun run typecheck              # turbo run typecheck (tsc --noEmit per package)
 bun run test                   # turbo run test (vitest run per package)
 bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root + token defaults present (after build)
+bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src
+bun run check:codegen         # playground: pagekit validate (Node) + generate --check (Bun)
+bun run check:contrast        # WCAG AA for --pagekit-ui-* text/border pairs (light + dark)
 bun run check:pack             # publish dry-run on a temp copy (changeset version, bun install, bun pm pack, npm publish --dry-run, turbo prune)
 bun run test:e2e               # Playwright CSS-scoping E2E (CI installs chromium; locally PW_CHROME=/usr/bin/google-chrome works)
 bun run changeset              # add a changeset
@@ -114,7 +118,8 @@ blocks/<kebab-folder>/
 - The wrapper class must be an ancestor of everything we render: the editor root, `<PageRender>`'s root, the page root inside the iframe, and the portal container. Use `PAGEKIT_SCOPE_CLASS` from `@pagekit/core` in JSX rather than a string literal.
 - **Never portal to `document.body`.** Use `usePortalContainer()` (or `ctx.portalContainer` in fields) and pass it to `createPortal`, Radix `container`, floating-ui `root`, etc.
 - In package CSS entries, **all `@import`s must come before `@source`/`@custom-variant`**, or they are silently dropped (Phase 0 bug: token defaults vanished).
-- Vite library builds strip `import "./styles.css"` from JS. Consumers import `@pagekit/*/styles.css` themselves, so never rely on a side-effect CSS import.
+- UI packages never `import "./styles.css"` from JS (it would leak into the emitted `.d.ts` and consumers' module graphs). Pass the CSS entry to the preset instead: `pagekitLibrary({ entry, css: "src/styles.css" })` compiles it to `dist/styles.css` as a hidden entry. Consumers import `@pagekit/*/styles.css` themselves.
+- UI package types are emitted by `tsdown -c tsdown.dts.config.ts` (declarations only), which adds `.js` extensions so they resolve under `node16`/`nodenext`. `tsc` declaration emit is not used for published packages.
 - Unlayered host element rules (`button {}`) beat our layered utilities. Give interactive primitives component classes with enough specificity until the `important` build ships (Phase 7).
 - Never import or wrap Puck's CSS (`@puckeditor/core/puck.css`); it is blacklisted in the preset. Files named `*.global.css` are the only intentional global escape hatch and need review.
 - `bun run check:css-scope` must pass.
@@ -136,14 +141,76 @@ blocks/<kebab-folder>/
 - Custom field types: `defineField({ type, render, options? })`, rendered natively via `overrides.fieldTypes`. The renderer receives `ctx.portalContainer` and must use it for overlays. Puck renders each field twice (desktop + mobile layouts), so never use fixed DOM `id`s in field components.
 - Advanced fields (color, spacing, typography, media, link, icon, responsive, code, date), extended blocks and the **theme builder** (tokens as CSS variables, editable, JSON import/export) are planned phases (roadmap Phases 3b, 6b, 6c). Blocks must read styling from tokens so themes apply.
 
+## Blocks and fields notes (Phase 6b)
+
+- Value helpers for field values live in `@pagekit/core` (`values.ts`); blocks import those, never `@pagekit/fields`.
+- Block colours come from `pk-*` tokens only. Responsive props: `responsiveSelect()` field + `rvars()` vars + literal classes (`rcols`); never interpolate class names.
+- Interactivity: prefer native (`<details name>`); otherwise a small `"use client"` island in `islands.tsx`. Forms submit through `metadata.onFormSubmit`.
+- Reset-to-default comes from `FieldResetProvider`; a custom field's own nested `FieldShell`s must not show the parent's reset (the plugin wraps `render` in `FieldResetProvider value={null}`).
+- `bun run check:size` holds gzip budgets; update the budget only with a reason in the PR.
+
+## Blocks and fields notes (Phase 2)
+
+- Follow roadmap §9 block rules: literal class maps only, runtime values via CSS variables + arbitrary-property utilities (`style={{ "--pk-cols": n }}` + `grid-cols-[repeat(var(--pk-cols),minmax(0,1fr))]`), `data-pk="<Name>"` on every block, hook-free render code, interactivity in `"use client"` islands (`IconGlyph`, `VideoEmbed`).
+- **Utilities never style the `.pagekit__root` element itself.** prefixwrap emits `.pagekit__root .x` (descendant), so a class on the scope element doesn't match. `PagekitRoot` puts the page surface on an inner `[data-pk-page]` element. The root only carries the scope class, `data-theme` and token variables.
+- Slot components (`<Content />`) accept only DropZone props (className, style, collisionAxis, …): put `data-pk` on a wrapper element.
+- Puck renders `resolveData` for slot children more than once (see Phase 1). Keep it idempotent.
+- `lucide-react` has no `exports` map, so the bare `lucide-react/dynamic` subpath works in bundlers but fails in Node ESM. Import `lucide-react/dynamic.mjs` (the canary caught this).
+- Editor kits need the field preset: `createPagekit({ presets: [defaultFields, basicBlocks], root: pageRoot })`. Render-only kits can skip the field UIs with `unknownFieldTypes: "ignore"`.
+- Host components are injected through render metadata: `<Render metadata={{ components: { Image, Link } }}>` (e.g. `next/image`, router links). Never import a framework in blocks.
+- Field UIs use only `--pagekit-ui-*` utilities (DESIGN.md §6) and portal popovers into `ctx.portalContainer` via `Popover` (inline fallback when there is no container; never `document.body`).
+
+## Persistence notes (Phase 5)
+
+- Storage semantics live on the `Storage` interface docs and in `runStorageContract`; change both together. Every adapter (reference or example) must run the contract suites in its tests.
+- Check errors with `ConflictError.is(e)` etc., not `instanceof` (duplicate package copies in host apps).
+- `apps/example-*` are HOST code: Hono, Next, Drizzle, libSQL imports are fine there and never in `packages/`. They are private and not published.
+- Both example apps run the shared E2E flows in `tooling/e2e/persistence-flows.ts`; extend the flows there, not per app.
+- example-next: `typecheck` runs `next typegen` first; `next-env.d.ts` is committed.
+
+## Versioning notes (Phase 6)
+
+- Bumping a component's `version` requires a `migrations[version]` step if stored props change shape; migrations must be pure and keep working on already-migrated input only via the recorded versions (never "detect" old shapes twice).
+- Anything that saves page data must send `components` (kit versions) with it, or migrations run again on the next read. The editor does this; host scripts should use `pagekit migrate` or pass `components` to `saveDraft`.
+- `@pagekit/core` must not import Puck's client entry at runtime: use `@puckeditor/core/rsc` for pure helpers (`migrate`), types from `@puckeditor/core`.
+- Storage adapters with history must record one entry per successful write and nothing for failed ones (`runStorageContract` checks it).
+- Legacy imports: add payloads to `fixtures/legacy/`, extend `importer.mjs`, regenerate/review `expected/` and the golden screenshots together.
+
+## Discovery notes (Phase 4)
+
+- Codegen is the default discovery path; recipes in `docs/recipes/` are host code. Never add a bundler/framework plugin package.
+- Generated files (`pagekit.generated.ts`, `.render.ts`) are committed; after changing a host block/field or the codegen, run `pagekit generate` and keep `bun run check:codegen` green.
+- Core stays filesystem-free: discovery that touches disk lives in `@pagekit/cli`; `@pagekit/core/glob` only pairs module records the host already imported.
+- Error messages from the CLI must carry `file:line` when the source is YAML/JSON (use `lineOf` in `discover.ts`).
+- CLI tests write fixtures under `packages/cli/test/.tmp` (gitignored) so generated modules resolve workspace packages.
+
+## Field UI notes (Phase 3b)
+
+- Every Puck field type renders through `@pagekit/fields` built-ins (wired by `createFieldTypesPlugin`). Don't style Puck's default field DOM; change the built-in component. New controls follow DESIGN.md §6 via `controlClass` (+ `editableClass` only on `input`/`textarea`: `:read-only` matches buttons too).
+- Labels: `field.label ?? humanize(propName)`. Validation rules live in `metadata.pagekit` (`required`, `pattern`, `maxLength`, `min`, `max`, `description`, `unit`, `disabled`).
+- Nested fields render through Puck's public `AutoField`, which replaces `id` and drops `name`: pass paths via `FieldNameProvider`, errors via `FieldErrorsProvider`. Built-ins never import Puck (array/object get a renderer from `SubFieldProvider`).
+- CSS that targets Puck's hashed classes goes in `packages/editor/src/chrome.css` (unlayered, prefix-matched `[class*="_Name_"]`). Anything Puck portals into the iframe outside our tree must bring its own `.pagekit__root` wrapper.
+- `bun run check:contrast` must pass after any token change. Field-state baselines: `apps/catalogue/e2e/field-states.visual.spec.ts` (CI writes missing ones; commit the artifact).
+
+## Editor notes (Phase 3)
+
+- The editor never imports a router or app module: navigation via `onExit`, extras via `slots` (`headerStart`, `headerEnd`, `leftTabs`), strings via `dictionary` (`pagekit.*` keys; the same object goes to Puck's Dictionary). `bun run check:imports` fails CI on `@/`, `next/*`, `hono` or `@astryxdesign/*` in `packages/*/src`.
+- Persistence lives in `createPersistenceController` (pure TS, unit-tested with fake timers). Keep save status (`idle/pending/saving/saved/error/conflict`) separate from publish status; read the latest Puck data at click time with `useGetPuck`.
+- Field UIs get Transport capabilities as `ctx.transport` (`listPages`, `uploadAsset`); hide the UI when absent.
+- Responsive visibility classes that must beat a base utility use `!` (`max-[1099.98px]:not-data-open:hidden!`): other pagekit stylesheets emit the same utilities later in the same layer.
+- Shell components carry `data-pk-*` hooks (`data-pk-shell`, `data-pk-header`, `data-pk-left`, `data-pk-right`, `data-pk-rail`, `data-pk-save-status`, …) for E2E. Don't rename them casually.
+- jsdom editor tests: `iframe={false}` and reveal `.Puck` (inline `visibility:hidden`), see `packages/editor/test/page-editor.test.tsx`.
+- `apps/playground` is the Phase 3 exit app (localStorage transport, seeded pages, `view.html` shows published data) with functional E2E and editor-shell visual baselines (CI-generated like the catalogue's).
+
 ## 6. Testing
 
 - Vitest is the only test runner (`vitest run`); do not use `bun test`. UI packages run in `jsdom` (configured in `vite.config.ts`).
 - Put tests in `packages/<pkg>/test/`. Cover: manifest schema valid/invalid fixtures, compiler output, codegen with tmp dirs, server render of blocks (output contains `.pagekit__root`), persistence via `runStorageContract` and the `createRequestHandler` ↔ `fetchTransport` round trip.
 - New `Storage`/`Transport` adapters must pass `@pagekit/persistence/testing`.
-- Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode). Extend it when touching CSS, portals or the root wrapper.
+- Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode) `apps/playground/e2e` (editor shell: autosave, conflict-free reload, Page tab, page picker, uploads, viewports, publish, folding, dark) and `apps/catalogue/e2e` (every block on the server and in the editor at mobile/tablet/desktop, host isolation, field popovers). Extend them when touching CSS, portals, blocks or the root wrapper. Locally: `PW_CHROME=/usr/bin/google-chrome bun run test:e2e`.
+- **Visual baselines** (`apps/catalogue/e2e/visual.spec.ts`, `__screenshots__/`) are compared only on CI (ubuntu + Playwright Chromium); locally they're skipped unless `PK_VISUAL=1`. To add/refresh one: delete the PNG, push, download the `visual-baselines` artifact from the CI run (`gh run download <id> -n visual-baselines`), commit it. Never commit baselines rendered on another OS/browser.
+- Every new block needs: a server-render test (`packages/blocks/test/blocks.test.tsx` covers all of `basicBlocks`), an entry in the catalogue fixture, and a story.
 - Puck in jsdom: use `test/setup.ts` (ResizeObserver/matchMedia shims) and `findAll*` queries (each field renders twice).
-- Planned: publint/attw on packed tarballs (hook into `check-pack.ts`), visual baselines.
 
 ## 7. Changesets and releases
 
@@ -196,3 +263,22 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
+
+## Theme notes (Phase 6c)
+- The site theme is data (`Theme`, Zod + JSON Schema in `@pagekit/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.
+- It reaches blocks through render metadata (`pagekitTheme`), only through `PageRender siteTheme` / the editor. Blocks keep using `pk-*` utilities and `--pagekit-*` variables. Don't read the theme object in blocks.
+- New tokens: add them to the schema, `themeVars`, `tooling/tokens/tokens.css` (defaults), `theme.css` (utility map) and `docs/reference/theme.md` together.
+
+## Hardening notes (Phase 7)
+- Block CSS ships in three builds: `styles.css` (layered hosts), `styles.important.css` (unlayered hosts: Tailwind v3, Bootstrap, legacy globals) and `styles.no-preflight.css`. Shared rules live in `base-rules.css` and `prose.css` and are imported layered by `blocks.css` and unlayered by `blocks.important.css`. Never put rules directly in those two entry files.
+- Any CSS change must keep `apps/catalogue/e2e/host-matrix.spec.ts` green (no leakage in either direction) and `a11y.spec.ts` (axe) clean in both apps.
+- Accent as text → `text-ui-accent-text`; filled accent buttons → `bg-ui-accent-strong`. `ui-tertiary` text is only for the panel background (it fails on sunken/subtle).
+- Links in blocks always go through `linkProps` / `isSafeHref`. Don't pass raw `href`/`action` values through.
+- Roots that render `.pagekit__root` themselves set `[RENDERS_SCOPE]: true` (and `toRenderComponent` must keep it).
+- Report zod issues with `flattenIssues`, not `issue.message`.
+
+## Release & docs notes (Phase 8)
+- Publishing goes ONLY through `.github/workflows/release.yml` → `tooling/scripts/release.ts` (pack → publish). It is dry-run until Steve flips `release:dry` to `release`. Never run `npm publish` by hand from an agent.
+- A new public package must be added to `packages/pagekit` (umbrella subpath and test) if it is user-facing, to the Changesets `linked` group, and to `apps/docs/typedoc.json` (with an `@module` tag in its entry).
+- Docs pages are registered in `apps/docs/site.ts` (`SECTIONS`). The docs test fails on broken relative links and anchors.
+- `create-pagekit/template` must keep passing `bun run check:template`.

@@ -268,3 +268,11 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 - The site theme is data (`Theme`, Zod + JSON Schema in `@pagekit/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.
 - It reaches blocks through render metadata (`pagekitTheme`), only through `PageRender siteTheme` / the editor. Blocks keep using `pk-*` utilities and `--pagekit-*` variables. Don't read the theme object in blocks.
 - New tokens: add them to the schema, `themeVars`, `tooling/tokens/tokens.css` (defaults), `theme.css` (utility map) and `docs/reference/theme.md` together.
+
+## Hardening notes (Phase 7)
+- Block CSS ships in three builds: `styles.css` (layered hosts), `styles.important.css` (unlayered hosts: Tailwind v3, Bootstrap, legacy globals) and `styles.no-preflight.css`. Shared rules live in `base-rules.css` and `prose.css` and are imported layered by `blocks.css` and unlayered by `blocks.important.css`. Never put rules directly in those two entry files.
+- Any CSS change must keep `apps/catalogue/e2e/host-matrix.spec.ts` green (no leakage in either direction) and `a11y.spec.ts` (axe) clean in both apps.
+- Accent as text → `text-ui-accent-text`; filled accent buttons → `bg-ui-accent-strong`. `ui-tertiary` text is only for the panel background (it fails on sunken/subtle).
+- Links in blocks always go through `linkProps` / `isSafeHref`. Don't pass raw `href`/`action` values through.
+- Roots that render `.pagekit__root` themselves set `[RENDERS_SCOPE]: true` (and `toRenderComponent` must keep it).
+- Report zod issues with `flattenIssues`, not `issue.message`.

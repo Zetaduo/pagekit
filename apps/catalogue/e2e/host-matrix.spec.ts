@@ -29,7 +29,7 @@ const snap = (page: Page, scope: string): Promise<Snap> =>
     document.querySelectorAll<HTMLElement>(`${sel} *`).forEach((el) => {
       if (el.closest("svg")) return; // lazily loaded icons
       const cs = getComputedStyle(el);
-      out[key(el)] = Object.fromEntries((props as string[]).map((p) => [p, cs.getPropertyValue(p)]));
+      out[key(el)] = Object.fromEntries((props as readonly string[]).map((p) => [p, cs.getPropertyValue(p)]));
     });
     return out;
   }, [scope, PROPS] as const);

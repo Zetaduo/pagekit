@@ -1,4 +1,4 @@
-import { defineComponent, gradientCss, type GradientValue, type Responsive } from "@pagekit/core";
+import { defineComponent, gradientCss, isSafeHref, type GradientValue, type Responsive } from "@pagekit/core";
 import type { CSSProperties } from "react";
 import { IconGlyph } from "./IconGlyph";
 import { FormIsland, TabsIsland, type FormSubmitHandler } from "./islands";
@@ -492,7 +492,7 @@ export const Form = defineComponent<FormProps>({
     return (
       <div data-pk="Form" className="w-full">
         {title || intro ? <div className="mb-6 flex flex-col gap-2">{title ? <h2 className="font-pk-heading text-2xl font-bold tracking-tight">{title}</h2> : null}{intro ? <p className="text-pk-muted-fg">{intro}</p> : null}</div> : null}
-        <FormIsland formId={formId} action={action} onSubmit={onSubmit} editing={!!puck?.isEditing} success={successMessage} submitLabel={submitLabel} className="grid gap-4 sm:grid-cols-2">
+        <FormIsland formId={formId} action={action && isSafeHref(action) ? action : undefined} onSubmit={onSubmit} editing={!!puck?.isEditing} success={successMessage} submitLabel={submitLabel} className="grid gap-4 sm:grid-cols-2">
           {fields.map((f, i) => {
             const fid = `${id}-${f.name || i}`;
             const span = f.width === "half" ? "" : "sm:col-span-2";

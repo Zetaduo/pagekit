@@ -35,7 +35,7 @@ test("dark set previews in the canvas while editing; contrast check flags a fail
   await panel.getByRole("radio", { name: "Dark" }).click();
   await expect(root).toHaveAttribute("data-theme", "dark");
   await panel.getByLabel("Muted text", { exact: true }).fill("#1d2230");
-  await expect(panel.locator('[data-pk-contrast-result="fail"]')).toHaveCount(1);
+  await expect(panel.locator('[data-pk-contrast-result="fail"]')).toHaveCount(2); // muted-fg on bg and on muted;
   await page.getByRole("tab", { name: "Insert" }).click();
   await expect(root).toHaveAttribute("data-theme", "light");
 });

@@ -1,4 +1,4 @@
-import { defineComponent, type Slot } from "@pagekit/core";
+import { defineComponent, isSafeHref, linkProps, type Slot } from "@pagekit/core";
 import { IconGlyph } from "./IconGlyph";
 import { cn, gapClass, injected, opts, sizeOptions, toggle, type LinkValue, type Size } from "./util";
 
@@ -36,13 +36,14 @@ export const Button = defineComponent<ButtonProps>({
     );
     const body = <>{icon ? <IconGlyph name={icon} size={iconPx[size]} /> : null}<span>{label}</span></>;
     // Rendered as <a> when href is set; host may inject its router Link (no framework import here).
-    if (href?.href && !puck.isEditing) {
+    // Security review (Phase 7): same safe-href + rel rules as every other link (linkProps).
+    const lp = linkProps(href);
+    if (lp.href && !puck.isEditing) {
       const { Link } = injected(puck);
-      const rel = href.target === "_blank" ? "noopener noreferrer" : undefined;
       return Link ? (
-        <span ref={puck.dragRef} data-pk="Button" className={fullWidth ? "block" : "inline-block"}><Link href={href.href} target={href.target} className={className}>{body}</Link></span>
+        <span ref={puck.dragRef} data-pk="Button" className={fullWidth ? "block" : "inline-block"}><Link {...lp} href={lp.href} className={className}>{body}</Link></span>
       ) : (
-        <a ref={puck.dragRef} data-pk="Button" href={href.href} target={href.target} rel={rel} className={className}>{body}</a>
+        <a ref={puck.dragRef} data-pk="Button" {...lp} className={className}>{body}</a>
       );
     }
     return <button ref={puck.dragRef} data-pk="Button" type="button" className={className}>{body}</button>;

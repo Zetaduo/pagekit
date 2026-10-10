@@ -1700,12 +1700,23 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - Fixed from 6b: the block action bar overflowed out of the canvas for blocks near the left edge (Puck right-aligns it), which clipped the parent button; it now shifts back inside the iframe. The off-state switch track is outlined (border-input) so it reads in dark.
 - **Deferred from 6c:** a palette (non-semantic) colour scale and a type scale/line-heights in the theme (blocks use the fixed Tailwind scale); offering theme token values first in colour/spacing/typography fields; `meta.theme` for single-page hosts; runtime breakpoints in prebuilt block CSS (would need container queries or CSS-variable media hacks).
 
-### Phase 7: Hardening (1.5–2 weeks)
+### Phase 7: Hardening (1.5–2 weeks) — **done**
 - **Deliverables:**
   - Performance and accessibility work, as in v1.
   - **CSS hardening:** host matrix (none / Tailwind v3 / Tailwind v4 / Bootstrap); decide and ship the `important` build if needed; Tailwind `prefix()` decision; CSS size budget (scoped CSS per package); `syncHostStyles: false` injection option.
   - Permissions recipes, error boundaries, security review.
 - **Exit criteria:** size budgets met (JS and CSS); axe checks clean; no host-CSS leakage in either direction in the matrix; no high-severity findings.
+
+- **Phase 7 notes:**
+  - **CSS host matrix** (`apps/catalogue/e2e/host-matrix.spec.ts`, hosts built by `scripts/build-hosts.mjs`) covers no host, Tailwind v3 (unlayered), Tailwind v4 (layered), Bootstrap 5 and a hostile unlayered global sheet. It compares computed styles of every element against the no-host baseline (inward) and every host element with and without pagekit CSS in both load orders (outward). Result: the standard build is clean under layered hosts (Tailwind v4). Unlayered hosts leak about 90 (Tailwind v3), 150 (Bootstrap) and 330 (global) properties. **Decision: ship `@pagekit/blocks/styles.important.css`**, which is clean under all of them. It combines `!important` utilities, unlayered scoped Preflight, base and prose, and a small inherit-reset. The scope element now pins its inherited text styles in every build. See `docs/guides/css-hosts.md`.
+  - **`prefix()`**: not used (scoping plus `pk-*` tokens already isolate). **`syncHostStyles: false`**: `PageEditor canvasStyles` prunes mirrored host CSS from the canvas iframe and can inject stylesheets.
+  - **axe in CI**: covers catalogue pages (light and dark), the field gallery and the editor shell (selection, layers, theme, page tabs). Fixes: light `muted-fg` darkened (4.5:1 on `muted`, added to `CONTRAST_PAIRS`), `--pagekit-ui-accent-text`/`-strong` tokens for accent text and filled buttons, dark `ui-success`, LogoCloud/CTA opacity, tabpanel ids/`aria-controls`, and the empty-list role. Exemptions: disabled gallery states (WCAG inactive UI) and Puck's Outline `nested-interactive` (upstream).
+  - **One `.pagekit__root`** on public pages: roots marked `RENDERS_SCOPE` (`pageRoot`) make `PageRender` skip its wrapper (`wrap` is now auto). Kit tokens reach the root through metadata.
+  - **Readable schema errors**: `flattenIssues` explains zod unions (the deepest branch wins, otherwise alternatives are listed), and built-in fields with bad options report the real problem instead of "reserved built-in field type". It's used by manifests/CLI, `parseTheme`, Standard Schema values and `validatePage`.
+  - **Error boundaries**: each canvas block renders inside `BlockErrorBoundary` (inline alert, `onBlockError`, retry on prop change).
+  - **Security review** (`docs/security.md`): Button links and Form actions now go through the safe-href rules. No high-severity findings open. **Permissions recipes**: `docs/guides/permissions.md`.
+  - **Size/perf**: the Theme panel is a lazy chunk. Budgets now cover every shipped stylesheet, the editor (eager plus lazy) and render. JS is counted recursively (the old fields count skipped `builtin/`; the budget was re-based to 40 kB).
+- **Deferred from 7:** an `important` build for the editor chrome (editor routes rarely share hostile global CSS; `canvasStyles` covers the canvas) → Phase 8 if requested. Public-page error boundaries are host-level (`error.tsx` in Next; RSC can't catch per block) → docs in Phase 8. Puck Outline `nested-interactive` → upstream.
 
 ### Phase 8: Docs, examples, beta release (1.5–2 weeks)
 - **Deliverables:** docs site including styling and integration recipes, `create-pagekit` template, upgrade guide, TypeDoc, and a `0.1.0-beta` published through the **pack → npm publish (OIDC/provenance)** flow. Your real project is the first consumer: its Hono backend implements `Storage`, and its Next frontend uses the editor/render packages.

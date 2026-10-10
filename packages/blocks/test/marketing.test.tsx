@@ -1,3 +1,4 @@
+import type React from "react";
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -57,3 +58,17 @@ describe("server output", () => {
   });
 });
 
+
+describe("security review (Phase 7)", () => {
+  it("Button and Form drop javascript: URLs", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { Button } = await import("../src/actions");
+    const { Form } = await import("../src/marketing");
+    const R = (Button as unknown as { render: (p: Record<string, unknown>) => React.ReactElement }).render;
+    const html = renderToStaticMarkup(<R label="x" href={{ href: "javascript:alert(1)" }} variant="primary" size="md" fullWidth={false} puck={{ isEditing: false, metadata: {} }} />);
+    expect(html).not.toContain("javascript:");
+    const F = (Form as unknown as { render: (p: Record<string, unknown>) => React.ReactElement }).render;
+    const f = renderToStaticMarkup(<F formId="c" fields={[]} submitLabel="Send" successMessage="ok" action="javascript:alert(1)" puck={{ isEditing: false, metadata: {} }} />);
+    expect(f).not.toContain("javascript:");
+  });
+});

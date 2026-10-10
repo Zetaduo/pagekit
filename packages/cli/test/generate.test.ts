@@ -43,7 +43,7 @@ describe("pagekit generate", () => {
     expect(editor).toContain('import M3 from "./blocks/pricing/component";');
     expect(editor).toContain('import F0 from "./fields/swatch/index";');
     // Prop types
-    expect(editor).toContain('"Hero": {\n    title: string;\n    align?: "left" | "right";\n    items?: Array<{\n      label: string;\n    }>;\n    tint?: unknown;\n    body: Slot;\n  };');
+    expect(editor).toContain('"Hero": {\n    title: string;\n    align?: "left" | "right";\n    items?: Array<{\n      label: string;\n    }>;\n    tint?: FieldValue<typeof F0>;\n    body: Slot;\n  };');
     expect(editor).toContain('"Cta": {\n    on?: boolean;\n  };');
     const render = await readFile(r.config.renderOut!, "utf8");
     expect(render).not.toContain("fields/swatch");

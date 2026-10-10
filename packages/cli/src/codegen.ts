@@ -12,6 +12,8 @@ function rel(from: string, to: string, ext: string): string {
 
 /* ---------------- prop types from manifests ---------------- */
 type F = Record<string, unknown>;
+/** Discovered field type → its import binding, so prop types use the field's own value type. */
+let fieldBindings = new Map<string, string>();
 const literal = (v: unknown) => JSON.stringify(v);
 function tsType(f: F, indent: string): string {
   switch (f.type) {
@@ -25,7 +27,10 @@ function tsType(f: F, indent: string): string {
     case "slot": return "Slot";
     case "array": return `Array<${objectType(f.fields as Record<string, F>, indent, true)}>`;
     case "object": return objectType(f.fields as Record<string, F>, indent, false);
-    default: return "unknown"; // external + custom field types: value shape is the field's own
+    default: {
+      const b = fieldBindings.get(String(f.type));
+      return b ? `FieldValue<typeof ${b}>` : "unknown"; // external + preset custom types
+    }
   }
 }
 function objectType(fields: Record<string, F> = {}, indent: string, all: boolean): string {
@@ -79,12 +84,14 @@ function body(cfg: ResolvedConfig, d: Discovery, file: string, withFields: boole
 }
 
 export function renderModules(cfg: ResolvedConfig, d: Discovery): Generated {
+  fieldBindings = new Map(d.fields.map((f, i) => [f.type, `F${i}`]));
   const ed = body(cfg, d, cfg.out, true);
   const typed = d.blocks.filter((b) => b.manifest);
   const needsSlot = typed.some((b) => JSON.stringify(b.manifest!.fields ?? {}).includes('"type":"slot"'));
   const types = [
     "",
-    "/** Prop types derived from the manifests (custom/external field values are `unknown`). */",
+    ...(d.fields.length ? ["type FieldValue<T> = T extends { defaultValue?: infer V } ? V : unknown;"] : []),
+    "/** Prop types derived from the manifests (external and preset custom field values are `unknown`). */",
     `export type PagekitProps = {\n${typed.map((b) => `  ${literal(b.name)}: ${objectType(b.manifest!.fields as Record<string, F>, "  ", false)};`).join("\n")}${typed.length ? "\n" : ""}};`,
     "export type PagekitComponentName = keyof PagekitProps;",
     "",

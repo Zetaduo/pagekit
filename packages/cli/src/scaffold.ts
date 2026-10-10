@@ -18,7 +18,8 @@ export async function newBlock(name: string, opts: RunOptions & { format?: Manif
   if (existsSync(dir)) throw new Error(`pagekit: ${path.relative(cfg.cwd, dir)} already exists`);
   await mkdir(dir, { recursive: true });
   const index = path.join(dir, "index.tsx");
-  await writeFile(index, `export interface ${Name}Props {\n  title: string;\n}\n\nexport default function ${Name}({ title }: ${Name}Props) {\n  return (\n    <section className="px-pk-4 py-pk-8">\n      <h2 className="text-pk-2xl font-pk-heading">{title}</h2>\n    </section>\n  );\n}\n`);
+  // Styled with site tokens via inline styles: works whether or not the host runs Tailwind.
+  await writeFile(index, `export interface ${Name}Props {\n  title: string;\n}\n\nexport default function ${Name}({ title }: ${Name}Props) {\n  return (\n    <section data-pk="${Name}" style={{ padding: "var(--pagekit-space-8) var(--pagekit-space-4)" }}>\n      <h2 style={{ margin: 0, fontFamily: "var(--pagekit-font-heading)", color: "var(--pagekit-color-fg)" }}>{title}</h2>\n    </section>\n  );\n}\n`);
   const manifest = { schemaVersion: 1, name: Name, label: Name.replace(/([a-z])([A-Z])/g, "$1 $2"), category: "other", icon: "square", fields: { title: { type: "text", label: "Title", default: Name } } };
   const format = opts.format ?? "yaml";
   let file: string;

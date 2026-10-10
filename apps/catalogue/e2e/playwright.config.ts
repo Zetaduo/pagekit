@@ -23,7 +23,7 @@ export default defineConfig({
     ...(visual ? [{ name: "visual", testMatch: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"], deviceScaleFactor: 1 } }] : []),
   ],
   webServer: {
-    command: "bunx --bun vite preview --host 127.0.0.1",
+    command: "bunx vite preview --host 127.0.0.1",
     cwd: "..",
     url: "http://127.0.0.1:4180/render.html",
     reuseExistingServer: false,

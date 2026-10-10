@@ -53,7 +53,7 @@ export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: 
           ),
         }))} />
       <div className={cx(!own && "opacity-80")}>
-        <Sub field={{ ...field.field, label: field.field.label ?? label }} name={`${name}.${bp}`} id={`${id ?? name}-${bp}`} value={shown} onChange={set} readOnly={readOnly} />
+        <Sub field={{ ...field.field, label: bp === "base" ? `${field.field.label ?? label} · Base` : `${field.field.label ?? label} · ${bp.toUpperCase()} (≥ ${BREAKPOINTS[bp as Breakpoint]}px)` }} name={`${name}.${bp}`} id={`${id ?? name}-${bp}`} value={shown} onChange={set} readOnly={readOnly} />
       </div>
       {bp !== "base" ? (
         <div className="flex items-center justify-between">

@@ -38,7 +38,7 @@ test("the host field from fields/ renders in the inspector and edits the block",
   await page.goto(`${DEV}/index.html`);
   const row = page.locator("[data-pk-left]").getByText("Feature list").first();
   await expect(row).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("searchbox", { name: "Search blocks" }).fill("feature");
+  await page.getByRole("searchbox", { name: "Search blocks" }).fill("feature list");
   await page.getByRole("searchbox", { name: "Search blocks" }).press("ArrowDown");
   await page.keyboard.press("Enter");
   const block = page.frameLocator("iframe#preview-frame").locator('[data-pk="FeatureList"]');

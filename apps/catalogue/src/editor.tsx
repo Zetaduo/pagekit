@@ -7,6 +7,6 @@ import "@pagekit/fields/styles.css";
 import "@pagekit/blocks/styles.css";
 import { PageEditor } from "@pagekit/editor";
 import { createRoot } from "react-dom/client";
-import { catalogueData, kit } from "./fixture";
+import { kit, pageData } from "./fixture";
 
-createRoot(document.getElementById("root")!).render(<PageEditor kit={kit} initialData={catalogueData()} />);
+createRoot(document.getElementById("root")!).render(<PageEditor kit={kit} initialData={pageData(new URLSearchParams(location.search).get("page"))} />);

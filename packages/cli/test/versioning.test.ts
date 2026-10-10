@@ -30,17 +30,17 @@ describe("typed Register", () => {
   it("generated registry augments Register; PagekitData/PagekitNode are typed (incl. extended preset props)", async () => {
     const cwd = await fixture({
       "pagekit.config.json": JSON.stringify({ register: { extend: ["@pagekit/blocks#BasicBlocksProps"] } }),
-      "src/pagekit/blocks/hero/index.tsx": "export default function Hero(p: { title: string; count?: number }) { return null; }\n",
-      "src/pagekit/blocks/hero/component.yaml": "fields:\n  title: { type: text }\n  count: { type: number }\n",
+      "src/pagekit/blocks/promo/index.tsx": "export default function Promo(p: { title: string; count?: number }) { return null; }\n",
+      "src/pagekit/blocks/promo/component.yaml": "fields:\n  title: { type: text }\n  count: { type: number }\n",
       "src/use.ts": [
         'import "./pagekit/pagekit.generated";',
         'import type { PagekitData, PagekitNode } from "@pagekit/core";',
-        'const ok: PagekitData = { root: { props: {} }, content: [{ type: "Hero", props: { id: "h", title: "x", count: 1 } }, { type: "Heading", props: { id: "g", text: "t", level: "h2", size: "md", align: "left" } }] };',
-        "export function title(n: PagekitNode) { if (n.type === \"Hero\") { const t: string | undefined = n.props.title; return t; } return null; }",
+        'const ok: PagekitData = { root: { props: {} }, content: [{ type: "Promo", props: { id: "h", title: "x", count: 1 } }, { type: "Heading", props: { id: "g", text: "t", level: "h2", size: "md", align: "left" } }] };',
+        "export function title(n: PagekitNode) { if (n.type === \"Promo\") { const t: string | undefined = n.props.title; return t; } return null; }",
         "// @ts-expect-error unknown component type",
         'const badType: PagekitNode = { type: "Nope", props: { id: "x" } };',
         "// @ts-expect-error wrong prop type",
-        'const badProp: PagekitNode = { type: "Hero", props: { id: "x", title: 3 } };',
+        'const badProp: PagekitNode = { type: "Promo", props: { id: "x", title: 3 } };',
         "export { ok, badType, badProp };",
       ].join("\n"),
     });

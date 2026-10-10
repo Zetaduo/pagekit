@@ -64,3 +64,35 @@ export function catalogueData(theme: "light" | "dark" = "light"): Data {
 }
 
 export const BLOCK_NAMES = Object.keys(kit.editorConfig.components);
+
+/** Phase 6b: a full marketing page exercising every extended block (render.html?page=marketing). */
+export function marketingData(theme: "light" | "dark" = "light"): Data {
+  n = 0;
+  const img = (i: number, alt: string, focal?: { x: number; y: number }) => ({ src: IMAGES[i]!, alt, width: 800, height: 450, ...(focal ? { focal } : {}) });
+  return {
+    root: { props: { ...pageRoot.defaultProps, theme, title: "Marketing", tokens: FONT_TOKENS } },
+    content: [
+      node("Banner", {}),
+      node("NavHeader", {}),
+      node("Hero", { layout: "split", image: img(0, "Product screenshot", { x: 0.3, y: 0.5 }), gradient: null }),
+      node("LogoCloud", {}),
+      node("FeatureGrid", {}),
+      node("Hero", { layout: "background", eyebrow: "Showcase", title: "Image background hero", subtitle: "Token scrim keeps text readable in both themes.", image: img(1, ""), minHeight: "md" }),
+      node("Cards", { items: [0, 2, 3].map((i, k) => ({ image: img(i, `Card ${k + 1}`), title: `Card ${k + 1}`, body: "A short description of what this card is about.", link: { href: "#" }, linkLabel: "Read more" })) }),
+      node("Steps", { background: "muted" }),
+      node("Stats", {}),
+      node("Section", { content: [node("Tabs", {})] }),
+      node("Testimonial", { background: "surface" }),
+      node("Testimonial", { layout: "card", rating: 4, name: "Grace Hopper", role: "CTO, Compiler Co" }),
+      node("Pricing", {}),
+      node("Section", { content: [node("Accordion", {})] }),
+      node("FAQ", { background: "muted" }),
+      node("Section", { maxWidth: "md", content: [node("Form", {})] }),
+      node("CTA", {}),
+      node("CTA", { style: "band", layout: "inline", background: "surface", gradient: { kind: "linear", angle: 90, stops: [{ color: "token:surface", at: 0 }, { color: "token:muted", at: 100 }] } }),
+      node("Footer", {}),
+    ],
+  } as unknown as Data;
+}
+export const MARKETING_BLOCKS = ["Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"];
+export const pageData = (page: string | null, theme: "light" | "dark" = "light") => (page === "marketing" ? marketingData(theme) : catalogueData(theme));

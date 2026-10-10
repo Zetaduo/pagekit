@@ -52,7 +52,8 @@
     "check:pack": "bun tooling/scripts/check-pack.ts",
     "check:imports": "bun tooling/scripts/check-imports.ts",
     "check:contrast": "bun tooling/scripts/check-contrast.ts",
-    "check:codegen": "cd apps/playground && node ../../packages/cli/dist/bin.js validate && bun ../../packages/cli/dist/bin.js generate --check"
+    "check:codegen": "cd apps/playground && node ../../packages/cli/dist/bin.js validate && bun ../../packages/cli/dist/bin.js generate --check",
+    "check:size": "bun tooling/scripts/check-size.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

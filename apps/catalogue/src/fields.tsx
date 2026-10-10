@@ -7,7 +7,8 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@pagekit/fields/styles.css";
-import { BUILTIN_FIELD_TYPES, builtinFields, directSubField, FieldPortalProvider, SubFieldProvider } from "@pagekit/fields";
+import { BUILTIN_FIELD_TYPES, builtinFields, defaultFields, directSubField, FieldPortalProvider, FieldShell, SubFieldProvider } from "@pagekit/fields";
+import { IMAGES } from "./fixture";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -26,6 +27,38 @@ export const GALLERY: Record<string, { field: any; value: unknown; error: string
   external: { field: { type: "external", label: "Author", fetchList: async () => [{ id: 1, name: "Ada Lovelace" }], getItemSummary: (v: { name: string }) => v.name }, value: { id: 1, name: "Ada Lovelace" }, error: "Author is required" },
 };
 export const STATES = ["default", "error", "disabled"] as const;
+
+/** Phase 6b: pagekit field types (defaultFields), framed like the editor does (FieldShell + render). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const CUSTOM_GALLERY: Record<string, { field: any; value: unknown; error: string }> = {
+  color: { field: { type: "color", label: "Background", alpha: true }, value: "#3b82f6cc", error: "Pick a brand colour" },
+  image: { field: { type: "image", label: "Hero image" }, value: { src: IMAGES[0], alt: "Product screenshot", width: 800, height: 450, focal: { x: 0.3, y: 0.4 } }, error: "Alt text is required" },
+  link: { field: { type: "link", label: "Link" }, value: { href: "/pricing", target: "_blank" }, error: "Use http(s), mailto, tel, / or # links" },
+  icon: { field: { type: "icon", label: "Icon" }, value: "sparkles", error: "Choose an icon" },
+  spacing: { field: { type: "spacing", label: "Spacing" }, value: { margin: { top: "0", right: "auto", bottom: "8", left: "auto" }, padding: { top: "6", right: "6", bottom: "6", left: "6" } }, error: "Invalid spacing" },
+  typography: { field: { type: "typography", label: "Heading style" }, value: { preset: "h2", weight: 600 }, error: "Choose a preset" },
+  responsive: { field: { type: "responsive", label: "Columns", field: { type: "select", options: [1, 2, 3, 4].map((n) => ({ label: String(n), value: n })) } }, value: { base: 1, md: 3 }, error: "Required" },
+  code: { field: { type: "code", label: "Custom CSS", language: "css", rows: 5 }, value: ".hero {\n  padding: 4rem 0;\n  color: var(--pagekit-color-fg);\n}", error: "Invalid CSS" },
+  date: { field: { type: "date", label: "Publish date", locale: "en-US" }, value: "2026-10-10", error: "Date is in the past" },
+  gradient: { field: { type: "gradient", label: "Background" }, value: { kind: "linear", angle: 135, stops: [{ color: "#6366f1", at: 0 }, { color: "#0ea5e9", at: 100 }] }, error: "At least two stops" },
+  shadow: { field: { type: "shadow", label: "Elevation" }, value: { layers: [{ x: 0, y: 8, blur: 24, spread: -4, color: "#0f172a33" }] }, error: "Invalid shadow" },
+};
+export const CUSTOM_TYPES = Object.keys(CUSTOM_GALLERY);
+const registry = Object.fromEntries((defaultFields.fields ?? []).map((f) => [f.type, f]));
+
+function CustomInstance({ type, state, portal }: { type: string; state: (typeof STATES)[number]; portal: HTMLElement | null }) {
+  const g = CUSTOM_GALLERY[type]!;
+  const [value, setValue] = useState(g.value);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const Render = registry[type]!.render as any;
+  return (
+    <div data-pk-gallery={type} data-state={state} style={{ width: 296, boxSizing: "border-box", padding: 16, background: "var(--pagekit-ui-panel)" }}>
+      <FieldShell label={g.field.label} name={type} error={state === "error" ? g.error : undefined} readOnly={state === "disabled"}>
+        <Render field={g.field} name={type} id={`g-${type}-${state}`} value={value} onChange={setValue} readOnly={state === "disabled"} ctx={{ portalContainer: portal }} />
+      </FieldShell>
+    </div>
+  );
+}
 
 function Instance({ type, state }: { type: string; state: (typeof STATES)[number] }) {
   const g = GALLERY[type]!;
@@ -49,6 +82,11 @@ function Gallery() {
             {BUILTIN_FIELD_TYPES.filter((t) => GALLERY[t]).map((t) => (
               <section key={t} aria-label={t} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {STATES.map((s) => <Instance key={s} type={t} state={s} />)}
+              </section>
+            ))}
+            {CUSTOM_TYPES.map((t) => (
+              <section key={t} aria-label={t} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {STATES.map((s) => <CustomInstance key={s} type={t} state={s} portal={portal} />)}
               </section>
             ))}
           </SubFieldProvider>

@@ -45,7 +45,7 @@ Puck is always a **peer dependency** (single instance: its store/context are sha
 | `packages/render` | `@pagekit/render` | tsdown (ESM+CJS) | yes | `<PageRender>` and `resolvePage`. No editor imports, ever. |
 | `packages/editor` | `@pagekit/editor` | Vite lib (ESM) | yes | `<PageEditor>`, `PagekitPortalProvider`/`usePortalContainer`; later the ported shell and persistence controller. Ships `styles.css`. |
 | `packages/blocks` | `@pagekit/blocks` | Vite lib (ESM) | yes | Default blocks (Layout, Typography, Actions, Media), `pageRoot`/`PagekitRoot`, presets (`basicBlocks`, `layoutPreset`…), opt-in `createEmbedBlock({ sanitize })`. Ships `styles.css`, `styles.no-preflight.css`, `theme.css` (raw `@theme` map for host Tailwind). |
-| `packages/fields` | `@pagekit/fields` | Vite lib (ESM) | yes | Default field types `color`, `image`, `link`, `icon`, `spacing` (`defaultFields` preset), shared portal-aware `Popover`. Ships `styles.css`. |
+| `packages/fields` | `@pagekit/fields` | Vite lib (ESM) | yes | Default field types `color`, `image`, `link`, `icon`, `spacing`, `typography`, `responsive`, `code`, `date`, `gradient`, `shadow` (`defaultFields` preset; see docs/reference/fields.md), shared portal-aware `Popover`, `Segmented`, `MiniSelect`. Ships `styles.css`. |
 | `packages/cli` | `@pagekit/cli` | tsdown (ESM, node) | yes | `pagekit generate` / `pagekit validate`: folder discovery + Zod validation + registry codegen. |
 | `tooling/tsconfig` | `@pagekit/tsconfig` | – | private | `base.json`, `library.json`, `react.json`, `node.json`. |
 | `tooling/vite-config` | `@pagekit/vite-config` | – | private | `pagekitLibrary()` preset: Tailwind → prefixwrap PostCSS chain, preserveModules, directive preservation, externals. |
@@ -140,6 +140,14 @@ blocks/<kebab-folder>/
 - **Every Puck default field UI is replaced** (`text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external`, `custom`) by our own components registered through one `overrides.fieldTypes` plugin (`createFieldTypesPlugin`). Don't render Puck's `children` default UI. Wrap every field in our `FieldShell` (label, description, error, reset).
 - Custom field types: `defineField({ type, render, options? })`, rendered natively via `overrides.fieldTypes`. The renderer receives `ctx.portalContainer` and must use it for overlays. Puck renders each field twice (desktop + mobile layouts), so never use fixed DOM `id`s in field components.
 - Advanced fields (color, spacing, typography, media, link, icon, responsive, code, date), extended blocks and the **theme builder** (tokens as CSS variables, editable, JSON import/export) are planned phases (roadmap Phases 3b, 6b, 6c). Blocks must read styling from tokens so themes apply.
+
+## Blocks and fields notes (Phase 6b)
+
+- Value helpers for field values live in `@pagekit/core` (`values.ts`); blocks import those, never `@pagekit/fields`.
+- Block colours come from `pk-*` tokens only. Responsive props: `responsiveSelect()` field + `rvars()` vars + literal classes (`rcols`); never interpolate class names.
+- Interactivity: prefer native (`<details name>`); otherwise a small `"use client"` island in `islands.tsx`. Forms submit through `metadata.onFormSubmit`.
+- Reset-to-default comes from `FieldResetProvider`; a custom field's own nested `FieldShell`s must not show the parent's reset (the plugin wraps `render` in `FieldResetProvider value={null}`).
+- `bun run check:size` holds gzip budgets; update the budget only with a reason in the PR.
 
 ## Blocks and fields notes (Phase 2)
 

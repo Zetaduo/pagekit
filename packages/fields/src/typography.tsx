@@ -45,7 +45,7 @@ export function TypographyInput({ field, name, value, onChange, readOnly }: Fiel
         {hide.has("size") ? null : <MiniSelect label={`${label}: size`} disabled={readOnly} placeholder={ph("size").replace("Preset", "Size")} value={v.size} options={o(FONT_SIZES)} onChange={(x) => set({ size: x })} />}
         {hide.has("weight") ? null : <MiniSelect label={`${label}: weight`} disabled={readOnly} placeholder={ph("weight").replace("Preset", "Weight")} value={v.weight} options={o(FONT_WEIGHTS, (w) => WEIGHT_NAMES[w]!)} onChange={(x) => set({ weight: x })} />}
         {hide.has("lineHeight") ? null : <MiniSelect label={`${label}: line height`} disabled={readOnly} placeholder={ph("lineHeight").replace("Preset", "Line")} value={v.lineHeight} options={o(LINE_HEIGHTS, cap)} onChange={(x) => set({ lineHeight: x })} />}
-        {hide.has("letterSpacing") ? null : <MiniSelect label={`${label}: letter spacing`} disabled={readOnly} placeholder={ph("letterSpacing").replace("Preset", "Tracking")} value={v.letterSpacing} options={o(LETTER_SPACINGS, cap)} onChange={(x) => set({ letterSpacing: x })} />}
+        {hide.has("letterSpacing") ? null : <MiniSelect label={`${label}: letter spacing`} disabled={readOnly} placeholder={ph("letterSpacing").replace("Preset", "Track")} value={v.letterSpacing} options={o(LETTER_SPACINGS, cap)} onChange={(x) => set({ letterSpacing: x })} />}
       </div>
       {hide.has("style") ? null : (
         <div className={cx("flex items-center gap-4 text-ui-helper text-ui-secondary")}>

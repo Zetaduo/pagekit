@@ -175,7 +175,7 @@
     },
     "packages/blocks": {
       "name": "@pagekitjs/blocks",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
         "lucide-react": "^1.55.0",
@@ -208,7 +208,7 @@
     },
     "packages/cli": {
       "name": "@pagekitjs/cli",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "bin": {
         "pagekit": "./dist/bin.js",
       },
@@ -228,7 +228,7 @@
     },
     "packages/core": {
       "name": "@pagekitjs/core",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "zod": "catalog:",
       },
@@ -250,7 +250,7 @@
     },
     "packages/create-pagekit": {
       "name": "create-pagekit",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "bin": {
         "create-pagekit": "./index.mjs",
       },
@@ -260,7 +260,7 @@
     },
     "packages/editor": {
       "name": "@pagekitjs/editor",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
         "@pagekitjs/fields": "workspace:^",
@@ -294,7 +294,7 @@
     },
     "packages/fields": {
       "name": "@pagekitjs/fields",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
         "lucide-react": "^1.55.0",
@@ -327,7 +327,7 @@
     },
     "packages/kit": {
       "name": "@pagekitjs/kit",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@pagekitjs/blocks": "workspace:^",
         "@pagekitjs/core": "workspace:^",
@@ -350,7 +350,7 @@
     },
     "packages/persistence": {
       "name": "@pagekitjs/persistence",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
         "zod": "catalog:",
@@ -375,7 +375,7 @@
     },
     "packages/render": {
       "name": "@pagekitjs/render",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
       },

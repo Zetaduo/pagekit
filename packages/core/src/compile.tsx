@@ -13,6 +13,8 @@ export interface CompileContext {
   fields: FieldRegistry;
   /** Reusable field groups referenced with `{ $preset: name }` (manifest field syntax). */
   presets?: Record<string, AnyRecord>;
+  /** `"ignore"`: leave unregistered custom field types as-is (render-only registries that don't import field UIs). */
+  unknownFieldTypes?: "error" | "ignore";
 }
 
 export class ManifestCompileError extends Error {
@@ -110,6 +112,7 @@ export function compileFields(manifestFields: AnyRecord, ctx: CompileContext, ho
       case "slot":
         return { ...base, ...omit(f, [...PAGEKIT_KEYS, "label", "ai"]) };
       default:
+        if (ctx.unknownFieldTypes === "ignore" && !ctx.fields.has(String(f.type))) return { ...omit(f, PAGEKIT_KEYS), ...base };
         return ctx.fields.compile({ ...omit(f, PAGEKIT_KEYS), ...base }, at);
     }
   };

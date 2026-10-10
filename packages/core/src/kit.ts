@@ -1,5 +1,6 @@
 import type { ComponentConfig, Config, Plugin } from "@puckeditor/core";
-import { applyFieldMode, compileFields, type CompileContext } from "./compile";
+import { applyFieldMode, compileFields, compileManifest, type CompileContext, type HookModule } from "./compile";
+import type { ComponentType } from "react";
 import type { PagekitComponent, PropsMigration } from "./define";
 import { createFieldRegistry, type AnyFieldDef, type FieldMode, type FieldRegistry } from "./fields";
 import { FieldManifest } from "./manifest";
@@ -14,6 +15,20 @@ export interface PagekitRegistry {
   fields?: readonly AnyFieldDef[];
   /** Field-group presets usable as `{ $preset: name }` in manifests. */
   fieldPresets?: Record<string, AnyRecord>;
+  /**
+   * Manifest-first components (component.yaml/json/ts + index.tsx [+ hooks.ts]), compiled by createPagekit once
+   * every field type is known. Produced by `pagekit generate` and `registryFromGlob`.
+   */
+  manifests?: readonly ManifestSource[];
+}
+
+/** One manifest-first component folder. */
+export interface ManifestSource {
+  manifest: unknown;
+  component: ComponentType<any>;
+  hooks?: HookModule;
+  /** Folder name: derives the component name when the manifest has none; used in error messages. */
+  folder?: string;
 }
 
 export interface CategoryOptions {
@@ -127,12 +142,15 @@ export function createPagekit(options: CreatePagekitOptions = {}): Pagekit {
     Object.assign(presets, src.fieldPresets);
   }
   const fields = createFieldRegistry([...fieldMap.values()], options.fieldMode ? { mode: options.fieldMode } : {});
-  const ctx: CompileContext = { fields, presets };
+  const ctx: CompileContext = { fields, presets, ...(options.unknownFieldTypes ? { unknownFieldTypes: options.unknownFieldTypes } : {}) };
 
   const compMap = new Map<string, PagekitComponent<any>>();
   for (const src of sources) {
     const seen = new Set<string>();
-    for (const c of src.components ?? []) {
+    const compiled = (src.manifests ?? []).map((m) =>
+      compileManifest(m.manifest as never, m.component, m.hooks ?? {}, ctx, m.folder ? { folder: m.folder } : {}),
+    );
+    for (const c of [...(src.components ?? []), ...compiled]) {
       if (!c.name) throw new Error("pagekit: component without a name");
       if (seen.has(c.name)) throw new Error(`pagekit: duplicate component name "${c.name}" in one registry`);
       seen.add(c.name);

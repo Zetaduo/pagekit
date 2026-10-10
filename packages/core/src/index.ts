@@ -9,6 +9,7 @@ export {
   type CreatePagekitOptions,
   type Pagekit,
   type PagekitRegistry,
+  type ManifestSource,
   type CategoryOptions,
   type ComponentMeta,
 } from "./kit";

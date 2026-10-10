@@ -1,4 +1,4 @@
-import { PAGEKIT_SCOPE_CLASS, themeVars, type Theme } from "@pagekit/core";
+import { PAGEKIT_SCOPE_CLASS, RENDERS_SCOPE, themeVars, type Theme } from "@pagekit/core";
 import type { CSSProperties, ReactNode } from "react";
 import { cn, opts, toneClass, toneOptions, type Tone } from "./util";
 
@@ -61,6 +61,8 @@ export interface PageRootProps extends Omit<PagekitRootProps, "tokens" | "classN
 
 /** Root preset (`createPagekit({ root: pageRoot })`): page title + theme, fonts, width, background, token overrides. */
 export const pageRoot = {
+  /** Renders `.pagekit__root` itself, so `PageRender` doesn't wrap again. */
+  [RENDERS_SCOPE]: true,
   fields: {
     title: { type: "text" as const, label: "Page title" },
     theme: { type: "radio" as const, options: [{ label: "Light", value: "light" }, { label: "Dark", value: "dark" }] },
@@ -77,11 +79,13 @@ export const pageRoot = {
   },
   defaultProps: { title: "", theme: "light" as const, fontPair: "system" as const, maxWidth: "full" as const, background: "bg" as const, tokens: [] },
   render: ({ children, title: _t, ...p }: PageRootProps & { children?: ReactNode; puck?: unknown; editMode?: boolean }) => {
-    const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean; metadata?: { pagekitTheme?: Theme | null; pagekitPreviewMode?: "light" | "dark" | null } }; editMode?: boolean };
+    const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean; metadata?: { pagekitTheme?: Theme | null; pagekitPreviewMode?: "light" | "dark" | null; pagekitTokens?: Record<string, string> } }; editMode?: boolean };
     // The site theme arrives as render metadata (`<PageRender siteTheme>`, the editor's Theme tab, which can also
     // preview the other colour mode while editing).
     const md = puck?.metadata;
     const theme = (puck?.isEditing && md?.pagekitPreviewMode) || rest.theme;
-    return <PagekitRoot {...rest} {...(theme ? { theme } : {})} siteTheme={md?.pagekitTheme ?? null} fill={!!puck?.isEditing}>{children}</PagekitRoot>;
+    // Kit-level token overrides (createPagekit({ theme: { tokens } })) arrive from PageRender; page tokens win.
+    const tokens = md?.pagekitTokens ? { ...md.pagekitTokens, ...tokenStyle(rest.tokens) } : rest.tokens;
+    return <PagekitRoot {...rest} tokens={tokens} {...(theme ? { theme } : {})} siteTheme={md?.pagekitTheme ?? null} fill={!!puck?.isEditing}>{children}</PagekitRoot>;
   },
 };

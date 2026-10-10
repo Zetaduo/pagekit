@@ -13,6 +13,6 @@ if (!fx) throw new Error("unknown fixture");
 const page = q.get("v") === "expected" ? fx.expected : importFixture(fx.raw);
 const missing: string[] = [];
 const data = await resolvePage(page, legacyKit, { published: q.get("published") === "1", onMissing: (t) => missing.push(t) });
-createRoot(document.getElementById("root")!).render(<PageRender kit={legacyKit} data={data} wrap={false} />);
+createRoot(document.getElementById("root")!).render(<PageRender kit={legacyKit} data={data} />);
 document.documentElement.dataset.missing = missing.join(",");
 document.documentElement.dataset.ready = "1";

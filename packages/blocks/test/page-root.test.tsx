@@ -35,3 +35,19 @@ describe("site theme", () => {
     expect(html("light", [{ token: "--pagekit-color-primary", value: "#000000" }])).toContain("--pagekit-color-primary:#000000");
   });
 });
+
+describe("single scope on public pages", () => {
+  it("PageRender doesn't nest .pagekit__root under a scope-rendering root; kit tokens still apply", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createPagekit } = await import("@pagekit/core");
+    const { PageRender } = await import("@pagekit/render");
+    const { basicBlocks, pageRoot } = await import("../src");
+    const kit = createPagekit({ presets: [basicBlocks], root: pageRoot as never, unknownFieldTypes: "ignore", theme: { tokens: { "--pagekit-color-accent": "#123456" } } });
+    const html = renderToStaticMarkup(<PageRender kit={kit} data={{ root: { props: { theme: "dark" } }, content: [] } as never} />);
+    expect(html.match(/pagekit__root/g)).toHaveLength(1);
+    expect(html).toContain("--pagekit-color-accent:#123456");
+    expect(html).toContain('data-theme="dark"');
+    const plain = createPagekit({ presets: [basicBlocks], unknownFieldTypes: "ignore" });
+    expect(renderToStaticMarkup(<PageRender kit={plain} data={{ root: { props: {} }, content: [] } as never} />).match(/pagekit__root/g)).toHaveLength(1);
+  });
+});

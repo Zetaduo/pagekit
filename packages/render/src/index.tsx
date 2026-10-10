@@ -1,5 +1,5 @@
 import { Render, resolveAllData, transformProps, type Data } from "@puckeditor/core";
-import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekit/core";
+import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, rootRendersScope, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekit/core";
 import type { CSSProperties, ReactElement } from "react";
 
 export interface ResolvePageOptions {
@@ -67,13 +67,16 @@ export interface PageRenderProps {
   metadata?: Record<string, unknown>;
   /** Site theme from the theme builder (`Storage.getTheme`): applied as `--pagekit-*` variables. */
   siteTheme?: Theme | null;
-  /** Wrap output in `.pagekit__root` (default). Disable only if your root component renders the wrapper itself. */
+  /** Wrap output in `.pagekit__root`. Default: only when the kit's root doesn't render it (roots marked with `RENDERS_SCOPE`, like `pageRoot`). */
   wrap?: boolean;
 }
 
 /** Renders a page inside the `.pagekit__root` wrapper so scoped CSS applies (roadmap §13.4). RSC-safe. */
-export function PageRender({ kit, data, theme = "light", metadata, wrap = true, siteTheme }: PageRenderProps): ReactElement {
-  const md = siteTheme ? { ...metadata, pagekitTheme: siteTheme } : metadata;
+export function PageRender({ kit, data, theme = "light", metadata, wrap, siteTheme }: PageRenderProps): ReactElement {
+  const scoped = rootRendersScope(kit.renderConfig.root);
+  wrap ??= !scoped;
+  const tokens = Object.keys(kit.theme.tokens).length ? kit.theme.tokens : undefined;
+  const md = siteTheme || (tokens && !wrap) ? { ...metadata, ...(siteTheme ? { pagekitTheme: siteTheme } : {}), ...(tokens && !wrap ? { pagekitTokens: tokens } : {}) } : metadata;
   const content = <Render config={kit.renderConfig} data={data} {...(md ? { metadata: md } : {})} />;
   if (!wrap) return content;
   const vars = { ...(siteTheme ? themeVars(siteTheme, theme) : {}), ...kit.theme.tokens };

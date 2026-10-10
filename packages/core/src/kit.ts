@@ -1,3 +1,4 @@
+import { RENDERS_SCOPE } from "./scope";
 import type { ComponentConfig, Config, Plugin } from "@puckeditor/core";
 import { applyFieldMode, compileFields, compileManifest, type CompileContext, type HookModule } from "./compile";
 import type { ComponentType } from "react";
@@ -134,6 +135,7 @@ function toRenderComponent(c: AnyRecord): AnyRecord {
     resolveData: c.resolveData,
     inline: c.inline,
     metadata: c.metadata,
+    [RENDERS_SCOPE]: c[RENDERS_SCOPE],
     fields: pickRenderFields(c.fields),
   });
 }

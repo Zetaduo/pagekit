@@ -23,7 +23,7 @@ await Promise.all(sheets.map((href) => new Promise((ok) => {
 })));
 document.getElementById("host")!.innerHTML = fragment;
 const data = await resolvePage(pageData(q.get("page"), "light"), kit);
-createRoot(document.getElementById("root")!).render(<PageRender kit={kit} data={data} wrap={false} />);
+createRoot(document.getElementById("root")!).render(<PageRender kit={kit} data={data} />);
 await new Promise((r) => setTimeout(r, 50));
 await document.fonts.ready;
 document.documentElement.dataset.ready = "1";

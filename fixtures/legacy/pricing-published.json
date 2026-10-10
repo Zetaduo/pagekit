@@ -1,0 +1,22 @@
+{
+  "id": "pricing",
+  "updatedAt": "2026-01-15T08:30:00.000Z",
+  "publishedAt": "2026-01-10T08:30:00.000Z",
+  "settings": { "title": "Pricing", "slug": "pricing", "noindex": false },
+  "data": {
+    "root": { "props": {} },
+    "content": [
+      { "type": "HeadingBlock", "props": { "id": "p1", "title": "Pricing (draft: new plans)", "tag": "h1", "size": "2xl", "align": "center" } },
+      { "type": "LegacyCarousel", "props": { "id": "p2", "slides": 3 } },
+      { "type": "CtaButton", "props": { "id": "p3", "text": "Contact sales", "url": "/contact", "style": "outline" } }
+    ]
+  },
+  "published": {
+    "root": { "props": {} },
+    "content": [
+      { "type": "HeadingBlock", "props": { "id": "p1", "title": "Pricing", "tag": "h1", "size": "2xl", "align": "center" } },
+      { "type": "LegacyCarousel", "props": { "id": "p2", "slides": 2 } },
+      { "type": "CtaButton", "props": { "id": "p3", "text": "Contact sales", "url": "/contact", "style": "outline" } }
+    ]
+  }
+}

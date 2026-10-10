@@ -1,0 +1,151 @@
+{
+  "id": "home",
+  "schemaVersion": 1,
+  "puck": "0.23.0",
+  "components": {
+    "Section": 1,
+    "Box": 1,
+    "Flex": 1,
+    "Grid": 1,
+    "Multicolumn": 1,
+    "Spacer": 1,
+    "Divider": 1,
+    "Heading": 1,
+    "Text": 1,
+    "Paragraph": 1,
+    "Quote": 1,
+    "List": 1,
+    "Button": 1,
+    "ButtonGroup": 1,
+    "Image": 1,
+    "Video": 1,
+    "Gallery": 1,
+    "Icon": 1
+  },
+  "meta": {
+    "title": "Home",
+    "slug": "home",
+    "seo": {
+      "description": "Acme builds pages."
+    }
+  },
+  "draft": {
+    "root": {
+      "props": {
+        "title": "Home"
+      }
+    },
+    "content": [
+      {
+        "type": "Section",
+        "props": {
+          "id": "hero",
+          "content": [
+            {
+              "type": "Heading",
+              "props": {
+                "id": "h1",
+                "text": "Build pages faster",
+                "level": "h1",
+                "size": "3xl",
+                "align": "center"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "id": "t1",
+                "text": "Acme is the friendly page builder for busy teams.",
+                "variant": "lead",
+                "align": "center"
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "id": "b1",
+                "label": "Get started",
+                "href": {
+                  "href": "/start"
+                },
+                "variant": "primary",
+                "size": "md",
+                "fullWidth": false
+              }
+            }
+          ],
+          "background": "muted",
+          "paddingY": "lg",
+          "maxWidth": "md"
+        }
+      },
+      {
+        "type": "Spacer",
+        "props": {
+          "id": "sp",
+          "size": "8"
+        }
+      },
+      {
+        "type": "Multicolumn",
+        "props": {
+          "id": "row",
+          "gap": "lg",
+          "stackBelow": "md",
+          "columns": [
+            {
+              "span": 6,
+              "content": [
+                {
+                  "type": "Heading",
+                  "props": {
+                    "id": "c1h",
+                    "text": "Fast",
+                    "level": "h3",
+                    "size": "lg",
+                    "align": "left"
+                  }
+                },
+                {
+                  "type": "Text",
+                  "props": {
+                    "id": "c1t",
+                    "text": "Pages load in a blink.",
+                    "variant": "body",
+                    "align": "left"
+                  }
+                }
+              ]
+            },
+            {
+              "span": 6,
+              "content": [
+                {
+                  "type": "Heading",
+                  "props": {
+                    "id": "c2h",
+                    "text": "Friendly",
+                    "level": "h3",
+                    "size": "lg",
+                    "align": "left"
+                  }
+                },
+                {
+                  "type": "Text",
+                  "props": {
+                    "id": "c2t",
+                    "text": "Editors love the shell.",
+                    "variant": "body",
+                    "align": "left"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "revision": 1,
+  "updatedAt": "2025-11-02T10:00:00.000Z"
+}

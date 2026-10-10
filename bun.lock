@@ -40,6 +40,7 @@
         "storybook": "^10.6.1",
         "typescript": "catalog:",
         "vite": "catalog:",
+        "vitest": "catalog:testing",
       },
     },
     "apps/example-next": {

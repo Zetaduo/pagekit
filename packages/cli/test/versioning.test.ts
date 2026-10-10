@@ -109,13 +109,13 @@ describe("pagekit import (importLegacy)", () => {
       }),
     });
     const storage = memoryStorage();
-    const r = await importLegacy({ storage, kit: k, dir, importer: { components: { Wrapper: "Section", Banner: "Hero" }, zonesToSlots: { Section: { inner: "content" } } } });
+    const r = await importLegacy({ storage, kit: k, dir, importer: { components: { Wrapper: "Section", Banner: "Hero" }, zonesToSlots: { Wrapper: { inner: "content" } } } });
     expect(r).toHaveLength(1);
     const page = (await storage.get(r[0]!.id!))!;
     expect(page.meta).toMatchObject({ title: "Home", slug: "home" });
     expect(page.draft.content[0]).toMatchObject({ type: "Section", props: { content: [{ type: "Hero", props: { heading: "Hi" } }] } });
     expect(page.published!.data.content[0]).toMatchObject({ type: "Hero", props: { heading: "Live" } });
     expect(page.components).toEqual({ Hero: 2, Section: 1 });
-    expect(r[0]!.notes).toEqual(expect.arrayContaining(["component Wrapper → Section", "zone w:inner → Section.content"]));
+    expect(r[0]!.notes).toEqual(expect.arrayContaining(["component Wrapper → Section", "zone w:inner → Wrapper.content"]));
   });
 });

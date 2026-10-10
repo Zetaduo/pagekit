@@ -10,7 +10,7 @@ export default defineConfig({
     outDir: path.join(root, "dist"),
     emptyOutDir: true,
     target: "es2022",
-    rolldownOptions: { input: { render: path.join(root, "render.html"), editor: path.join(root, "editor.html"), fields: path.join(root, "fields.html") } },
+    rolldownOptions: { input: { render: path.join(root, "render.html"), editor: path.join(root, "editor.html"), fields: path.join(root, "fields.html"), legacy: path.join(root, "legacy.html") } },
   },
   preview: { port: 4180, strictPort: true },
 });

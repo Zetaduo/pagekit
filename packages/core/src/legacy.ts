@@ -1,6 +1,5 @@
 import type { Data } from "@puckeditor/core";
 import { ENVELOPE_SCHEMA_VERSION, type PageEnvelope, type PageMeta } from "./envelope";
-import { mapNodes } from "./tree";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- legacy payloads are untyped */
 type AnyRecord = Record<string, any>;
@@ -10,7 +9,7 @@ export interface LegacyImportOptions {
   components?: Record<string, string>;
   /** Per (new) component: old prop → new prop, or a function rewriting the props. */
   props?: Record<string, Record<string, string> | ((props: AnyRecord) => AnyRecord)>;
-  /** DropZone `zones` → slot props: `{ Columns: { "left-zone": "left", "right-zone": "right" } }` (zone suffix → slot prop). */
+  /** DropZone `zones` → slot props, keyed by the LEGACY component type: `{ Columns: { "left-zone": "left" } }` (zone name → prop). Runs before `props` rewrites. */
   zonesToSlots?: Record<string, Record<string, string>>;
   /** Old page settings → meta (default: title/slug/seo* keys, the rest kept as-is). */
   meta?: (settings: AnyRecord, raw: AnyRecord) => PageMeta;
@@ -41,7 +40,7 @@ function defaultMeta(settings: AnyRecord, raw: AnyRecord, data: AnyRecord): Page
   const slug = slugify(String(settings.slug ?? raw.slug ?? raw.path ?? title));
   const { title: _t, slug: _s, seoTitle, seoDescription, description, noindex, seo, ...rest } = settings;
   const seoOut = { ...(seo ?? {}), ...(seoTitle ? { title: seoTitle } : {}), ...(seoDescription ?? description ? { description: seoDescription ?? description } : {}), ...(noindex !== undefined ? { noindex } : {}) };
-  return { title, slug: slug || "home", ...(Object.keys(seoOut).length ? { seo: seoOut } : {}), ...((seoDescription ?? description) ? { description: seoDescription ?? description } : {}), ...rest };
+  return { title, slug: slug || "home", ...(Object.keys(seoOut).length ? { seo: seoOut } : {}), ...rest };
 }
 
 /**
@@ -74,25 +73,23 @@ export function importLegacyPage(raw: AnyRecord, o: LegacyImportOptions = {}): L
     return { ...n, type, props };
   };
 
-  // zones: "<parentId>:<zone>" → parent.props[slot]
+  // One recursive pass per node: DropZones → slot props (keyed by the LEGACY type), children, then rename/rewrite.
   const zones: Record<string, AnyRecord[]> = { ...(src.zones ?? {}) };
-  const take = (parent: AnyRecord): AnyRecord => {
-    const map = o.zonesToSlots?.[parent.type];
-    if (!map) return parent;
-    const props = { ...parent.props };
-    for (const [zone, slot] of Object.entries(map)) {
-      const key = `${parent.props.id}:${zone}`;
+  const isList = (v: unknown): v is AnyRecord[] => Array.isArray(v) && v.length > 0 && v.every((x) => x && typeof x === "object" && typeof x.type === "string" && x.props);
+  const process = (n: AnyRecord): AnyRecord => {
+    const props: AnyRecord = { ...n.props };
+    for (const [zone, slot] of Object.entries(o.zonesToSlots?.[n.type] ?? {})) {
+      const key = `${props.id}:${zone}`;
       if (zones[key]) {
-        props[slot] = zones[key]!.map((c) => take(rename(c)));
+        props[slot] = zones[key];
         delete zones[key];
-        notes.push(`zone ${key} → ${parent.type}.${slot}`);
+        notes.push(`zone ${key} → ${n.type}.${slot}`);
       } else props[slot] ??= [];
     }
-    return { ...parent, props };
+    for (const [k, v] of Object.entries(props)) if (isList(v)) props[k] = v.map(process);
+    return rename({ ...n, props });
   };
-  let data: AnyRecord = { root: src.root, content: (src.content as AnyRecord[]).map((c) => take(rename(c))) };
-  // Renames inside existing slots too (slot content that wasn't a zone).
-  data = mapNodes(data, (n) => (o.components?.[n.type] || o.props?.[n.type] ? rename(n) : n) as never) as AnyRecord;
+  const data: AnyRecord = { root: src.root, content: (src.content as AnyRecord[]).map(process) };
   const left = Object.keys(zones).filter((k) => zones[k]?.length);
   if (left.length) {
     data.zones = Object.fromEntries(left.map((k) => [k, zones[k]!.map((c) => rename(c))]));

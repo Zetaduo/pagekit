@@ -8,7 +8,8 @@
     "build": "vite build && storybook build --quiet -o storybook-static",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",
-    "test:e2e": "vite build && playwright test -c e2e/playwright.config.ts"
+    "test:e2e": "vite build && playwright test -c e2e/playwright.config.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -31,6 +32,7 @@
     "@vitejs/plugin-react": "catalog:",
     "storybook": "^10.6.1",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:testing"
   }
 }

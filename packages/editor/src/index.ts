@@ -28,3 +28,4 @@ export { MissingComponent, withMissingComponents, MISSING_CATEGORY, type Missing
 export { RevisionHistory } from "./shell/RevisionHistory";
 export { ThemePanel } from "./theme/ThemePanel";
 export { useSiteTheme, type SiteThemeState, type ThemeSaveStatus } from "./theme/state";
+export { createCanvasStylesPlugin, isEditorStylesheet, type CanvasStylesOptions } from "./canvas-styles";

@@ -6,6 +6,7 @@ import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
 import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
+import { createCanvasStylesPlugin, type CanvasStylesOptions } from "./canvas-styles";
 import { createFieldTypesPlugin } from "./field-types";
 import { useControllerState, usePersistenceController } from "./persistence/hooks";
 import { PagekitPortalProvider } from "./portal";
@@ -56,6 +57,8 @@ export interface PageEditorProps {
   migrate?: boolean;
   /** Placeholder for blocks whose component no longer exists (default: a dashed "Missing block" note). */
   missingComponent?: ComponentType<MissingComponentProps>;
+  /** Which styles reach the canvas iframe (`syncHostStyles: false` keeps host global CSS out). */
+  canvasStyles?: CanvasStylesOptions;
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
   iframe?: boolean;
   className?: string;
@@ -103,10 +106,12 @@ export function PageEditor(props: PageEditorProps) {
     () => [
       createFieldTypesPlugin(kit.fields, { builtins: fieldUI === "pagekit", config: kit.editorConfig }),
       ...(fieldUI === "pagekit" && props.layout !== "puck" ? [createChromePlugin()] : []),
+      ...(props.canvasStyles ? [createCanvasStylesPlugin(props.canvasStyles)] : []),
       ...kit.plugins,
       ...(props.plugins ?? []),
     ],
-    [kit, props.plugins, fieldUI, props.layout],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [kit, props.plugins, fieldUI, props.layout, props.canvasStyles?.syncHostStyles, props.canvasStyles?.stylesheets?.join("\n")],
   );
   const fieldTransport = useMemo<FieldTransport | undefined>(() => {
     if (!transport) return undefined;

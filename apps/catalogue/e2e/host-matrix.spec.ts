@@ -72,3 +72,21 @@ test("diagnostic: which hosts leak into the standard build (documents the import
   console.log("standard-build leaks per host:", JSON.stringify(leaks));
   expect(leaks.tw4).toBe(0);
 });
+
+test("editor canvas: syncHostStyles:false keeps a host's global CSS out of the iframe; pagekit + Puck CSS stay", async ({ page }) => {
+  const bodyFont = async () => {
+    const f = page.frameLocator("iframe#preview-frame");
+    await f.locator('[data-pk="Heading"]').first().waitFor({ timeout: 20_000 });
+    return {
+      font: await f.locator("body").evaluate((el) => getComputedStyle(el).fontFamily),
+      heading: await f.locator('[data-pk="Heading"]').first().evaluate((el) => getComputedStyle(el).fontWeight),
+    };
+  };
+  await page.goto("/editor.html?hostcss=global");
+  expect((await bodyFont()).font).toContain("Comic Sans");
+  await page.goto("/editor.html?hostcss=global&sync=0");
+  await expect.poll(async () => (await bodyFont()).font).not.toContain("Comic Sans");
+  expect((await bodyFont()).heading).not.toBe("300"); // pagekit block CSS still applies
+  await page.frameLocator("iframe#preview-frame").locator('[data-pk="Heading"]').first().click();
+  await expect(page.frameLocator("iframe#preview-frame").locator("[data-pk-action-bar]")).toBeVisible();
+});

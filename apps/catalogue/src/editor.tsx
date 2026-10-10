@@ -9,4 +9,9 @@ import { PageEditor } from "@pagekit/editor";
 import { createRoot } from "react-dom/client";
 import { kit, pageData } from "./fixture";
 
-createRoot(document.getElementById("root")!).render(<PageEditor kit={kit} initialData={pageData(new URLSearchParams(location.search).get("page"))} />);
+const q = new URLSearchParams(location.search);
+// ?hostcss=global adds a separate hostile host stylesheet; ?sync=0 keeps it out of the canvas (Phase 7).
+if (q.get("hostcss")) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: `/hosts/${q.get("hostcss")}.css` }));
+createRoot(document.getElementById("root")!).render(
+  <PageEditor kit={kit} initialData={pageData(q.get("page"))} {...(q.get("sync") === "0" ? { canvasStyles: { syncHostStyles: false } } : {})} />,
+);

@@ -42,3 +42,4 @@ export { mapNodes, eachNode, isNode, transformAtPath } from "./tree";
 export * from "./values";
 export * from "./theme";
 export * from "./issues";
+export * from "./diff";

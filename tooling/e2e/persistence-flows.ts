@@ -93,6 +93,13 @@ export async function historyFlow(page: Page, editorUrl: string) {
   const items = dialog.getByRole("listitem");
   await expect(items.first()).toContainText("Current");
   await expect(items.first()).toContainText("Draft saved");
+  // Compare (Phase 8): diff vs the current draft + read-only preview of the revision.
+  await items.nth(1).getByRole("button", { name: /^Compare r\d+$/ }).click();
+  const cmp = page.locator("[data-pk-history-compare]");
+  await expect(cmp.locator('[data-pk-diff-kind="changed"]').first()).toContainText("Heading");
+  await expect(cmp.locator('[data-pk-diff-kind="changed"]').first()).toContainText("text");
+  await expect(cmp.locator('[data-pk-history-preview] [data-pk="Heading"]').first()).toHaveText("History A");
+  await cmp.getByRole("button", { name: /All revisions/ }).click();
   await items.nth(1).getByRole("button", { name: /^Restore r\d+$/ }).click();
   await expect(dialog).toBeHidden();
   await expect(frame(page).locator('[data-pk="Heading"]').first()).toHaveText("History A");

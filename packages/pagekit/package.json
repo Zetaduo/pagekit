@@ -1,0 +1,84 @@
+{
+  "name": "pagekit",
+  "version": "0.0.0",
+  "description": "pagekit in one install: re-exports @pagekit/* as subpaths (pagekit/editor, pagekit/render, pagekit/styles.css…).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    "./core": {
+      "types": "./core.d.ts",
+      "default": "./core.js"
+    },
+    "./render": {
+      "types": "./render.d.ts",
+      "default": "./render.js"
+    },
+    "./editor": {
+      "types": "./editor.d.ts",
+      "default": "./editor.js"
+    },
+    "./fields": {
+      "types": "./fields.d.ts",
+      "default": "./fields.js"
+    },
+    "./blocks": {
+      "types": "./blocks.d.ts",
+      "default": "./blocks.js"
+    },
+    "./persistence": {
+      "types": "./persistence.d.ts",
+      "default": "./persistence.js"
+    },
+    "./persistence/testing": {
+      "types": "./persistence-testing.d.ts",
+      "default": "./persistence-testing.js"
+    },
+    "./styles.css": "./styles.css",
+    "./styles.important.css": "./styles.important.css",
+    "./styles.no-preflight.css": "./styles.no-preflight.css",
+    "./theme.css": "./theme.css",
+    "./editor.css": "./editor.css",
+    "./fields.css": "./fields.css",
+    "./package.json": "./package.json"
+  },
+  "files": ["*.js", "*.d.ts", "*.css", "README.md"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pagekit/blocks": "workspace:^",
+    "@pagekit/core": "workspace:^",
+    "@pagekit/editor": "workspace:^",
+    "@pagekit/fields": "workspace:^",
+    "@pagekit/persistence": "workspace:^",
+    "@pagekit/render": "workspace:^"
+  },
+  "peerDependencies": {
+    "@puckeditor/core": "catalog:",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@pagekit/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:testing"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zetaduo/pagekit.git",
+    "directory": "packages/pagekit"
+  },
+  "homepage": "https://github.com/Zetaduo/pagekit#readme",
+  "bugs": {
+    "url": "https://github.com/Zetaduo/pagekit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { createRequestHandler, inlineAssetStore, type Storage } from "@pagekitjs/persistence";
+import { createRequestHandler, inlineAssetStore, memoryMedia, type Storage } from "@pagekitjs/persistence";
 import { PageRender, resolvePage } from "@pagekitjs/render";
 import { Hono } from "hono";
 import { renderToString } from "react-dom/server";
@@ -39,6 +39,8 @@ export function createApp(o: AppOptions) {
     storage: o.storage,
     basePath: "/api",
     assets: o.uploadsDir ? diskAssetStore(o.uploadsDir) : inlineAssetStore(),
+    // Media library routes (/api/media…). In-memory here; a real host backs it with a DB table + object storage.
+    media: { media: memoryMedia() },
     // Migrate on read + validate block props on save against the kit (render kit: built-in field rules).
     kit: renderKit,
     authorize: (req, action) => (action === "view" ? true : req.headers.get("authorization") === `Bearer ${o.token}` ? { userId: "editor" } : false),

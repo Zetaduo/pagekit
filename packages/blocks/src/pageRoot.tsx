@@ -77,8 +77,11 @@ export const pageRoot = {
   },
   defaultProps: { title: "", theme: "light" as const, fontPair: "system" as const, maxWidth: "full" as const, background: "bg" as const, tokens: [] },
   render: ({ children, title: _t, ...p }: PageRootProps & { children?: ReactNode; puck?: unknown; editMode?: boolean }) => {
-    const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean; metadata?: { pagekitTheme?: Theme | null } }; editMode?: boolean };
-    // The site theme arrives as render metadata (`<PageRender siteTheme>`, the editor's Theme tab).
-    return <PagekitRoot {...rest} siteTheme={puck?.metadata?.pagekitTheme ?? null} fill={!!puck?.isEditing}>{children}</PagekitRoot>;
+    const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean; metadata?: { pagekitTheme?: Theme | null; pagekitPreviewMode?: "light" | "dark" | null } }; editMode?: boolean };
+    // The site theme arrives as render metadata (`<PageRender siteTheme>`, the editor's Theme tab, which can also
+    // preview the other colour mode while editing).
+    const md = puck?.metadata;
+    const theme = (puck?.isEditing && md?.pagekitPreviewMode) || rest.theme;
+    return <PagekitRoot {...rest} {...(theme ? { theme } : {})} siteTheme={md?.pagekitTheme ?? null} fill={!!puck?.isEditing}>{children}</PagekitRoot>;
   },
 };

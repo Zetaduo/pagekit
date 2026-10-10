@@ -34,3 +34,19 @@ describe("Hono host", () => {
     expect(html).toContain("<title>Hello</title>");
   });
 });
+
+describe("site theme (Phase 6c)", () => {
+  it("PUT /api/theme needs the editor token; published pages render with the saved theme (no editor code)", async () => {
+    const { THEME_PRESETS } = await import("@pagekit/core");
+    const storage = await drizzleStorage(createClient({ url: ":memory:" }));
+    const p = await storage.create({ title: "Home", slug: "home", data: { root: { props: { title: "Home" } }, content: [] } as never });
+    await storage.publish(p.id, 1);
+    const app = createApp({ storage, token: "tok", uploadsDir: null });
+    const put = (auth?: string) => app.fetch(new Request("http://x/api/theme", { method: "PUT", headers: { "content-type": "application/json", ...(auth ? { authorization: auth } : {}) }, body: JSON.stringify({ theme: THEME_PRESETS.sunset, revision: 0 }) }));
+    expect((await put()).status).toBe(401);
+    expect((await put("Bearer tok")).status).toBe(200);
+    expect((await app.fetch(new Request("http://x/api/theme"))).status).toBe(200);
+    const html = await (await app.fetch(new Request("http://x/"))).text();
+    expect(html).toContain(`--pagekit-color-primary:${THEME_PRESETS.sunset!.colors.light.primary}`);
+  });
+});

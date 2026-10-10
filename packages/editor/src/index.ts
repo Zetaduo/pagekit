@@ -26,3 +26,5 @@ export const usePagekit: <T>(selector: (state: PuckApi) => T) => T = createUsePu
 
 export { MissingComponent, withMissingComponents, MISSING_CATEGORY, type MissingComponentProps } from "./missing";
 export { RevisionHistory } from "./shell/RevisionHistory";
+export { ThemePanel } from "./theme/ThemePanel";
+export { useSiteTheme, type SiteThemeState, type ThemeSaveStatus } from "./theme/state";

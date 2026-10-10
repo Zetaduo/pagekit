@@ -1,6 +1,6 @@
 "use client";
 import { BREAKPOINTS, defineField, toResponsive, type Breakpoint, type FieldRenderProps, type Responsive } from "@pagekit/core";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { z } from "zod";
 import { useSubField } from "./shell";
 import { cx, helperClass, Segmented } from "./ui";
@@ -25,7 +25,12 @@ function inherited<V>(r: Responsive<V>, bp: Bp): { value: V; from: Bp } {
  * Makes any field per-breakpoint (mobile first, keyed by the theme breakpoints): Base always has a value, SM/MD/LG
  * override it from that width up. Unset breakpoints show the inherited value; editing creates the override.
  */
+/** Breakpoint widths shown by the responsive field; the editor provides the site theme's (Phase 6c). */
+const BreakpointsContext = createContext<Record<Breakpoint, number>>(BREAKPOINTS);
+export const BreakpointsProvider = BreakpointsContext.Provider;
+
 export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: FieldRenderProps<Responsive<unknown> | null, ResponsiveOptions>) {
+  const widths = useContext(BreakpointsContext);
   const Sub = useSubField();
   const [bp, setBp] = useState<Bp>("base");
   const bps: Bp[] = ["base", ...(field.breakpoints ?? (["sm", "md", "lg"] as Breakpoint[]))];
@@ -44,7 +49,7 @@ export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: 
       <Segmented size="sm" label={`${label}: breakpoint`} value={bp} onChange={setBp} disabled={false}
         options={bps.map((b) => ({
           value: b,
-          title: b === "base" ? "All widths" : `≥ ${BREAKPOINTS[b as Breakpoint]}px`,
+          title: b === "base" ? "All widths" : `≥ ${widths[b as Breakpoint]}px`,
           label: (
             <span className="inline-flex items-center gap-1">
               {b === "base" ? "Base" : b.toUpperCase()}
@@ -53,11 +58,11 @@ export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: 
           ),
         }))} />
       <div className={cx(!own && "opacity-80")}>
-        <Sub field={{ ...field.field, label: bp === "base" ? `${field.field.label ?? label} · Base` : `${field.field.label ?? label} · ${bp.toUpperCase()} (≥ ${BREAKPOINTS[bp as Breakpoint]}px)` }} name={`${name}.${bp}`} id={`${id ?? name}-${bp}`} value={shown} onChange={set} readOnly={readOnly} />
+        <Sub field={{ ...field.field, label: bp === "base" ? `${field.field.label ?? label} · Base` : `${field.field.label ?? label} · ${bp.toUpperCase()} (≥ ${widths[bp as Breakpoint]}px)` }} name={`${name}.${bp}`} id={`${id ?? name}-${bp}`} value={shown} onChange={set} readOnly={readOnly} />
       </div>
       {bp !== "base" ? (
         <div className="flex items-center justify-between">
-          <span className={helperClass}>{own ? `Overrides from ${BREAKPOINTS[bp as Breakpoint]}px` : `Inherits from ${from === "base" ? "Base" : from.toUpperCase()}`}</span>
+          <span className={helperClass}>{own ? `Overrides from ${widths[bp as Breakpoint]}px` : `Inherits from ${from === "base" ? "Base" : from.toUpperCase()}`}</span>
           {own && !readOnly ? <button type="button" onClick={clear} className="text-ui-helper font-medium text-ui-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">Clear override</button> : null}
         </div>
       ) : null}

@@ -1,6 +1,6 @@
 "use client";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageEnvelope, type PageMeta } from "@pagekit/core";
+import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekit/core";
 import type { Transport } from "@pagekit/persistence";
 import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
@@ -11,6 +11,8 @@ import { useControllerState, usePersistenceController } from "./persistence/hook
 import { PagekitPortalProvider } from "./portal";
 import { EditorLayout } from "./shell/EditorLayout";
 import { resolveStrings } from "./strings";
+import { BreakpointsProvider } from "@pagekit/fields";
+import { SiteThemeProvider, useSiteThemeState } from "./theme/state";
 
 export const DEFAULT_VIEWPORTS: EditorViewport[] = [
   { width: 390, height: "auto", icon: "Smartphone", label: "Mobile" },
@@ -36,6 +38,13 @@ export interface PageEditorProps {
   autosave?: { debounceMs?: number; enabled?: boolean };
   /** "pagekit" (default shell) or "puck" (Puck's default UI, same kit, still scoped). */
   layout?: "pagekit" | "puck";
+  /**
+   * Initial site theme when the transport has no `getTheme`/`saveTheme` (the Theme tab then edits locally and
+   * exports). With a theme-capable transport the saved theme is loaded and autosaved.
+   */
+  siteTheme?: Theme;
+  /** Called on every theme edit (live), e.g. to persist it yourself. */
+  onThemeChange?: (theme: Theme) => void;
   /** Render metadata (e.g. host components injected into blocks). */
   metadata?: Record<string, unknown>;
   /** Called with Puck data on every change (in addition to autosave). */
@@ -66,7 +75,17 @@ function Status({ children }: { children: ReactNode }) {
 export function PageEditor(props: PageEditorProps) {
   const { kit, transport, pageId, theme = "light", className } = props;
   const strings = useMemo(() => resolveStrings(props.dictionary), [props.dictionary]);
-  const viewports = props.viewports ?? DEFAULT_VIEWPORTS;
+  const site = useSiteThemeState({ transport, initial: props.siteTheme, onChange: props.onThemeChange });
+  // Site breakpoints drive the editor viewports (tablet previews exactly at the md breakpoint).
+  const md = site.theme.breakpoints.md;
+  const viewports = useMemo(
+    () => props.viewports ?? DEFAULT_VIEWPORTS.map((v) => (v.label === "Tablet" ? { ...v, width: md } : v)),
+    [props.viewports, md],
+  );
+  const metadata = useMemo(
+    () => ({ ...props.metadata, pagekitTheme: site.theme, pagekitPreviewMode: site.previewMode }),
+    [props.metadata, site.theme, site.previewMode],
+  );
   const controller = usePersistenceController(
     transport && pageId
       ? {
@@ -139,7 +158,7 @@ export function PageEditor(props: PageEditorProps) {
         dnd={{ behavior: "auto" } as never}
         permissions={puckPermissions}
         {...(props.dictionary ? { dictionary: props.dictionary } : {})}
-        {...(props.metadata ? { metadata: props.metadata } : {})}
+        metadata={metadata}
         onChange={(d: Data) => {
           controller?.setData(d);
           onChangeRef.current?.(d);
@@ -154,9 +173,13 @@ export function PageEditor(props: PageEditorProps) {
     <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
         <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI }}>
-          <FieldTransportProvider value={fieldTransport}>
-            <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
-          </FieldTransportProvider>
+          <SiteThemeProvider value={site}>
+            <BreakpointsProvider value={site.theme.breakpoints}>
+              <FieldTransportProvider value={fieldTransport}>
+                <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
+              </FieldTransportProvider>
+            </BreakpointsProvider>
+          </SiteThemeProvider>
         </EditorProvider>
       </PagekitPortalProvider>
     </div>

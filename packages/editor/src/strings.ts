@@ -7,6 +7,7 @@ import type { SaveStatus } from "./persistence/controller";
 export const defaultStrings = {
   "pagekit.tabs.insert": "Insert",
   "pagekit.tabs.layers": "Layers",
+  "pagekit.tabs.theme": "Theme",
   "pagekit.tabs.properties": "Properties",
   "pagekit.tabs.page": "Page",
   "pagekit.insert.search": "Search blocks",

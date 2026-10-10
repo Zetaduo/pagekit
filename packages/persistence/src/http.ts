@@ -3,7 +3,7 @@ import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapsho
 import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
 import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";
 
-/** `view` = public read of a published page (`GET /published/:slug`); everything else is an editor action. */
+/** `view` = public reads (`GET /published/:slug`, `GET /theme`); `theme` = saving the site theme; the rest are editor actions. */
 export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view" | "theme";
 export type AuthResult = boolean | { userId: string };
 

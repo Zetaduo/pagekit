@@ -13,7 +13,7 @@ import { shadowField } from "./shadow";
 
 export { colorField, ColorInput, normalizeHex, colorValue, type ColorOptions } from "./color";
 export { typographyField, TypographyInput, typographyValue, typographyStyle, TYPE_PRESETS, type TypographyOptions, type TypographyValue } from "./typography";
-export { responsiveField, ResponsiveInput, type ResponsiveOptions } from "./responsive";
+export { BreakpointsProvider, responsiveField, ResponsiveInput, type ResponsiveOptions } from "./responsive";
 export { codeField, CodeInput, CODE_LANGUAGES, type CodeOptions } from "./code";
 export { dateField, DateInput, formatDate, localToIso, type DateOptions } from "./date";
 export { gradientField, GradientInput, gradientValue, gradientCss, type GradientOptions, type GradientValue } from "./gradient";
@@ -28,6 +28,6 @@ export { Popover, PillToggle, Segmented, MiniSelect, SubRow } from "./ui";
 export const defaultFields: PagekitRegistry = {
   fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField],
 };
-export { Modal, cx } from "./ui";
+export { Modal, cx, helperClass, inputClass, monoInputClass } from "./ui";
 export { FieldShell, FieldResetProvider, useFieldReset, type FieldReset, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
 export * from "./builtin";

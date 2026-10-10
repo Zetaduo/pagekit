@@ -1,6 +1,7 @@
 "use client";
 import { createUsePuck, Puck } from "@puckeditor/core";
-import { Layers, PanelLeftClose, PlusSquare } from "lucide-react";
+import { Layers, Palette, PanelLeftClose, PlusSquare } from "lucide-react";
+import { ThemePanel } from "../theme/ThemePanel";
 import { useEffect, useState, type ReactNode } from "react";
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
@@ -65,6 +66,7 @@ export function EditorLayout() {
   const tabs: Array<{ id: string; label: string; icon: ReactNode; render: () => ReactNode }> = [
     { id: "insert", label: t["pagekit.tabs.insert"], icon: <PlusSquare size={16} strokeWidth={1.5} />, render: () => <InsertPanel /> },
     { id: "layers", label: t["pagekit.tabs.layers"], icon: <Layers size={16} strokeWidth={1.5} />, render: () => <div className="min-h-0 flex-1 overflow-y-auto p-2" data-pk-panel="layers"><Puck.Outline /></div> },
+    { id: "theme", label: t["pagekit.tabs.theme"], icon: <Palette size={16} strokeWidth={1.5} />, render: () => <ThemePanel /> },
     ...(slots.leftTabs ?? []),
   ];
   const active = tabs.find((x) => x.id === leftTab) ?? tabs[0]!;

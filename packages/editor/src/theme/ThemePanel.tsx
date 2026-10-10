@@ -112,7 +112,7 @@ function ColorRow({ mode, token }: { mode: ThemeMode; token: ThemeColorToken }) 
   const label = COLOR_LABEL[token];
   return (
     <Row label={label} htmlFor={id} onReset={value.toLowerCase() !== base.toLowerCase() ? () => { setDraft(null); put(base); } : undefined}>
-      <span className="relative size-7 shrink-0 overflow-hidden rounded-ui-sm shadow-[inset_0_0_0_1px_var(--pagekit-ui-border)]" style={{ background: value }} data-pk-swatch={token}>
+      <span className="relative size-7 shrink-0 overflow-hidden rounded-ui-sm shadow-[inset_0_0_0_1px_var(--pagekit-ui-border-input)]" style={{ background: value }} data-pk-swatch={token}>
         <input type="color" aria-label={`${label} colour picker`} value={value} onChange={(e) => { setDraft(null); put(e.target.value); }} className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </span>
       <input
@@ -150,7 +150,7 @@ function Contrast({ mode }: { mode: ThemeMode }) {
         const ok = r >= 4.5;
         return (
           <li key={`${fg}/${bg}`} className="flex items-center gap-2 text-ui-helper">
-            <span className="flex h-5 w-7 items-center justify-center rounded-ui-sm text-[11px] font-semibold" style={{ background: theme.colors[mode][bg], color: theme.colors[mode][fg], boxShadow: "inset 0 0 0 1px var(--pagekit-ui-border)" }}>Aa</span>
+            <span className="flex h-5 w-7 items-center justify-center rounded-ui-sm text-[11px] font-semibold" style={{ background: theme.colors[mode][bg], color: theme.colors[mode][fg], boxShadow: "inset 0 0 0 1px var(--pagekit-ui-border-input)" }}>Aa</span>
             <span className="flex-1 truncate font-ui-mono text-[11px] text-ui-secondary" title={`${COLOR_LABEL[fg]} on ${COLOR_LABEL[bg].toLowerCase()}`}>{fg} / {bg}</span>
             <span className="font-ui-mono text-ui-tertiary">{r.toFixed(2)}</span>
             <span className={cx("rounded-ui-sm px-1.5 text-[11px] font-medium", ok ? "bg-ui-success/12 text-ui-success" : "bg-ui-danger/10 text-ui-danger")} data-pk-contrast-result={ok ? "pass" : "fail"}>{ok ? "AA" : "Fail"}</span>

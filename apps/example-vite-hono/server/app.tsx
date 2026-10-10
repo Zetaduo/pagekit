@@ -64,8 +64,8 @@ export function createApp(o: AppOptions) {
     const slug = decodeURIComponent(c.req.path).replace(/^\/+|\/+$/g, "") || "home";
     const page = await o.storage.getBySlug(slug, { published: true });
     if (!page?.published) return c.html(`<!doctype html><title>Not found</title><p>Nothing published at /${escape(slug)}</p>`, 404);
-    const data = await resolvePage(page, renderKit, { published: true });
-    const body = renderToString(<PageRender kit={renderKit} data={data} />);
+    const [data, site] = await Promise.all([resolvePage(page, renderKit, { published: true }), o.storage.getTheme?.()]);
+    const body = renderToString(<PageRender kit={renderKit} data={data} siteTheme={site?.theme ?? null} />);
     const meta = page.published.meta;
     const description = typeof meta.description === "string" ? `<meta name="description" content="${escape(meta.description)}">` : "";
     return c.html(

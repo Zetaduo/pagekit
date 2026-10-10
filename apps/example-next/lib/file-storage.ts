@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { PageEnvelope } from "@pagekit/core";
-import { memoryStorage, type Storage } from "@pagekit/persistence";
+import { ConflictError, memoryStorage, type SiteTheme, type Storage } from "@pagekit/persistence";
 
 /**
  * HOST CODE: a JSON-file Storage for a single Next server process. pagekit's reference `memoryStorage` holds the
@@ -29,7 +29,23 @@ export function fileStorage(file: string): Storage {
     await flush();
     return r;
   };
+  // Site theme: a sidecar JSON file (`<file>.theme.json`), same serialised tmp+rename write.
+  const themeFile = file.replace(/\.json$/, "") + ".theme.json";
+  let site: SiteTheme | null = existsSync(themeFile) ? (JSON.parse(readFileSync(themeFile, "utf8")) as SiteTheme) : null;
   return {
+    getTheme: async () => (site ? structuredClone(site) : null),
+    async saveTheme(theme, expectedRevision, by) {
+      if ((site?.revision ?? 0) !== expectedRevision) throw new ConflictError(`Theme revision is ${site?.revision ?? 0}, not ${expectedRevision}`);
+      site = { theme: structuredClone(theme), revision: expectedRevision + 1, updatedAt: new Date().toISOString(), ...(by ? { updatedBy: by } : {}) };
+      const snapshot = JSON.stringify(site, null, 1);
+      queue = queue.then(async () => {
+        await mkdir(path.dirname(themeFile), { recursive: true });
+        await writeFile(`${themeFile}.tmp`, snapshot);
+        await rename(`${themeFile}.tmp`, themeFile);
+      });
+      await queue;
+      return structuredClone(site);
+    },
     get: inner.get,
     getBySlug: inner.getBySlug,
     list: inner.list,

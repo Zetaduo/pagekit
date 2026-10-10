@@ -16,8 +16,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function PublicPage(props: Props) {
-  const page = await (await getStorage()).getBySlug(await slugOf(props), { published: true });
+  const storage = await getStorage();
+  const page = await storage.getBySlug(await slugOf(props), { published: true });
   if (!page?.published) notFound();
-  const data = await resolvePage(page, renderKit, { published: true });
-  return <PageRender kit={renderKit} data={data} />;
+  const [data, site] = await Promise.all([resolvePage(page, renderKit, { published: true }), storage.getTheme?.()]);
+  return <PageRender kit={renderKit} data={data} siteTheme={site?.theme ?? null} />;
 }

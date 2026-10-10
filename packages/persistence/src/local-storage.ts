@@ -1,6 +1,7 @@
 import type { PageEnvelope } from "@pagekit/core";
 import { inlineAssetStore, type InlineAssetOptions } from "./assets";
-import type { AssetStore, Transport } from "./contracts";
+import type { AssetStore, SiteTheme, Transport } from "./contracts";
+import { ConflictError } from "./errors";
 import { memoryStorage, transportFromStorage } from "./memory";
 
 export interface LocalStorageTransportOptions {
@@ -39,9 +40,23 @@ export function localStorageTransport(opts: LocalStorageTransportOptions = {}): 
     ls.setItem(key, JSON.stringify(pages.filter(Boolean)));
   };
   void flush();
+  let memTheme: SiteTheme | null = null;
   return {
     ...inner,
     async saveDraft(id, input) { const r = await inner.saveDraft(id, input); await flush(); return r; },
+    // Site theme under its own key (`<key>:theme`).
+    async getTheme() {
+      if (!ls) return memTheme;
+      try { const raw = ls.getItem(`${key}:theme`); return raw ? (JSON.parse(raw) as SiteTheme) : null; } catch { return null; }
+    },
+    async saveTheme(theme, revision) {
+      const cur = await this.getTheme!();
+      if ((cur?.revision ?? 0) !== revision) throw new ConflictError(`Theme revision is ${cur?.revision ?? 0}, not ${revision}`);
+      const next: SiteTheme = { theme, revision: revision + 1, updatedAt: new Date().toISOString() };
+      if (ls) ls.setItem(`${key}:theme`, JSON.stringify(next));
+      else memTheme = next;
+      return next;
+    },
     async publish(id, input) { const r = await inner.publish(id, input); await flush(); return r; },
     async create(input) { const r = await inner.create!(input); await flush(); return r; },
   };

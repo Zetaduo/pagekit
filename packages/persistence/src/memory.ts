@@ -1,7 +1,7 @@
 import { inlineAssetStore } from "./assets";
 import type { AssetStore } from "./contracts";
-import type { PageEnvelope } from "@pagekit/core";
-import type { NewPage, PageSummary, RevisionInfo, RevisionSnapshot, Storage, Transport } from "./contracts";
+import type { PageEnvelope, Theme } from "@pagekit/core";
+import type { NewPage, PageSummary, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
 import { ConflictError, NotFoundError } from "./errors";
 
 export const PUCK_VERSION = "0.23.0";
@@ -57,6 +57,8 @@ export function pageHistory(entries: RevisionSnapshot[], q: { cursor?: string; l
 export interface MemoryStorageOptions {
   /** Revisions kept per page (oldest pruned). Default 100; 0 disables history. */
   historyLimit?: number;
+  /** Initial site theme. */
+  theme?: Theme;
 }
 
 /** In-memory reference Storage for tests, demos and the playground. Synchronous inside, so writes are atomic. */
@@ -79,7 +81,14 @@ export function memoryStorage(seed: PageEnvelope[] = [], opts: MemoryStorageOpti
     return p;
   };
   const slugTaken = (slug: string, except?: string) => [...pages.values()].some((p) => p.id !== except && p.meta.slug === slug);
+  let site: SiteTheme | null = opts.theme ? { theme: clone(opts.theme), revision: 1, updatedAt: now() } : null;
   return {
+    async getTheme() { return site ? clone(site) : null; },
+    async saveTheme(theme, expectedRevision, by) {
+      if ((site?.revision ?? 0) !== expectedRevision) throw new ConflictError(`Theme revision is ${site?.revision ?? 0}, not ${expectedRevision}`);
+      site = { theme: clone(theme), revision: expectedRevision + 1, updatedAt: now(), ...(by ? { updatedBy: by } : {}) };
+      return clone(site);
+    },
     async get(id) { const p = pages.get(id); return p ? clone(p) : null; },
     async getBySlug(slug, opts) {
       for (const p of pages.values()) {
@@ -169,6 +178,7 @@ export function transportFromStorage(storage: Storage, opts: { assets?: AssetSto
     create: (input) => storage.create(input),
     ...(storage.history ? { history: (id: string, q?: { cursor?: string; limit?: number }) => storage.history!(id, q) } : {}),
     ...(storage.getRevision ? { getRevision: (id: string, rev: number) => storage.getRevision!(id, rev) } : {}),
+    ...(storage.getTheme && storage.saveTheme ? { getTheme: () => storage.getTheme!(), saveTheme: (t: Theme, rev: number) => storage.saveTheme!(t, rev) } : {}),
   };
 }
 

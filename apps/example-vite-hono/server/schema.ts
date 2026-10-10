@@ -31,6 +31,15 @@ export const revisions = sqliteTable("page_revisions", {
   components: text("components", { mode: "json" }).notNull(),
 }, (t) => [primaryKey({ columns: [t.pageId, t.revision] })]);
 
+/** The site theme (theme builder): a single row (id = 1) with optimistic-concurrency revision. */
+export const siteTheme = sqliteTable("site_theme", {
+  id: integer("id").primaryKey(),
+  theme: text("theme", { mode: "json" }).notNull(),
+  revision: integer("revision").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  updatedBy: text("updated_by"),
+});
+
 /** No drizzle-kit in the example: one idempotent DDL statement list. */
 export const DDL = [
   `CREATE TABLE IF NOT EXISTS pages (
@@ -41,4 +50,5 @@ export const DDL = [
   `CREATE TABLE IF NOT EXISTS page_revisions (
     page_id TEXT NOT NULL, revision INTEGER NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, by TEXT, title TEXT NOT NULL,
     data TEXT NOT NULL, meta TEXT NOT NULL, components TEXT NOT NULL, PRIMARY KEY (page_id, revision))`,
+  `CREATE TABLE IF NOT EXISTS site_theme (id INTEGER PRIMARY KEY CHECK (id = 1), theme TEXT NOT NULL, revision INTEGER NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT)`,
 ];

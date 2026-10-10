@@ -145,3 +145,23 @@ describe("createRequestHandler", () => {
     await expect(transport.load(p.id)).rejects.toBeInstanceOf(NotFoundError);
   });
 });
+
+describe("HTTP /theme", () => {
+  it("404 before a save; PUT validates with the theme schema and If-Match; GET is public (view)", async () => {
+    const { createRequestHandler, fetchSiteTheme, fetchTransport, memoryStorage } = await import("../src");
+    const { DEFAULT_THEME } = await import("@pagekit/core");
+    const actions: string[] = [];
+    const handler = createRequestHandler({ storage: memoryStorage(), authorize: (_r, a) => (actions.push(a), true) });
+    const f = (i: RequestInfo | URL, init?: RequestInit) => handler(new Request(new URL(String(i), "http://x"), init));
+    expect(await fetchSiteTheme({ baseUrl: "http://x", fetch: f })).toBeNull();
+    const bad = await f("http://x/theme", { method: "PUT", body: JSON.stringify({ theme: { ...DEFAULT_THEME, schemaVersion: 2 }, revision: 0 }) });
+    expect(bad.status).toBe(400);
+    expect((await bad.json()).error).toContain("schemaVersion");
+    const t = fetchTransport({ baseUrl: "http://x", fetch: f });
+    const saved = await t.saveTheme!(DEFAULT_THEME, 0);
+    expect(saved.revision).toBe(1);
+    expect(await fetchSiteTheme({ baseUrl: "http://x", fetch: f })).toEqual(DEFAULT_THEME);
+    expect(actions).toContain("theme");
+    expect(actions).toContain("view");
+  });
+});

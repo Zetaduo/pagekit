@@ -1,10 +1,10 @@
-import { migratePage, validatePage, type Pagekit, type PageEnvelope } from "@pagekit/core";
-import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, Storage, Transport } from "./contracts";
+import { migratePage, parseTheme, validatePage, type Pagekit, type PageEnvelope, type Theme } from "@pagekit/core";
+import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
 import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
 import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";
 
 /** `view` = public read of a published page (`GET /published/:slug`); everything else is an editor action. */
-export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view";
+export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view" | "theme";
 export type AuthResult = boolean | { userId: string };
 
 export interface PersistenceHooks {
@@ -99,6 +99,26 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
       const file = (await req.formData()).get("file");
       if (!file || typeof file === "string") throw new ValidationError('Expected multipart field "file"');
       return json(await o.assets.upload(file as File), 201);
+    }
+
+    if (parts[0] === "theme" && parts.length === 1) {
+      if (!o.storage.getTheme || !o.storage.saveTheme) return json({ error: "Not found" }, 404);
+      if (m === "GET") {
+        await auth(req, "view");
+        const t = await o.storage.getTheme();
+        if (!t) return json({ error: "No site theme" }, 404);
+        return json(t, 200, { "cache-control": "public, max-age=0, must-revalidate", ...etag(t.revision) });
+      }
+      if (m === "PUT") {
+        const by = await auth(req, "theme");
+        const b = (await body(req)) as { theme?: unknown; revision?: unknown };
+        if (typeof b?.revision !== "number") throw new ValidationError("Expected { theme, revision }");
+        let theme: Theme;
+        try { theme = parseTheme(b.theme); } catch (e) { throw new ValidationError((e as Error).message); }
+        const t = await o.storage.saveTheme(theme, revisionOf(req, b.revision), by);
+        return json(t, 200, etag(t.revision));
+      }
+      return json({ error: "Method not allowed" }, 405, { allow: "GET, PUT" });
     }
 
     if (parts[0] === "published" && parts.length >= 1) {
@@ -228,6 +248,8 @@ export interface FetchTransportOptions {
   fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
   /** `false` omits `history`/`getRevision` (server without revision routes), which hides the History panel. */
   history?: boolean;
+  /** `false` omits `getTheme`/`saveTheme` (server without `/theme`): the Theme tab then only edits/exports locally. */
+  theme?: boolean;
   /** Passed to fetch (e.g. "include" for cookie auth across origins). */
   credentials?: RequestCredentials;
 }
@@ -262,6 +284,12 @@ export function fetchTransport(opts: FetchTransportOptions): Transport {
       },
       getRevision: (id: string, rev: number) => call<RevisionSnapshot>(`/pages/${enc(id)}/revisions/${rev}`),
     }),
+    ...(opts.theme === false ? {} : {
+      getTheme: async () => {
+        try { return await call<SiteTheme>(`/theme`); } catch (e) { if (NotFoundError.is(e)) return null; throw e; }
+      },
+      saveTheme: (theme: Theme, revision: number) => call<SiteTheme>(`/theme`, { method: "PUT", body: JSON.stringify({ theme, revision }), headers: { "if-match": `"${revision}"` } }),
+    }),
     ...(opts.assets === false ? {} : { uploadAsset: (file: File) => {
       const body = new FormData();
       body.append("file", file, file.name);
@@ -280,4 +308,13 @@ export async function fetchPublished(opts: { baseUrl: string; slug: string; fetc
   if (res.status === 404) return null;
   if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
   return (await res.json()) as PublishedPage;
+}
+
+/** Public read of the site theme (`GET {base}/theme`) for rendering. Resolves null when none is saved. */
+export async function fetchSiteTheme(opts: { baseUrl: string; fetch?: FetchTransportOptions["fetch"]; headers?: Record<string, string> }): Promise<Theme | null> {
+  const f = opts.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(i, init));
+  const res = await f(`${opts.baseUrl.replace(/\/$/, "")}/theme`, { headers: { accept: "application/json", ...opts.headers } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
+  return ((await res.json()) as SiteTheme).theme;
 }

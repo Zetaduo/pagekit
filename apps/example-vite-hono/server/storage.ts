@@ -1,9 +1,9 @@
 import type { Client } from "@libsql/client";
-import type { PageEnvelope } from "@pagekit/core";
-import { clock, ConflictError, newEnvelope, NotFoundError, type PageSummary, type RevisionInfo, type RevisionSnapshot, type Storage } from "@pagekit/persistence";
+import type { PageEnvelope, Theme } from "@pagekit/core";
+import { clock, ConflictError, newEnvelope, NotFoundError, type PageSummary, type RevisionInfo, type RevisionSnapshot, type SiteTheme, type Storage } from "@pagekit/persistence";
 import { and, asc, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
-import { DDL, pages, revisions } from "./schema";
+import { DDL, pages, revisions, siteTheme } from "./schema";
 
 type Row = typeof pages.$inferSelect;
 
@@ -43,7 +43,22 @@ export async function drizzleStorage(client: Client, opts: { historyLimit?: numb
     await db.delete(revisions).where(and(eq(revisions.pageId, p.id), sql`${revisions.revision} <= ${p.revision - historyLimit}`));
   };
 
+  const readTheme = async (): Promise<SiteTheme | null> => {
+    const r = (await db.select().from(siteTheme).where(eq(siteTheme.id, 1)).limit(1))[0];
+    return r ? { theme: r.theme as Theme, revision: r.revision, updatedAt: r.updatedAt, ...(r.updatedBy ? { updatedBy: r.updatedBy } : {}) } : null;
+  };
+
   return {
+    getTheme: readTheme,
+    // First save inserts (a racing insert loses on the primary key); later saves are conditional UPDATEs.
+    async saveTheme(theme, expectedRevision, by) {
+      const row = { theme, revision: expectedRevision + 1, updatedAt: now(), updatedBy: by ?? null };
+      const res = expectedRevision === 0
+        ? await db.insert(siteTheme).values({ id: 1, ...row }).onConflictDoNothing()
+        : await db.update(siteTheme).set(row).where(and(eq(siteTheme.id, 1), eq(siteTheme.revision, expectedRevision)));
+      if (!res.rowsAffected) throw new ConflictError(`Theme revision is not ${expectedRevision}`);
+      return (await readTheme())!;
+    },
     async get(id) {
       const r = await one(id);
       return r ? toEnvelope(r) : null;

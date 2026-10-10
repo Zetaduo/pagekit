@@ -1,4 +1,7 @@
-import type { Data, PageEnvelope, PageMeta } from "@pagekit/core";
+import type { Data, PageEnvelope, PageMeta, Theme } from "@pagekit/core";
+
+/** The site theme (theme builder) with optimistic-concurrency revision (0 = never saved). */
+export interface SiteTheme { theme: Theme; revision: number; updatedAt: string; updatedBy?: string }
 
 export interface PageSummary { id: string; title: string; slug: string; updatedAt: string; publishedAt?: string }
 export interface NewPage { title: string; slug: string; template?: string; data?: Data }
@@ -23,6 +26,9 @@ export interface Transport {
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
   create?(input: NewPage): Promise<PageEnvelope>;
   uploadAsset?(file: File): Promise<AssetResult>;
+  /** Site theme (Phase 6c). Both or neither; without them the Theme tab works locally and can only export. */
+  getTheme?(): Promise<SiteTheme | null>;
+  saveTheme?(theme: Theme, revision: number): Promise<SiteTheme>;
 }
 
 /** One entry of a page's history: every successful saveDraft/publish creates one. */
@@ -72,4 +78,7 @@ export interface Storage {
   delete?(id: string): Promise<void>;
   history?(id: string, q?: { cursor?: string; limit?: number }): Promise<{ items: RevisionInfo[]; cursor?: string }>;
   getRevision?(id: string, revision: number): Promise<RevisionSnapshot>;
+  /** Site theme (Phase 6c, optional): one per storage. `expectedRevision` is 0 for the first save; stale → ConflictError. */
+  getTheme?(): Promise<SiteTheme | null>;
+  saveTheme?(theme: Theme, expectedRevision: number, by?: string): Promise<SiteTheme>;
 }

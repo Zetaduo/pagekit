@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Data } from "@pagekit/core";
+import { THEME_PRESETS, type Data, type Theme } from "@pagekit/core";
 import type { Storage, Transport } from "../contracts";
 import { ConflictError, NotFoundError, PersistenceError } from "../errors";
 
@@ -185,6 +185,25 @@ export function runStorageContract(name: string, factory: () => Storage | Promis
       expect((await s.history(p.id)).items).toHaveLength(4);
     });
 
+    withStorage("site theme (optional): save/get round-trip, revisions, ConflictError on stale saves, copies", async (s) => {
+      if (!s.getTheme || !s.saveTheme) return;
+      const before = await s.getTheme();
+      const rev0 = before?.revision ?? 0;
+      const ocean = THEME_PRESETS.ocean as Theme;
+      const saved = await s.saveTheme(ocean, rev0, "u1");
+      expect(saved).toMatchObject({ theme: ocean, revision: rev0 + 1 });
+      expect(Number.isNaN(Date.parse(saved.updatedAt))).toBe(false);
+      const got = (await s.getTheme())!;
+      expect(got.theme).toEqual(ocean);
+      expect(got.revision).toBe(rev0 + 1);
+      got.theme.colors.light.primary = "#000000";
+      expect((await s.getTheme())!.theme.colors.light.primary).toBe(ocean.colors.light.primary);
+      await expect(s.saveTheme(THEME_PRESETS.mono as Theme, rev0)).rejects.toSatisfy(ConflictError.is);
+      const next = await s.saveTheme(THEME_PRESETS.mono as Theme, rev0 + 1);
+      expect(next.revision).toBe(rev0 + 2);
+      expect((await s.getTheme())!.theme).toEqual(THEME_PRESETS.mono);
+    });
+
     withStorage("delete (optional) removes the page", async (s) => {
       if (!s.delete) return;
       const p = await s.create({ title: "D", slug: uniq("d") });
@@ -206,6 +225,16 @@ export interface TransportContractSubject {
 /** Transport semantics the editor relies on (load, saveDraft revisions, ConflictError, publish, list, uploads). */
 export function runTransportContract(name: string, factory: () => TransportContractSubject | Promise<TransportContractSubject>): void {
   describe(`Transport contract: ${name}`, () => {
+    it("site theme (optional): getTheme/saveTheme round-trip with revisions and ConflictError", async () => {
+      const { transport } = await factory();
+      if (!transport.getTheme || !transport.saveTheme) return;
+      const rev0 = (await transport.getTheme())?.revision ?? 0;
+      const r = await transport.saveTheme(THEME_PRESETS.forest as Theme, rev0);
+      expect(r.revision).toBe(rev0 + 1);
+      expect((await transport.getTheme())!.theme).toEqual(THEME_PRESETS.forest);
+      await expect(transport.saveTheme(THEME_PRESETS.forest as Theme, rev0)).rejects.toSatisfy(ConflictError.is);
+    });
+
     it("load returns the envelope; unknown ids throw NotFoundError", async () => {
       const { transport, pageId } = await factory();
       const p = await transport.load(pageId);

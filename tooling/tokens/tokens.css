@@ -22,6 +22,8 @@
   --pagekit-font-serif: ui-serif, Georgia, serif;
   --pagekit-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --pagekit-font-heading: var(--pagekit-font-sans);
+  --pagekit-heading-weight: 600;
+  --pagekit-text-base: 1rem;
 
   --pagekit-radius-sm: 0.25rem;
   --pagekit-radius-md: 0.5rem;
@@ -36,6 +38,10 @@
   --pagekit-container-md: 48rem;
   --pagekit-container-lg: 64rem;
   --pagekit-container-xl: 80rem;
+
+  --pagekit-breakpoint-sm: 640px;
+  --pagekit-breakpoint-md: 768px;
+  --pagekit-breakpoint-lg: 1024px;
 
   /* spacing scale used by the spacing field and Spacer (token keys 0..24) */
   --pagekit-space-0: 0px;

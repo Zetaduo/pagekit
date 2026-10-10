@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { pageRoot, PagekitRoot, tokenStyle } from "../src/pageRoot";
@@ -17,5 +18,20 @@ describe("pageRoot / PagekitRoot", () => {
     expect(html).not.toContain("blue");
     expect(html).not.toContain("a;b");
     expect(tokenStyle({ "--pagekit-radius-lg": "0" })).toEqual({ "--pagekit-radius-lg": "0" });
+  });
+});
+
+describe("site theme", () => {
+  it("PageRender siteTheme reaches the root preset as variables for the page's mode; page tokens still win", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createPagekit, THEME_PRESETS } = await import("@pagekit/core");
+    const { PageRender } = await import("@pagekit/render");
+    const { basicBlocks, pageRoot } = await import("../src");
+    const kit = createPagekit({ presets: [basicBlocks], root: pageRoot as never, unknownFieldTypes: "ignore" });
+    const t = THEME_PRESETS.ocean!;
+    const html = (theme: string, tokens: unknown[] = []) => renderToStaticMarkup(<PageRender kit={kit} wrap={false} siteTheme={t} data={{ root: { props: { theme, tokens } }, content: [] } as never} />);
+    expect(html("light")).toContain(`--pagekit-color-primary:${t.colors.light.primary}`);
+    expect(html("dark")).toContain(`--pagekit-color-primary:${t.colors.dark.primary}`);
+    expect(html("light", [{ token: "--pagekit-color-primary", value: "#000000" }])).toContain("--pagekit-color-primary:#000000");
   });
 });

@@ -1,4 +1,4 @@
-import { PAGEKIT_SCOPE_CLASS } from "@pagekit/core";
+import { PAGEKIT_SCOPE_CLASS, themeVars, type Theme } from "@pagekit/core";
 import type { CSSProperties, ReactNode } from "react";
 import { cn, opts, toneClass, toneOptions, type Tone } from "./util";
 
@@ -23,6 +23,8 @@ export interface PagekitRootProps {
   /** `--pagekit-*` overrides (other names are ignored). */
   tokens?: TokenOverride[] | Record<string, string>;
   className?: string;
+  /** Site theme (theme builder): its variables for the current mode; page `tokens` still win. */
+  siteTheme?: Theme | null;
   /** Fill the viewport (the editor canvas sets this so the page surface covers the whole iframe). */
   fill?: boolean;
 }
@@ -39,13 +41,13 @@ export function tokenStyle(tokens: PagekitRootProps["tokens"]): Record<string, s
  * The `.pagekit__root` wrapper. Scoped block CSS only matches inside it: in Puck's iframe, the editor preview
  * and on public pages (roadmap §13.4). Custom roots MUST render this.
  */
-export function PagekitRoot({ children, theme = "light", fontPair = "system", maxWidth = "full", background = "bg", tokens, className, fill }: PagekitRootProps) {
-  const style = { ...fontPairs[fontPair], ...tokenStyle(tokens) } as CSSProperties;
+export function PagekitRoot({ children, theme = "light", fontPair = "system", maxWidth = "full", background = "bg", tokens, className, fill, siteTheme }: PagekitRootProps) {
+  const style = { ...(siteTheme ? themeVars(siteTheme, theme) : {}), ...fontPairs[fontPair], ...tokenStyle(tokens) } as CSSProperties;
   return (
     // Utilities can't style the scope element itself (prefixwrap emits `.pagekit__root .x`), so the page surface
     // is an inner element; the root only carries the scope class, theme and token variables.
     <div className={cn(PAGEKIT_SCOPE_CLASS, className)} data-pk-root="" data-theme={theme} style={style}>
-      <div data-pk-page="" className={cn(fill ? "min-h-screen" : "min-h-full", "font-pk-sans antialiased", toneClass[background] || "text-pk-fg")}>
+      <div data-pk-page="" className={cn(fill ? "min-h-screen" : "min-h-full", "font-pk-sans text-[length:var(--pagekit-text-base,1rem)] antialiased", toneClass[background] || "text-pk-fg")}>
         <div className={cn("mx-auto w-full", maxW[maxWidth])}>{children}</div>
       </div>
     </div>
@@ -75,7 +77,8 @@ export const pageRoot = {
   },
   defaultProps: { title: "", theme: "light" as const, fontPair: "system" as const, maxWidth: "full" as const, background: "bg" as const, tokens: [] },
   render: ({ children, title: _t, ...p }: PageRootProps & { children?: ReactNode; puck?: unknown; editMode?: boolean }) => {
-    const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean }; editMode?: boolean };
-    return <PagekitRoot {...rest} fill={!!puck?.isEditing}>{children}</PagekitRoot>;
+    const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean; metadata?: { pagekitTheme?: Theme | null } }; editMode?: boolean };
+    // The site theme arrives as render metadata (`<PageRender siteTheme>`, the editor's Theme tab).
+    return <PagekitRoot {...rest} siteTheme={puck?.metadata?.pagekitTheme ?? null} fill={!!puck?.isEditing}>{children}</PagekitRoot>;
   },
 };

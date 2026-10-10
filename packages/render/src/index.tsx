@@ -1,5 +1,5 @@
 import { Render, resolveAllData, transformProps, type Data } from "@puckeditor/core";
-import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, transformAtPath, type MigrateOptions, type Pagekit, type PageEnvelope } from "@pagekit/core";
+import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekit/core";
 import type { CSSProperties, ReactElement } from "react";
 
 export interface ResolvePageOptions {
@@ -65,15 +65,19 @@ export interface PageRenderProps {
   data: Data;
   theme?: "light" | "dark";
   metadata?: Record<string, unknown>;
+  /** Site theme from the theme builder (`Storage.getTheme`): applied as `--pagekit-*` variables. */
+  siteTheme?: Theme | null;
   /** Wrap output in `.pagekit__root` (default). Disable only if your root component renders the wrapper itself. */
   wrap?: boolean;
 }
 
 /** Renders a page inside the `.pagekit__root` wrapper so scoped CSS applies (roadmap §13.4). RSC-safe. */
-export function PageRender({ kit, data, theme = "light", metadata, wrap = true }: PageRenderProps): ReactElement {
-  const content = <Render config={kit.renderConfig} data={data} {...(metadata ? { metadata } : {})} />;
+export function PageRender({ kit, data, theme = "light", metadata, wrap = true, siteTheme }: PageRenderProps): ReactElement {
+  const md = siteTheme ? { ...metadata, pagekitTheme: siteTheme } : metadata;
+  const content = <Render config={kit.renderConfig} data={data} {...(md ? { metadata: md } : {})} />;
   if (!wrap) return content;
-  const style = Object.keys(kit.theme.tokens).length ? (kit.theme.tokens as CSSProperties) : undefined;
+  const vars = { ...(siteTheme ? themeVars(siteTheme, theme) : {}), ...kit.theme.tokens };
+  const style = Object.keys(vars).length ? (vars as CSSProperties) : undefined;
   return (
     <div className={PAGEKIT_SCOPE_CLASS} data-pk-root="" data-theme={theme} {...(style ? { style } : {})}>
       {content}

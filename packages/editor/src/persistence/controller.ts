@@ -129,6 +129,8 @@ export function createPersistenceController(o: PersistenceControllerOptions): Pe
     if (state.phase !== "ready") return;
     set({ data, meta });
     if (!dirty()) return;
+    // A new edit after publishing means the draft has unpublished changes again ("Published" → "Draft saved").
+    if (state.publishStatus === "published") set({ publishStatus: "idle" });
     if (state.saveStatus !== "saving" && state.saveStatus !== "conflict") set({ saveStatus: "pending" });
     schedule();
   };

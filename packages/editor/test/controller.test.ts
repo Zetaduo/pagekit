@@ -90,6 +90,12 @@ describe("persistence controller", () => {
     expect(transport.saveDraft).toHaveBeenCalledTimes(1);
     expect(c.getState()).toMatchObject({ publishStatus: "published", saveStatus: "saved" });
     expect((await storage.get(page.id))!.published!.data).toEqual(data("live"));
+    // Editing after publishing: back to draft state.
+    c.setData(data("after"));
+    expect(c.getState().publishStatus).toBe("idle");
+    await c.flush();
+    expect(c.getState().saveStatus).toBe("saved");
+    expect((await storage.get(page.id))!.published!.data).toEqual(data("live"));
   });
 
   it("reports save errors and retries on flush", async () => {

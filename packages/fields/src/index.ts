@@ -1,7 +1,16 @@
-
 import type { PagekitRegistry } from "@pagekit/core";
 import { colorField } from "./color";
+import { iconField } from "./icon";
+import { imageField } from "./image";
+import { linkField } from "./link";
+import { spacingField } from "./spacing";
 
-export { colorField, ColorInput, type ColorOptions } from "./color";
-/** Default field preset for `createPagekit({ presets: [defaultFields] })`. */
-export const defaultFields: PagekitRegistry = { fields: [colorField] };
+export { colorField, ColorInput, normalizeHex, type ColorOptions } from "./color";
+export { imageField, ImageInput, imageValue, type ImageValue, type ImageOptions } from "./image";
+export { linkField, LinkInput, linkValue, isSafeHref, type LinkValue, type LinkOptions } from "./link";
+export { iconField, IconInput, type IconOptions } from "./icon";
+export { spacingField, SpacingInput, spacingStyle, SPACE_KEYS, type SpaceKey, type SpacingValue, type SpacingSides, type SpacingOptions } from "./spacing";
+export { Popover, PillToggle } from "./ui";
+
+/** Default field preset for `createPagekit({ presets: [defaultFields, basicBlocks] })`. */
+export const defaultFields: PagekitRegistry = { fields: [colorField, imageField, linkField, iconField, spacingField] };

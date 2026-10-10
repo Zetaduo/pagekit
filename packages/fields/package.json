@@ -26,7 +26,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pagekit/core": "workspace:^"
+    "@pagekit/core": "workspace:^",
+    "lucide-react": "^1.55.0",
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "@puckeditor/core": "catalog:",
@@ -49,7 +51,8 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:testing"
+    "vitest": "catalog:testing",
+    "@pagekit/blocks": "workspace:*"
   },
   "engines": {
     "node": ">=20.19"

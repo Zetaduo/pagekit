@@ -1,22 +1,56 @@
 import { inlineAssetStore } from "./assets";
 import type { AssetStore } from "./contracts";
 import type { PageEnvelope } from "@pagekit/core";
-import type { NewPage, Storage, Transport } from "./contracts";
+import type { NewPage, PageSummary, Storage, Transport } from "./contracts";
 import { ConflictError, NotFoundError } from "./errors";
 
-const PUCK_VERSION = "0.23.0";
-const now = (): string => new Date().toISOString();
+export const PUCK_VERSION = "0.23.0";
 const clone = <T>(v: T): T => structuredClone(v);
 
-/** In-memory reference Storage for tests, demos and the playground. */
+/** Monotonic ISO timestamps (two writes in the same millisecond still order correctly). */
+export function clock(): () => string {
+  let last = 0;
+  return () => {
+    last = Math.max(Date.now(), last + 1);
+    return new Date(last).toISOString();
+  };
+}
+
+/** Shared list semantics for reference storages: updatedAt desc, id asc; search on title/slug; offset cursor. */
+export function listPages(all: PageEnvelope[], q: { search?: string; cursor?: string; limit?: number } = {}): { items: PageSummary[]; cursor?: string } {
+  const s = q.search?.trim().toLowerCase();
+  const rows = all
+    .filter((p) => !s || p.meta.title.toLowerCase().includes(s) || p.meta.slug.toLowerCase().includes(s))
+    .sort((a, b) => (a.updatedAt === b.updatedAt ? a.id.localeCompare(b.id) : a.updatedAt < b.updatedAt ? 1 : -1));
+  const start = q.cursor ? Math.max(0, Number.parseInt(q.cursor, 10) || 0) : 0;
+  const limit = Math.min(Math.max(q.limit ?? 50, 1), 500);
+  const items = rows.slice(start, start + limit).map((p) => ({
+    id: p.id, title: p.meta.title, slug: p.meta.slug, updatedAt: p.updatedAt, ...(p.published ? { publishedAt: p.published.at } : {}),
+  }));
+  return start + limit < rows.length ? { items, cursor: String(start + limit) } : { items };
+}
+
+/** Build a fresh envelope (shared by reference storages). */
+export function newEnvelope(id: string, input: NewPage, at: string): PageEnvelope {
+  return {
+    id, schemaVersion: 1, puck: PUCK_VERSION, components: {},
+    meta: { title: input.title, slug: input.slug },
+    draft: clone(input.data ?? { root: { props: {} }, content: [] }),
+    revision: 1, updatedAt: at,
+  };
+}
+
+/** In-memory reference Storage for tests, demos and the playground. Synchronous inside, so writes are atomic. */
 export function memoryStorage(seed: PageEnvelope[] = []): Storage {
   const pages = new Map<string, PageEnvelope>(seed.map((p) => [p.id, clone(p)]));
+  const now = clock();
   let seq = pages.size;
   const must = (id: string): PageEnvelope => {
     const p = pages.get(id);
     if (!p) throw new NotFoundError(`Page "${id}" not found`);
     return p;
   };
+  const slugTaken = (slug: string, except?: string) => [...pages.values()].some((p) => p.id !== except && p.meta.slug === slug);
   return {
     async get(id) { const p = pages.get(id); return p ? clone(p) : null; },
     async getBySlug(slug, opts) {
@@ -25,29 +59,25 @@ export function memoryStorage(seed: PageEnvelope[] = []): Storage {
       }
       return null;
     },
-    async list(q) {
-      const all = [...pages.values()].filter((p) => !q?.search || p.meta.title.toLowerCase().includes(q.search.toLowerCase()));
-      const start = q?.cursor ? Number(q.cursor) : 0;
-      const limit = q?.limit ?? 50;
-      const items = all.slice(start, start + limit).map((p) => ({ id: p.id, title: p.meta.title, slug: p.meta.slug, updatedAt: p.updatedAt }));
-      const next = start + limit < all.length ? String(start + limit) : undefined;
-      return next ? { items, cursor: next } : { items };
-    },
+    async list(q) { return listPages([...pages.values()], q); },
     async create(input: NewPage) {
-      const id = `page_${++seq}`;
-      const page: PageEnvelope = {
-        id, schemaVersion: 1, puck: PUCK_VERSION, components: {},
-        meta: { title: input.title, slug: input.slug },
-        draft: input.data ?? { root: { props: {} }, content: [] },
-        revision: 1, updatedAt: now(),
-      };
+      if (slugTaken(input.slug)) throw new ConflictError(`Slug "${input.slug}" is already used`);
+      let id: string;
+      do id = `page_${++seq}`; while (pages.has(id));
+      const page = newEnvelope(id, input, now());
       pages.set(id, page);
       return clone(page);
     },
     async saveDraft(id, patch, expectedRevision) {
       const p = must(id);
       if (p.revision !== expectedRevision) throw new ConflictError();
-      const next: PageEnvelope = { ...p, draft: clone(patch.data), meta: { ...p.meta, ...patch.meta }, revision: p.revision + 1, updatedAt: now() };
+      if (patch.meta?.slug !== undefined && slugTaken(patch.meta.slug, id)) throw new ConflictError(`Slug "${patch.meta.slug}" is already used`);
+      const next: PageEnvelope = {
+        ...p, draft: clone(patch.data), meta: { ...p.meta, ...clone(patch.meta) },
+        components: patch.components ? { ...patch.components } : p.components,
+        revision: p.revision + 1, updatedAt: now(),
+        ...(patch.by ? { updatedBy: patch.by } : {}),
+      };
       pages.set(id, next);
       return clone(next);
     },
@@ -57,13 +87,16 @@ export function memoryStorage(seed: PageEnvelope[] = []): Storage {
       const revision = p.revision + 1;
       const at = now();
       const next: PageEnvelope = {
-        ...p, revision, updatedAt: at,
+        ...p, revision, updatedAt: at, ...(by ? { updatedBy: by } : {}),
         published: { data: clone(p.draft), meta: clone(p.meta), at, revision, ...(by ? { by } : {}) },
       };
       pages.set(id, next);
       return clone(next);
     },
-    async delete(id) { pages.delete(id); },
+    async delete(id) {
+      must(id);
+      pages.delete(id);
+    },
   };
 }
 
@@ -86,7 +119,7 @@ export function transportFromStorage(storage: Storage, opts: { assets?: AssetSto
       const p = await storage.publish(id, rev);
       return { revision: p.revision, publishedAt: p.published?.at ?? p.updatedAt };
     },
-    async listPages(q) { return (await storage.list(q)).items; },
+    async listPages(q) { return (await storage.list(q)).items.map(({ id, title, slug }) => ({ id, title, slug })); },
     create: (input) => storage.create(input),
   };
 }

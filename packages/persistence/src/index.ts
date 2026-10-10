@@ -1,6 +1,7 @@
 export * from "./contracts";
 export * from "./errors";
-export { memoryStorage, memoryTransport, transportFromStorage } from "./memory";
+export { DataSchema, PageMetaSchema, PageEnvelopeSchema, NewPageSchema, DraftInputSchema, PublishInputSchema, SLUG_RE, parseOrThrow, isPageEnvelope } from "./schema";
+export { memoryStorage, memoryTransport, transportFromStorage, listPages, newEnvelope, clock, PUCK_VERSION } from "./memory";
 export { localStorageTransport, type LocalStorageTransportOptions } from "./local-storage";
 export { inlineAssetStore, imageSize, validateAsset, type InlineAssetOptions } from "./assets";
-export { createRequestHandler, fetchTransport, type RequestHandlerOptions } from "./http";
+export { createRequestHandler, fetchTransport, fetchPublished, type RequestHandlerOptions, type FetchTransportOptions, type PersistenceHooks, type Action, type AuthResult, type PublishedPage } from "./http";

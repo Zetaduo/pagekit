@@ -40,7 +40,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pagekit/core": "workspace:^"
+    "@pagekit/core": "workspace:^",
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "@puckeditor/core": "catalog:",

@@ -102,7 +102,7 @@ export function createPersistenceController(o: PersistenceControllerOptions): Pe
       saved = snap;
       set({ revision: r.revision, lastSavedAt: r.updatedAt, saveStatus: dirty() ? "pending" : "saved" });
     } catch (e) {
-      if (e instanceof ConflictError) {
+      if (ConflictError.is(e)) {
         clearTimer();
         set({ saveStatus: "conflict", error: e.message });
       } else {
@@ -159,7 +159,7 @@ export function createPersistenceController(o: PersistenceControllerOptions): Pe
         const r = await o.transport.publish(o.pageId, { revision: state.revision });
         set({ revision: r.revision, publishStatus: "published", publishedAt: r.publishedAt });
       } catch (e) {
-        if (e instanceof ConflictError) set({ saveStatus: "conflict", publishStatus: "idle", error: e.message });
+        if (ConflictError.is(e)) set({ saveStatus: "conflict", publishStatus: "idle", error: e.message });
         else set({ publishStatus: "error", error: message(e) });
         o.onError?.(e);
         throw e;

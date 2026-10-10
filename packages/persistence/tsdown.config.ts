@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   platform: "neutral",
   unbundle: true,
-  deps: { neverBundle: ["@puckeditor/core", /^@pagekit\//, "vitest"] },
+  deps: { neverBundle: ["@puckeditor/core", /^@pagekit\//, "vitest", "zod"] },
 });

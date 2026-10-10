@@ -1,8 +1,15 @@
 import type { Data, PageEnvelope, PageMeta } from "@pagekit/core";
 
-export interface PageSummary { id: string; title: string; slug: string; updatedAt: string }
+export interface PageSummary { id: string; title: string; slug: string; updatedAt: string; publishedAt?: string }
 export interface NewPage { title: string; slug: string; template?: string; data?: Data }
-export interface DraftPatch { data: Data; meta?: Partial<PageMeta> }
+export interface DraftPatch {
+  data: Data;
+  meta?: Partial<PageMeta>;
+  /** Component versions at save time (prop migrations, Phase 6). */
+  components?: Record<string, number>;
+  /** Who saved (from `authorize`), stored as `updatedBy`. */
+  by?: string;
+}
 
 /** What the editor needs, client side (roadmap §11.2). */
 export interface Transport {
@@ -21,7 +28,18 @@ export interface AssetStore {
   upload(file: File): Promise<AssetResult>;
 }
 
-/** What a backend needs, server side or in-process (roadmap §11.3). */
+/**
+ * What a backend needs, server side or in-process (roadmap §11.3). Semantics (checked by `runStorageContract`):
+ * - `revision` starts at 1 and every successful `saveDraft`/`publish` increments it by exactly 1;
+ * - a stale `expectedRevision` throws `ConflictError` and changes nothing; concurrent writes with the same
+ *   revision: exactly one wins (do it atomically, e.g. `UPDATE … WHERE id = ? AND revision = ?`);
+ * - slugs are unique among pages (draft meta); `create`/`saveDraft` with a taken slug throw `ConflictError`;
+ * - `publish` snapshots the current draft + meta; later drafts don't change `published`;
+ * - `getBySlug(s, { published: true })` matches the *published* slug; unknown ids throw `NotFoundError` on writes;
+ * - returned envelopes are copies (mutating them does not change storage);
+ * - `list` is ordered by `updatedAt` desc then id, `search` matches title or slug case-insensitively, and the
+ *   opaque `cursor` pages through results without gaps or duplicates.
+ */
 export interface Storage {
   get(id: string): Promise<PageEnvelope | null>;
   getBySlug(slug: string, opts?: { published?: boolean }): Promise<PageEnvelope | null>;

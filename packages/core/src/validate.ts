@@ -1,6 +1,7 @@
 import type { Data } from "@puckeditor/core";
 import type { Pagekit } from "./kit";
 import { eachNode } from "./tree";
+import { flattenIssues } from "./issues";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- page data is dynamic */
 type AnyRecord = Record<string, any>;
@@ -74,7 +75,7 @@ export async function validatePage(data: Data, kit: Pagekit, opts: ValidatePageO
         if (!schema) return;
         const r = schema["~standard"].validate(v);
         const report = (res: Awaited<typeof r>) => {
-          if (res.issues) add({ path, component, prop, message: res.issues.map((i) => i.message).join("; ") });
+          if (res.issues) add({ path, component, prop, message: flattenIssues(res.issues as never).map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join("; ") });
         };
         if (r instanceof Promise) pending.push(r.then(report));
         else report(r);

@@ -40,6 +40,7 @@ export async function editAndPublishFlow(page: Page, o: { editorUrl: string; pub
   const res = await pub.goto(o.publicUrl);
   expect(res?.status()).toBe(200);
   await expect(pub.locator(".pagekit__root h1")).toHaveText("Edited end to end");
+  await expect(pub.locator(".pagekit__root")).toHaveCount(1); // no nested scope (Phase 7)
   await expect(pub.locator('[data-pk="Divider"]')).toHaveCount(1);
   // Server-rendered: the content is in the HTML, not added by client JS.
   expect(await (await page.request.get(o.publicUrl)).text()).toContain("Edited end to end");

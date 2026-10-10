@@ -2,6 +2,7 @@
  * Minimal Standard Schema v1 types (https://standardschema.dev). zod v4, valibot and arktype implement it,
  * so field options/values can be validated without depending on a specific library.
  */
+import { flattenIssues } from "./issues";
 export interface StandardSchemaV1<Input = unknown, Output = Input> {
   readonly "~standard": {
     readonly version: 1;
@@ -31,10 +32,7 @@ export function parseStandard<O>(schema: StandardSchemaV1<unknown, O>, value: un
   const r = schema["~standard"].validate(value);
   if (r instanceof Promise) throw new Error(`pagekit: async schemas are not supported (${where})`);
   if (r.issues) {
-    const issues = r.issues.map((i) => ({
-      message: i.message,
-      path: (i.path ?? []).map((p) => String(typeof p === "object" ? p.key : p)).join("."),
-    }));
+    const issues = flattenIssues(r.issues as never);
     throw new SchemaValidationError(
       `pagekit: invalid ${where}: ${issues.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join("; ")}`,
       issues,

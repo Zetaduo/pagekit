@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { flattenIssues } from "./issues";
 import { COLOR_TOKENS } from "./values";
 
 /* Site theme (roadmap Phase 6c): a Zod-validated JSON document mapping 1:1 to the `--pagekit-*` CSS variables. */
@@ -77,7 +78,7 @@ export const THEME_PRESETS: Record<string, Theme> = {
 export function parseTheme(input: unknown): Theme {
   const r = ThemeSchema.safeParse(typeof input === "string" ? safeJson(input) : input);
   if (r.success) { const { $schema: _s, ...t } = r.data; return t as Theme; }
-  throw new Error(`Invalid theme:\n${r.error.issues.map((i) => `- ${i.path.join(".") || "(root)"}: ${i.message}`).join("\n")}`);
+  throw new Error(`Invalid theme:\n${flattenIssues(r.error.issues as never).map((i) => `- ${i.path || "(root)"}: ${i.message}`).join("\n")}`);
 }
 function safeJson(s: string): unknown {
   try { return JSON.parse(s); } catch { throw new Error("Invalid theme: not valid JSON"); }

@@ -49,7 +49,8 @@
     "version-packages": "bun --bun x changeset version && bun install",
     "release": "turbo run build --filter=./packages/* && bun tooling/scripts/release.ts && changeset tag",
     "test:e2e": "turbo run test:e2e",
-    "check:pack": "bun tooling/scripts/check-pack.ts"
+    "check:pack": "bun tooling/scripts/check-pack.ts",
+    "check:imports": "bun tooling/scripts/check-imports.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

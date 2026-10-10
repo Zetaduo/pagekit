@@ -21,6 +21,7 @@ jobs:
       - run: bun run typecheck
       - run: bun run build
       - run: bun run check:css-scope
+      - run: bun run check:imports
       - run: bun run test
       - run: bun run check:pack
       - run: bunx playwright install --with-deps chromium
@@ -30,7 +31,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: visual-baselines
-          path: apps/catalogue/e2e/__screenshots__/
+          path: apps/*/e2e/__screenshots__/
           if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@v4

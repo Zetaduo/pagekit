@@ -66,9 +66,10 @@ describe("<PageEditor> shell", () => {
     const panel = screen.getByRole("complementary", { name: "Insert" });
     const sections = within(panel).getAllByRole("region").map((s) => s.getAttribute("aria-label"));
     expect(sections).toEqual(["Layout", "Type", "Hidden"]);
+    await within(panel).findByRole("button", { name: /Spacer/ }); // draggables mount async
     expect(within(panel).queryByRole("button", { name: /Secret/ })).toBeNull(); // collapsed by default
     fireEvent.change(within(panel).getByRole("searchbox"), { target: { value: "h1" } });
-    expect(within(panel).getByRole("button", { name: /Heading/ })).toBeTruthy();
+    expect(await within(panel).findByRole("button", { name: /Heading/ })).toBeTruthy();
     expect(within(panel).queryByRole("button", { name: /Spacer/ })).toBeNull();
   });
 

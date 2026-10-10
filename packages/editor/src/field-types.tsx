@@ -2,6 +2,7 @@
 import { FieldLabel, type Plugin } from "@puckeditor/core";
 import type { FieldRegistry } from "@pagekit/core";
 import type { FunctionComponent, ReactNode } from "react";
+import { useFieldTransport } from "./context";
 import { usePortalContainer } from "./portal";
 
 type FieldTypeProps = {
@@ -28,11 +29,12 @@ export function createFieldTypesPlugin(registry: FieldRegistry): Plugin {
       const Render = def.render;
       const FieldType: FunctionComponent<FieldTypeProps> = ({ children: _c, ...p }) => {
         const portalContainer = usePortalContainer();
+        const transport = useFieldTransport();
         // overrides.fieldTypes replaces the WHOLE field (label included) for user types, so we
         // re-add Puck's own label to match built-in fields.
         return (
           <FieldLabel label={p.field.label ?? p.name} el="div" {...(p.readOnly !== undefined ? { readOnly: p.readOnly } : {})}>
-            <Render {...p} ctx={{ portalContainer }} />
+            <Render {...p} ctx={transport ? { portalContainer, transport } : { portalContainer }} />
           </FieldLabel>
         );
       };

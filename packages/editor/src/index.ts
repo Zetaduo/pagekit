@@ -1,4 +1,25 @@
-
-export { PageEditor, type PageEditorProps } from "./PageEditor";
+export { PageEditor, DEFAULT_VIEWPORTS, type PageEditorProps } from "./PageEditor";
 export { PagekitPortalProvider, usePortalContainer } from "./portal";
 export { createFieldTypesPlugin } from "./field-types";
+export { useEditor, type EditorViewport, type EditorPermissions, type EditorSlots } from "./context";
+export {
+  createPersistenceController,
+  type PersistenceController,
+  type PersistenceControllerOptions,
+  type ControllerState,
+  type SaveStatus,
+  type PublishStatus,
+} from "./persistence/controller";
+export { usePersistenceController, useControllerState } from "./persistence/hooks";
+export { defaultStrings, resolveStrings, statusLabel, type EditorStrings, type EditorStringKey } from "./strings";
+export { EditorLayout } from "./shell/EditorLayout";
+export { InsertPanel, matchComponent } from "./shell/InsertPanel";
+export { Inspector } from "./shell/Inspector";
+export { PageSettings } from "./shell/PageSettings";
+export { Canvas } from "./shell/Canvas";
+export { Header, SaveStatusText } from "./shell/Header";
+export { ComponentIcon } from "./shell/ComponentIcon";
+
+import { createUsePuck, type PuckApi } from "@puckeditor/core";
+/** Typed Puck store hook for custom panels (`usePagekit((s) => s.appState.data)`). */
+export const usePagekit: <T>(selector: (state: PuckApi) => T) => T = createUsePuck();

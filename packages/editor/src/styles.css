@@ -7,6 +7,8 @@
 @import "@pagekit/tokens";
 /* editor UI tokens (--pagekit-ui-*), chrome + field UIs only; never in blocks */
 @import "@pagekit/tokens/editor-ui.css";
+/* Puck token bridge (--puck-* → --pagekit-ui-*) */
+@import "./puck-tokens.css";
 
 @source not "../node_modules";
 @source "./";

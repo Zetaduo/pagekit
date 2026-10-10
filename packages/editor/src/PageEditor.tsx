@@ -1,36 +1,134 @@
 "use client";
-import { Puck, type Data } from "@puckeditor/core";
-import { PAGEKIT_SCOPE_CLASS, type Pagekit } from "@pagekit/core";
+import { Puck, type Data, type Plugin } from "@puckeditor/core";
+import { PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageMeta } from "@pagekit/core";
 import type { Transport } from "@pagekit/persistence";
-import { useMemo } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
+import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createFieldTypesPlugin } from "./field-types";
+import { useControllerState, usePersistenceController } from "./persistence/hooks";
 import { PagekitPortalProvider } from "./portal";
+import { EditorLayout } from "./shell/EditorLayout";
+import { resolveStrings } from "./strings";
+
+export const DEFAULT_VIEWPORTS: EditorViewport[] = [
+  { width: 390, height: "auto", icon: "Smartphone", label: "Mobile" },
+  { width: 834, height: "auto", icon: "Tablet", label: "Tablet" },
+  { width: "100%", height: "auto", icon: "Monitor", label: "Desktop" },
+];
 
 export interface PageEditorProps {
   kit: Pagekit;
+  /** With `pageId`: loads the page, autosaves drafts and publishes through this Transport. */
   transport?: Transport;
   pageId?: string;
+  /** Without a transport: the initial (unsaved) data, e.g. for demos and tests. */
   initialData?: Data;
   theme?: "light" | "dark";
+  viewports?: EditorViewport[];
+  permissions?: EditorPermissions;
+  slots?: EditorSlots;
+  /** Host navigation (router.push, window.location, …): the editor never imports a router. */
   onExit?: () => void;
+  /** Puck Dictionary + pagekit strings (`pagekit.*` keys). */
+  dictionary?: Record<string, string>;
+  autosave?: { debounceMs?: number; enabled?: boolean };
+  /** "pagekit" (default shell) or "puck" (Puck's default UI, same kit, still scoped). */
+  layout?: "pagekit" | "puck";
+  /** Render metadata (e.g. host components injected into blocks). */
+  metadata?: Record<string, unknown>;
+  /** Called with Puck data on every change (in addition to autosave). */
+  onChange?: (data: Data) => void;
+  plugins?: Plugin[];
+  /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
+  iframe?: boolean;
+  className?: string;
 }
 
 const EMPTY: Data = { root: { props: {} }, content: [] };
 
+function Status({ children }: { children: ReactNode }) {
+  return <div className="flex h-full min-h-60 items-center justify-center bg-ui-canvas text-ui-body text-ui-secondary" role="status">{children}</div>;
+}
+
 /**
- * Placeholder editor. The ported shell (EditorLayout, BlocksPanel, InspectorPanel, CanvasStage, EditorHeader)
- * and the persistence controller arrive in Phase 3. See docs/reference/legacy-shell.
+ * The pagekit editor (roadmap §14). DOM: `.pagekit__root.pagekit__editor` (scoped chrome CSS) > <Puck> in
+ * composition mode > EditorLayout; overlays portal into `.pagekit__portal-root`; the canvas iframe renders
+ * the root preset's `.pagekit__root` wrapper.
  */
-export function PageEditor({ kit, initialData, theme = "light" }: PageEditorProps) {
+export function PageEditor(props: PageEditorProps) {
+  const { kit, transport, pageId, theme = "light", className } = props;
+  const strings = useMemo(() => resolveStrings(props.dictionary), [props.dictionary]);
+  const viewports = props.viewports ?? DEFAULT_VIEWPORTS;
+  const controller = usePersistenceController(
+    transport && pageId ? { transport, pageId, ...(props.autosave?.debounceMs !== undefined ? { debounceMs: props.autosave.debounceMs } : {}), autosave: props.autosave?.enabled !== false } : null,
+  );
+  const state = useControllerState(controller);
   // Native custom field types need editor-only React context, so the editor (not core) adds this plugin.
-  const plugins = useMemo(() => [createFieldTypesPlugin(kit.fields), ...kit.plugins], [kit]);
+  const plugins = useMemo(() => [createFieldTypesPlugin(kit.fields), ...kit.plugins, ...(props.plugins ?? [])], [kit, props.plugins]);
+  const fieldTransport = useMemo<FieldTransport | undefined>(() => {
+    if (!transport) return undefined;
+    const t: FieldTransport = {};
+    if (transport.listPages) t.listPages = transport.listPages.bind(transport);
+    if (transport.uploadAsset) t.uploadAsset = transport.uploadAsset.bind(transport);
+    return t;
+  }, [transport]);
+  const onChangeRef = useRef(props.onChange);
+  onChangeRef.current = props.onChange;
+
+  const first = viewports.find((v) => v.width === "100%") ?? viewports[viewports.length - 1]!;
+  const ui = useMemo(
+    () => ({
+      viewports: {
+        current: { width: first.width, height: first.height ?? "auto" },
+        controlsVisible: false,
+        options: viewports.map((v) => ({ width: v.width, height: v.height ?? "auto", label: v.label, ...(typeof v.icon === "string" ? { icon: v.icon } : {}) })),
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [viewports],
+  );
+
+  const perms = props.permissions ?? {};
+  const puckPermissions = Object.fromEntries(Object.entries(perms).filter(([k]) => k !== "publish"));
+
+  let body: ReactNode;
+  if (controller && state.phase === "loading") body = <Status>{strings["pagekit.load.loading"]}</Status>;
+  else if (controller && state.phase === "error") body = <Status>{strings["pagekit.load.error"]}{state.error ? `: ${state.error}` : ""}</Status>;
+  else {
+    const data = controller ? state.data! : (props.initialData ?? EMPTY);
+    body = (
+      <Puck
+        key={state.dataVersion}
+        config={kit.editorConfig}
+        data={data}
+        plugins={plugins}
+        ui={ui as never}
+        iframe={{ enabled: props.iframe !== false }}
+        dnd={{ behavior: "auto" } as never}
+        permissions={puckPermissions}
+        {...(props.dictionary ? { dictionary: props.dictionary } : {})}
+        {...(props.metadata ? { metadata: props.metadata } : {})}
+        onChange={(d: Data) => {
+          controller?.setData(d);
+          onChangeRef.current?.(d);
+        }}
+      >
+        {props.layout === "puck" ? undefined : <EditorLayout />}
+      </Puck>
+    );
+  }
+
   return (
-    <div className={PAGEKIT_SCOPE_CLASS} data-theme={theme}>
+    <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
-        <div className="flex h-full min-h-0 flex-col bg-ui-canvas text-ui-text font-ui-sans text-ui-body">
-          <Puck config={kit.editorConfig} data={initialData ?? EMPTY} plugins={plugins} />
-        </div>
+        <EditorProvider value={{ kit, controller, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit }}>
+          <FieldTransportProvider value={fieldTransport}>
+            <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
+          </FieldTransportProvider>
+        </EditorProvider>
       </PagekitPortalProvider>
     </div>
   );
 }
+
+export type { PageMeta };

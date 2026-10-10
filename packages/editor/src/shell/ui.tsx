@@ -7,7 +7,7 @@ export const cx = (...p: Array<string | false | null | undefined>) => p.filter(B
 type Variant = "primary" | "accent" | "outline" | "ghost";
 const variant: Record<Variant, string> = {
   primary: "bg-ui-primary text-ui-on-primary hover:opacity-90",
-  accent: "bg-ui-accent text-ui-on-accent hover:opacity-90",
+  accent: "bg-ui-accent-strong text-ui-on-accent hover:opacity-90",
   outline: "border border-ui-border-input bg-ui-panel text-ui-text hover:border-ui-tertiary",
   ghost: "text-ui-secondary hover:bg-ui-subtle hover:text-ui-text",
 };
@@ -34,7 +34,7 @@ export function IconButton({ label, active, className, children, ...p }: ButtonH
       aria-pressed={active}
       {...p}
       className={cx(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-ui-sm text-ui-secondary transition-colors duration-120 hover:bg-ui-subtle hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-40 aria-pressed:bg-ui-accent-soft aria-pressed:text-ui-accent",
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-ui-sm text-ui-secondary transition-colors duration-120 hover:bg-ui-subtle hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-40 aria-pressed:bg-ui-accent-soft aria-pressed:text-ui-accent-text",
         className,
       )}
     >
@@ -54,7 +54,7 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
           role="tab"
           id={`pk-tab-${it.value}`}
           aria-selected={value === it.value}
-          aria-controls={`pk-tabpanel-${it.value}`}
+          aria-controls={value === it.value ? `pk-tabpanel-${it.value}` : undefined}
           onClick={() => onChange(it.value)}
           className="relative text-ui-body font-medium text-ui-secondary transition-colors duration-120 hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent aria-selected:text-ui-text aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:bottom-0 aria-selected:after:h-0.5 aria-selected:after:bg-ui-primary"
         >

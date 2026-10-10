@@ -97,7 +97,7 @@ export function SelectField(p: BuiltinFieldProps<ChoiceDef & { type: "select" }>
               className="flex h-8 cursor-default items-center justify-between gap-2 rounded-ui-xs px-2 text-ui-body text-ui-text data-active:bg-ui-subtle aria-selected:font-medium"
             >
               <span className="truncate">{o.label}</span>
-              {i === selected ? <Check size={14} strokeWidth={2} aria-hidden className="text-ui-accent" /> : null}
+              {i === selected ? <Check size={14} strokeWidth={2} aria-hidden className="text-ui-accent-text" /> : null}
             </li>
           ))}
         </ul>

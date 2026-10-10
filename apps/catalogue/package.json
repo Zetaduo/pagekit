@@ -23,6 +23,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@pagekit/tsconfig": "workspace:*",
     "@playwright/test": "catalog:testing",
     "@storybook/react-vite": "^10.6.1",

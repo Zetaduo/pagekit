@@ -112,7 +112,9 @@ export function EditorLayout() {
                 </div>
                 <IconButton label={t["pagekit.action.collapse"]} className="mr-1" onClick={collapse}><PanelLeftClose size={16} strokeWidth={1.5} /></IconButton>
               </div>
-              {active.render()}
+              <div id={`pk-tabpanel-${active.id}`} role="tabpanel" aria-labelledby={`pk-tab-${active.id}`} className="flex min-h-0 flex-1 flex-col">
+                {active.render()}
+              </div>
             </aside>
             {overlayOpen || inspectorOpen ? (
               <div aria-hidden data-pk-backdrop="" onClick={() => { setOverlayOpen(false); setInspectorOpen(false); }}

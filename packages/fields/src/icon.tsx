@@ -35,7 +35,7 @@ export function IconInput({ field, name, value, onChange, readOnly, ctx }: Field
       <button ref={anchor} type="button" aria-label={`${label}: choose icon`} aria-expanded={open} disabled={readOnly} onClick={() => setOpen((o) => !o)}
         className={cx(inputClass, "flex items-center gap-2 text-left")}>
         {value ? <DynamicIcon name={value as IconName} size={16} aria-hidden /> : null}
-        <span className={cx("truncate", !value && "text-ui-tertiary")}>{value || "None"}</span>
+        <span className={cx("truncate", !value && "text-ui-secondary")}>{value || "None"}</span>
       </button>
       {value && !readOnly ? (
         <button type="button" aria-label={`${label}: clear`} className={iconButtonClass} onClick={() => onChange("")}>×</button>
@@ -47,7 +47,7 @@ export function IconInput({ field, name, value, onChange, readOnly, ctx }: Field
           {results.map((n) => (
             <button key={n} type="button" role="option" tabIndex={-1} title={n} aria-label={n} aria-selected={n === value}
               onClick={() => { onChange(n); setOpen(false); }}
-              className="flex size-8 items-center justify-center rounded-ui-sm text-ui-secondary hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent aria-selected:bg-ui-accent-soft aria-selected:text-ui-accent">
+              className="flex size-8 items-center justify-center rounded-ui-sm text-ui-secondary hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent aria-selected:bg-ui-accent-soft aria-selected:text-ui-accent-text">
               <DynamicIcon name={n as IconName} size={16} aria-hidden />
             </button>
           ))}

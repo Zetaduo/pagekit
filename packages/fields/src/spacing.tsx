@@ -54,7 +54,7 @@ export function SpacingInput({ field, name, value, onChange, readOnly }: FieldRe
     return (
       <div data-pk-spacing-ring={ring} className={cx("relative grid grid-cols-[3rem_1fr_3rem] grid-rows-[1.75rem_1fr_1.75rem] items-center justify-items-center rounded-ui-sm border",
         ring === "margin" ? "border-dashed border-ui-border-input bg-ui-subtle" : "border-ui-divider bg-ui-panel")}>
-        <span className="absolute top-1 left-1.5 text-[10px] font-medium tracking-wide text-ui-tertiary uppercase">{ring}</span>
+        <span className="absolute top-1 left-1.5 text-[10px] font-medium tracking-wide text-ui-secondary uppercase">{ring}</span>
         <span className="absolute top-1 right-1"><PillToggle label={`Link ${ring}`} checked={linked[ring]} disabled={readOnly} onChange={(on) => toggle(ring, on)} /></span>
         <div className="col-start-2 row-start-1"><SideSelect ring={ring} side="top" value={s.top} steps={steps(ring)} disabled={readOnly} onChange={(k) => setSide(ring, "top", k)} /></div>
         <div className="col-start-1 row-start-2"><SideSelect ring={ring} side="left" value={s.left} steps={steps(ring)} disabled={readOnly} onChange={(k) => setSide(ring, "left", k)} /></div>

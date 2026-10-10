@@ -63,7 +63,7 @@ export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: 
       {bp !== "base" ? (
         <div className="flex items-center justify-between">
           <span className={helperClass}>{own ? `Overrides from ${widths[bp as Breakpoint]}px` : `Inherits from ${from === "base" ? "Base" : from.toUpperCase()}`}</span>
-          {own && !readOnly ? <button type="button" onClick={clear} className="text-ui-helper font-medium text-ui-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">Clear override</button> : null}
+          {own && !readOnly ? <button type="button" onClick={clear} className="text-ui-helper font-medium text-ui-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">Clear override</button> : null}
         </div>
       ) : null}
     </div>

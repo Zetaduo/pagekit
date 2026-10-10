@@ -94,7 +94,7 @@ export function SaveStatusText() {
       className={cx("truncate text-ui-label", s.saveStatus === "pending" ? "text-ui-warning" : s.saveStatus === "error" || s.saveStatus === "conflict" ? "text-ui-danger" : "text-ui-tertiary")}>
       {label}
       {s.saveStatus === "error" ? (
-        <button type="button" className="ml-2 font-medium text-ui-accent underline-offset-2 hover:underline" onClick={() => void controller.flush().catch(() => {})}>{t["pagekit.action.retry"]}</button>
+        <button type="button" className="ml-2 font-medium text-ui-accent-text underline-offset-2 hover:underline" onClick={() => void controller.flush().catch(() => {})}>{t["pagekit.action.retry"]}</button>
       ) : null}
     </span>
   );

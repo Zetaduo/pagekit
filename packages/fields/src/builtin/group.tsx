@@ -107,7 +107,7 @@ export function ArrayField(p: BuiltinFieldProps<ArrayDef, Array<Record<string, u
   return (
     <FieldShell label={p.field.label} name={p.name} htmlFor={s.id} group description={s.rules.description} required={s.rules.required} error={s.error} readOnly={s.readOnly}
       aside={<span className="font-ui-mono text-ui-helper text-ui-tertiary tabular-nums">{items.length}{p.field.max !== undefined ? `/${p.field.max}` : ""}</span>}>
-      <div role="list" aria-labelledby={`${s.id}-label`} data-disabled={s.disabled || undefined} className={cx("overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-panel data-disabled:bg-ui-sunken", s.error && "border-ui-danger", items.length === 0 && "border-dashed")}>
+      <div role={items.length ? "list" : "group"} aria-labelledby={`${s.id}-label`} data-disabled={s.disabled || undefined} className={cx("overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-panel data-disabled:bg-ui-sunken", s.error && "border-ui-danger", items.length === 0 && "border-dashed")}>
         {items.length === 0 ? <p className="px-3 py-2.5 text-ui-body text-ui-tertiary">No items yet</p> : null}
         {items.map((it, i) => {
           const key = keys.current[i]!;

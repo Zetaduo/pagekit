@@ -82,7 +82,7 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
       {v.src && field.focal !== false && v.focal ? (
         <div className="-mt-1 flex items-center justify-between">
           <span className={helperClass} data-pk-focal-value="">Focal {Math.round(v.focal.x * 100)}% × {Math.round(v.focal.y * 100)}%</span>
-          {!readOnly ? <button type="button" className="text-ui-helper font-medium text-ui-accent hover:underline" onClick={() => { const { focal: _f, ...rest } = v; onChange(rest.src ? rest : null); }}>Center</button> : null}
+          {!readOnly ? <button type="button" className="text-ui-helper font-medium text-ui-accent-text hover:underline" onClick={() => { const { focal: _f, ...rest } = v; onChange(rest.src ? rest : null); }}>Center</button> : null}
         </div>
       ) : null}
       {upload && !readOnly ? (

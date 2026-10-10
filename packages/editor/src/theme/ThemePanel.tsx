@@ -153,7 +153,7 @@ function Contrast({ mode }: { mode: ThemeMode }) {
             <span className="flex h-5 w-7 items-center justify-center rounded-ui-sm text-[11px] font-semibold" style={{ background: theme.colors[mode][bg], color: theme.colors[mode][fg], boxShadow: "inset 0 0 0 1px var(--pagekit-ui-border-input)" }}>Aa</span>
             <span className="flex-1 truncate font-ui-mono text-[11px] text-ui-secondary" title={`${COLOR_LABEL[fg]} on ${COLOR_LABEL[bg].toLowerCase()}`}>{fg} / {bg}</span>
             <span className="font-ui-mono text-ui-tertiary">{r.toFixed(2)}</span>
-            <span className={cx("rounded-ui-sm px-1.5 text-[11px] font-medium", ok ? "bg-ui-success/12 text-ui-success" : "bg-ui-danger/10 text-ui-danger")} data-pk-contrast-result={ok ? "pass" : "fail"}>{ok ? "AA" : "Fail"}</span>
+            <span className={cx("rounded-ui-sm px-1.5 text-[11px] font-medium", ok ? "text-ui-success shadow-[inset_0_0_0_1px_currentColor]" : "text-ui-danger shadow-[inset_0_0_0_1px_currentColor]")} data-pk-contrast-result={ok ? "pass" : "fail"}>{ok ? "AA" : "Fail"}</span>
           </li>
         );
       })}

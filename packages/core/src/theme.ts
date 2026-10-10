@@ -45,7 +45,7 @@ export const DEFAULT_THEME: Theme = {
   schemaVersion: 1,
   name: "Default",
   colors: {
-    light: { primary: "#3e5ed8", "primary-fg": "#fcfcfc", secondary: "#eff0f5", "secondary-fg": "#1d2433", accent: "#e6763c", bg: "#ffffff", fg: "#161b26", muted: "#f4f5f7", "muted-fg": "#6c7180", surface: "#fafafb", border: "#e3e5e9" },
+    light: { primary: "#3e5ed8", "primary-fg": "#fcfcfc", secondary: "#eff0f5", "secondary-fg": "#1d2433", accent: "#e6763c", bg: "#ffffff", fg: "#161b26", muted: "#f4f5f7", "muted-fg": "#5f6571", surface: "#fafafb", border: "#e3e5e9" },
     dark: { primary: "#7f97f5", "primary-fg": "#0b0f17", secondary: "#262b36", "secondary-fg": "#f0f0f0", accent: "#e6763c", bg: "#0e121b", fg: "#f2f2f2", muted: "#1c212c", "muted-fg": "#a7abb6", surface: "#161a24", border: "#303541" },
   },
   typography: { sans: "ui-sans-serif, system-ui, sans-serif", serif: "ui-serif, Georgia, serif", mono: "ui-monospace, SFMono-Regular, Menlo, monospace", heading: "sans", headingWeight: 600, baseSize: 16 },
@@ -133,4 +133,4 @@ export function contrastRatio(a: string, b: string): number {
   return (x! + 0.05) / (y! + 0.05);
 }
 /** Foreground/background pairs the theme panel checks (text pairs need 4.5:1). */
-export const CONTRAST_PAIRS: Array<[ThemeColorToken, ThemeColorToken]> = [["fg", "bg"], ["muted-fg", "bg"], ["fg", "surface"], ["primary-fg", "primary"], ["secondary-fg", "secondary"]];
+export const CONTRAST_PAIRS: Array<[ThemeColorToken, ThemeColorToken]> = [["fg", "bg"], ["muted-fg", "bg"], ["muted-fg", "muted"], ["fg", "surface"], ["primary-fg", "primary"], ["secondary-fg", "secondary"]];

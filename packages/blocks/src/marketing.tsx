@@ -536,7 +536,7 @@ export const CTA = defineComponent<CTAProps>({
       <div className={cn("flex flex-col gap-6", layout === "inline" ? "md:flex-row md:items-center md:justify-between" : "items-center text-center")}>
         <div className={cn("flex flex-col gap-3", layout === "centered" && "max-w-pk-sm items-center")}>
           <h2 className="font-pk-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h2>
-          {body ? <p className="text-lg opacity-85">{body}</p> : null}
+          {body ? <p className="text-lg">{body}</p> : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-3">
           <Cta cta={primary} size="lg" puck={puck} variant={background === "primary" ? "secondary" : "primary"} />
@@ -607,9 +607,9 @@ export const LogoCloud = defineComponent<LogoCloudProps>({
       {title ? <p className="mb-8 text-center text-sm font-medium text-pk-muted-fg">{title}</p> : null}
       <ul className={cn(rcols, "items-center gap-x-8 gap-y-6")} style={rvars("pk-c", columns) as CSSProperties}>
         {logos.map((l, i) => (
-          <li key={i} className={cn("flex h-12 items-center justify-center", grayscale && "opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0")}>
+          <li key={i} className={cn("flex h-12 items-center justify-center", grayscale && "grayscale transition hover:grayscale-0")}>
             <TextLink puck={puck} link={l.link} className="flex h-full items-center">
-              {l.image?.src ? <Media puck={puck} image={{ ...l.image, alt: l.image.alt || l.name }} className="max-h-10 w-auto object-contain" /> : <span className="font-pk-heading text-xl font-bold tracking-tight text-pk-muted-fg">{l.name}</span>}
+              {l.image?.src ? <Media puck={puck} image={{ ...l.image, alt: l.image.alt || l.name }} className={cn("max-h-10 w-auto object-contain", grayscale && "opacity-70 transition hover:opacity-100")} /> : <span className="font-pk-heading text-xl font-bold tracking-tight text-pk-muted-fg">{l.name}</span> /* text logos keep full contrast (axe) */}
             </TextLink>
           </li>
         ))}

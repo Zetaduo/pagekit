@@ -20,6 +20,8 @@
   --pagekit-ui-text-tertiary: #6b7480; /* 4.74:1 on panel */
   /* accent = selection/focus/toggles/drop zones; primary = main action buttons */
   --pagekit-ui-accent: #646bf0;
+  --pagekit-ui-accent-text: #5359e6; /* accent as text: 5.3:1 on panel (axe) */
+  --pagekit-ui-accent-strong: #5359e6; /* filled accent buttons: on-accent 5.3:1 */
   --pagekit-ui-accent-soft: #eef0fe;
   --pagekit-ui-on-accent: #ffffff;
   --pagekit-ui-primary: #111318;
@@ -93,11 +95,14 @@
   --pagekit-ui-text-secondary: #c4b8ac;
   --pagekit-ui-text-tertiary: #8c847b;
   --pagekit-ui-accent: #8b92ff;
+  --pagekit-ui-accent-text: #8b92ff;
+  --pagekit-ui-accent-strong: #8b92ff;
   --pagekit-ui-accent-soft: #23253f;
   --pagekit-ui-on-accent: #0a0a0a;
   --pagekit-ui-primary: #f1e2d4;
   --pagekit-ui-on-primary: #141414;
   --pagekit-ui-danger: #f0645a; /* light #d92d20 is 3.8:1 on the dark panel */
+  --pagekit-ui-success: #3fbf8a; /* light #12805c is 3.4:1 on the dark panel */
   --pagekit-ui-backdrop: rgb(0 0 0 / 0.6);
   --pagekit-ui-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.5);
 }
@@ -115,6 +120,8 @@
   --color-ui-secondary: var(--pagekit-ui-text-secondary);
   --color-ui-tertiary: var(--pagekit-ui-text-tertiary);
   --color-ui-accent: var(--pagekit-ui-accent);
+  --color-ui-accent-text: var(--pagekit-ui-accent-text);
+  --color-ui-accent-strong: var(--pagekit-ui-accent-strong);
   --color-ui-accent-soft: var(--pagekit-ui-accent-soft);
   --color-ui-on-accent: var(--pagekit-ui-on-accent);
   --color-ui-primary: var(--pagekit-ui-primary);

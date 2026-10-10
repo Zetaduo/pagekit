@@ -69,6 +69,8 @@ test("blocks inside Puck's iframe are styled via the pageRoot wrapper + syncHost
   const h = frame.locator("h2", { hasText: "Hello from pagekit" });
   await expect(h).toBeVisible({ timeout: 20_000 });
   await expect(frame.locator(".pagekit__root[data-pk-root]")).toBeAttached();
+  // syncHostStyles copies stylesheets into the iframe asynchronously: wait until block CSS has landed.
+  await expect.poll(() => h.evaluate((el) => getComputedStyle(el).fontWeight), { timeout: 10_000 }).toBe("600");
   const cs = await h.evaluate((el) => { const s = getComputedStyle(el); return { color: s.color, weight: s.fontWeight, margin: s.marginTop }; });
   // Our utilities beat the host's LAYERED `h2 { color:red; font-weight:300; margin:20px }`.
   expect(cs.color).toBe(await tokenColor(frame.locator(".pagekit__root[data-pk-root]"), "--pagekit-color-fg"));

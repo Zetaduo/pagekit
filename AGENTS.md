@@ -70,6 +70,7 @@ bun run typecheck              # turbo run typecheck (tsc --noEmit per package)
 bun run test                   # turbo run test (vitest run per package)
 bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root + token defaults present (after build)
 bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src
+bun run check:contrast        # WCAG AA for --pagekit-ui-* text/border pairs (light + dark)
 bun run check:pack             # publish dry-run on a temp copy (changeset version, bun install, bun pm pack, npm publish --dry-run, turbo prune)
 bun run test:e2e               # Playwright CSS-scoping E2E (CI installs chromium; locally PW_CHROME=/usr/bin/google-chrome works)
 bun run changeset              # add a changeset
@@ -149,6 +150,14 @@ blocks/<kebab-folder>/
 - Editor kits need the field preset: `createPagekit({ presets: [defaultFields, basicBlocks], root: pageRoot })`. Render-only kits can skip the field UIs with `unknownFieldTypes: "ignore"`.
 - Host components are injected through render metadata: `<Render metadata={{ components: { Image, Link } }}>` (e.g. `next/image`, router links). Never import a framework in blocks.
 - Field UIs use only `--pagekit-ui-*` utilities (DESIGN.md §6) and portal popovers into `ctx.portalContainer` via `Popover` (inline fallback when there is no container; never `document.body`).
+
+## Field UI notes (Phase 3b)
+
+- Every Puck field type renders through `@pagekit/fields` built-ins (wired by `createFieldTypesPlugin`). Don't style Puck's default field DOM; change the built-in component. New controls follow DESIGN.md §6 via `controlClass` (+ `editableClass` only on `input`/`textarea`: `:read-only` matches buttons too).
+- Labels: `field.label ?? humanize(propName)`. Validation rules live in `metadata.pagekit` (`required`, `pattern`, `maxLength`, `min`, `max`, `description`, `unit`, `disabled`).
+- Nested fields render through Puck's public `AutoField`, which replaces `id` and drops `name`: pass paths via `FieldNameProvider`, errors via `FieldErrorsProvider`. Built-ins never import Puck (array/object get a renderer from `SubFieldProvider`).
+- CSS that targets Puck's hashed classes goes in `packages/editor/src/chrome.css` (unlayered, prefix-matched `[class*="_Name_"]`). Anything Puck portals into the iframe outside our tree must bring its own `.pagekit__root` wrapper.
+- `bun run check:contrast` must pass after any token change. Field-state baselines: `apps/catalogue/e2e/field-states.visual.spec.ts` (CI writes missing ones; commit the artifact).
 
 ## Editor notes (Phase 3)
 

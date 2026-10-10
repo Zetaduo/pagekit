@@ -28,7 +28,8 @@
   "dependencies": {
     "@pagekit/core": "workspace:^",
     "@pagekit/persistence": "workspace:^",
-    "lucide-react": "^1.55.0"
+    "lucide-react": "^1.55.0",
+    "@pagekit/fields": "workspace:^"
   },
   "peerDependencies": {
     "@puckeditor/core": "catalog:",

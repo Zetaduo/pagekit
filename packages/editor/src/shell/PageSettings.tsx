@@ -1,6 +1,7 @@
 "use client";
 import { AutoField, FieldLabel, type Field } from "@puckeditor/core";
 import type { PageMeta } from "@pagekit/core";
+import { FieldErrorsProvider, FieldNameProvider } from "@pagekit/fields";
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
 
@@ -23,7 +24,7 @@ export function validateMetaField(f: any, value: unknown): "required" | "pattern
  * AutoField, bound to the controller's envelope `meta`. Saved with drafts (separate from Puck data).
  */
 export function PageSettings() {
-  const { kit, controller, strings: t } = useEditor();
+  const { kit, controller, strings: t, fieldUI } = useEditor();
   const s = useControllerState(controller);
   const fields: Record<string, any> = Object.keys(kit.pageMeta.fields).length ? { ...DEFAULT_FIELDS, ...kit.pageMeta.fields } : DEFAULT_FIELDS;
   if (!controller || !s.meta) return <p className="p-4 text-ui-body text-ui-tertiary">{t["pagekit.load.loading"]}</p>;
@@ -33,12 +34,28 @@ export function PageSettings() {
       {Object.entries(fields).map(([name, f]) => {
         const value = meta[name] ?? kit.pageMeta.defaults[name];
         const err = validateMetaField(f, value);
+        const msg = err ? (err === "required" ? t["pagekit.field.required"] : t["pagekit.field.pattern"]) : null;
+        const id = `pk-meta-${name}`;
+        const onChange = (v: unknown) => controller.setMeta({ [name]: v } as Partial<PageMeta>);
+        if (fieldUI === "pagekit") {
+          // Our field UI renders label, description and the (localised) error itself.
+          return (
+            <div key={name} data-pk-meta-field={name}>
+              {/* Puck's public AutoField swaps in its own id and drops `name`, so pass both via context. */}
+              <FieldErrorsProvider value={{ "*": msg }}>
+                <FieldNameProvider value={name}>
+                  <AutoField field={f as Field} value={value} id={id} onChange={onChange} />
+                </FieldNameProvider>
+              </FieldErrorsProvider>
+            </div>
+          );
+        }
         return (
           <div key={name} data-pk-meta-field={name}>
             <FieldLabel label={f.label ?? name} el="div">
-              <AutoField field={f as Field} value={value} id={`pk-meta-${name}`} onChange={(v: unknown) => controller.setMeta({ [name]: v } as Partial<PageMeta>)} />
+              <AutoField field={f as Field} value={value} id={id} onChange={onChange} />
             </FieldLabel>
-            {err ? <p role="alert" className="mt-1 text-ui-helper text-ui-danger">{err === "required" ? t["pagekit.field.required"] : t["pagekit.field.pattern"]}</p> : null}
+            {msg ? <p role="alert" className="mt-1 text-ui-helper text-ui-danger">{msg}</p> : null}
             {f.metadata?.pagekit?.description ? <p className="mt-1 text-ui-helper text-ui-tertiary">{f.metadata.pagekit.description}</p> : null}
           </div>
         );

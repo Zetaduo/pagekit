@@ -36,6 +36,8 @@ export interface EditorContextValue {
   permissions: EditorPermissions;
   slots: EditorSlots;
   onExit?: (() => void) | undefined;
+  theme: "light" | "dark";
+  fieldUI: "pagekit" | "puck";
 }
 
 const EditorContext = createContext<EditorContextValue | null>(null);
@@ -46,6 +48,9 @@ export function useEditor(): EditorContextValue {
   if (!v) throw new Error("pagekit: editor components must render inside <PageEditor>");
   return v;
 }
+
+/** Theme outside the hook's strictness: overrides rendered by Puck (action bar, labels) may mount early. */
+export const useEditorTheme = (): "light" | "dark" => useContext(EditorContext)?.theme ?? "light";
 
 /** Transport capabilities handed to field UIs (`ctx.transport`): page picker + uploads. */
 const FieldTransportContext = createContext<FieldTransport | undefined>(undefined);

@@ -4,6 +4,7 @@ import { PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageMeta }
 import type { Transport } from "@pagekit/persistence";
 import { useMemo, useRef, type ReactNode } from "react";
 import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
+import { createChromePlugin } from "./chrome";
 import { createFieldTypesPlugin } from "./field-types";
 import { useControllerState, usePersistenceController } from "./persistence/hooks";
 import { PagekitPortalProvider } from "./portal";
@@ -39,6 +40,8 @@ export interface PageEditorProps {
   /** Called with Puck data on every change (in addition to autosave). */
   onChange?: (data: Data) => void;
   plugins?: Plugin[];
+  /** "pagekit" (default): our UI for every field type + chrome overrides. "puck": Puck's default field UIs. */
+  fieldUI?: "pagekit" | "puck";
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
   iframe?: boolean;
   className?: string;
@@ -64,7 +67,16 @@ export function PageEditor(props: PageEditorProps) {
   );
   const state = useControllerState(controller);
   // Native custom field types need editor-only React context, so the editor (not core) adds this plugin.
-  const plugins = useMemo(() => [createFieldTypesPlugin(kit.fields), ...kit.plugins, ...(props.plugins ?? [])], [kit, props.plugins]);
+  const fieldUI = props.fieldUI ?? "pagekit";
+  const plugins = useMemo(
+    () => [
+      createFieldTypesPlugin(kit.fields, { builtins: fieldUI === "pagekit" }),
+      ...(fieldUI === "pagekit" && props.layout !== "puck" ? [createChromePlugin()] : []),
+      ...kit.plugins,
+      ...(props.plugins ?? []),
+    ],
+    [kit, props.plugins, fieldUI, props.layout],
+  );
   const fieldTransport = useMemo<FieldTransport | undefined>(() => {
     if (!transport) return undefined;
     const t: FieldTransport = {};
@@ -121,7 +133,7 @@ export function PageEditor(props: PageEditorProps) {
   return (
     <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
-        <EditorProvider value={{ kit, controller, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit }}>
+        <EditorProvider value={{ kit, controller, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI }}>
           <FieldTransportProvider value={fieldTransport}>
             <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
           </FieldTransportProvider>

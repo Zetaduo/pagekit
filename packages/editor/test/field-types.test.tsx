@@ -62,6 +62,10 @@ describe("native custom field types via overrides.fieldTypes", () => {
     expect(f.type).toBe("custom");
     expect(f.tone).toBe("cool");
     expect(typeof f.render).toBe("function");
-    expect(createFieldTypesPlugin(registry).overrides?.fieldTypes).toEqual({});
+    expect(createFieldTypesPlugin(registry, { builtins: false }).overrides?.fieldTypes).toEqual({});
+    // Default: every Puck built-in + the custom frame are replaced.
+    expect(Object.keys(createFieldTypesPlugin(registry).overrides?.fieldTypes ?? {}).sort()).toEqual(
+      ["array", "custom", "external", "number", "object", "radio", "richtext", "select", "text", "textarea"],
+    );
   });
 });

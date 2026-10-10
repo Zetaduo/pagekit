@@ -11,7 +11,14 @@ export interface Transport {
   publish(id: string, input: { data?: Data; meta?: Partial<PageMeta>; revision: number }): Promise<{ revision: number; publishedAt: string }>;
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
   create?(input: NewPage): Promise<PageEnvelope>;
-  uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
+  uploadAsset?(file: File): Promise<AssetResult>;
+}
+
+export interface AssetResult { src: string; width?: number; height?: number; alt?: string }
+
+/** Where uploaded assets go (server side or in-process). The reference HTTP protocol exposes it as `POST /assets`. */
+export interface AssetStore {
+  upload(file: File): Promise<AssetResult>;
 }
 
 /** What a backend needs, server side or in-process (roadmap §11.3). */

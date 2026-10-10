@@ -1,3 +1,5 @@
+import { inlineAssetStore } from "./assets";
+import type { AssetStore } from "./contracts";
 import type { PageEnvelope } from "@pagekit/core";
 import type { NewPage, Storage, Transport } from "./contracts";
 import { ConflictError, NotFoundError } from "./errors";
@@ -66,8 +68,9 @@ export function memoryStorage(seed: PageEnvelope[] = []): Storage {
 }
 
 /** In-process Transport backed by any Storage (no HTTP). */
-export function transportFromStorage(storage: Storage): Transport {
+export function transportFromStorage(storage: Storage, opts: { assets?: AssetStore } = {}): Transport {
   return {
+    ...(opts.assets ? { uploadAsset: (file: File) => opts.assets!.upload(file) } : {}),
     async load(id) {
       const p = await storage.get(id);
       if (!p) throw new NotFoundError(`Page "${id}" not found`);
@@ -89,6 +92,8 @@ export function transportFromStorage(storage: Storage): Transport {
 }
 
 /** Zero-backend Transport (memory). */
-export function memoryTransport(seed?: PageEnvelope[]): Transport {
-  return transportFromStorage(memoryStorage(seed));
+/** Uploads are stored inline (data URLs) unless `assets` is given; pass `assets: null` to disable uploads. */
+export function memoryTransport(seed?: PageEnvelope[], opts: { assets?: AssetStore | null } = {}): Transport {
+  const assets = opts.assets === undefined ? inlineAssetStore() : opts.assets;
+  return transportFromStorage(memoryStorage(seed), assets ? { assets } : {});
 }

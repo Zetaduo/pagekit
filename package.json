@@ -4,7 +4,11 @@
   "type": "module",
   "packageManager": "bun@1.4.2",
   "workspaces": {
-    "packages": ["packages/*", "apps/*", "tooling/*"],
+    "packages": [
+      "packages/*",
+      "apps/*",
+      "tooling/*"
+    ],
     "catalog": {
       "@puckeditor/core": "^0.23.0",
       "react": "^19.3.0",
@@ -29,7 +33,8 @@
       "testing": {
         "vitest": "^4.0.0",
         "jsdom": "^26.0.0",
-        "@testing-library/react": "^16.3.0"
+        "@testing-library/react": "^16.3.0",
+        "@playwright/test": "^1.56.0"
       }
     }
   },
@@ -42,7 +47,9 @@
     "check:css-scope": "bun tooling/scripts/check-css-scope.ts",
     "changeset": "changeset",
     "version-packages": "changeset version && bun install",
-    "release": "turbo run build --filter=./packages/* && bun tooling/scripts/release.ts && changeset tag"
+    "release": "turbo run build --filter=./packages/* && bun tooling/scripts/release.ts && changeset tag",
+    "test:e2e": "turbo run test:e2e",
+    "check:pack": "bun tooling/scripts/check-pack.ts"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

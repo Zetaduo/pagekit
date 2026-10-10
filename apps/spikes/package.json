@@ -1,0 +1,35 @@
+{
+  "name": "@pagekit/spikes",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Phase 0 spikes (not published): directive preservation, RSC import graph, legacy shell compile, CSS scoping E2E.",
+  "scripts": {
+    "typecheck": "bun scripts/sync-legacy-shell.ts && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.legacy.json",
+    "test": "vitest run",
+    "test:e2e": "vite build --config e2e/vite.config.ts && playwright test -c e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@pagekit/blocks": "workspace:*",
+    "@pagekit/core": "workspace:*",
+    "@pagekit/editor": "workspace:*",
+    "@pagekit/fields": "workspace:*",
+    "@pagekit/persistence": "workspace:*",
+    "@pagekit/render": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "lucide-react": "^1.55.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@pagekit/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:testing",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:testing"
+  }
+}

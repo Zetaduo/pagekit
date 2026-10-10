@@ -7,14 +7,14 @@ criteria and estimates; this page is the overview and the order of work.
 ## 0. Blocker for the first publish (v0.0.1)
 | # | Item | Estimate |
 |---|---|---|
-| [#14](https://github.com/Zetaduo/pagekit/issues/14) | **Rename npm packages.** The `@pagekit` scope exists on npm (registered, empty), so we can't use it. Recommendation: `@pagekitjs/*` (free) + `create-pagekit` (free). Reserve `@zetaduo` too. Don't count on the unscoped `pagekit` name, which npm will likely reject as too similar to `page-kit`: publish the umbrella as `@pagekitjs/kit`, or drop it. | 0.5–1 d |
+| [#14](https://github.com/Zetaduo/pagekit/issues/14) | **Rename npm packages.** Done in [#39](https://github.com/Zetaduo/pagekit/pull/39): every package is now `@pagekitjs/*` (the `pagekitjs` npm org exists), the umbrella is `@pagekitjs/kit`, `create-pagekit` stays unscoped and the CLI bin stays `pagekit`. The `@pagekit` scope was taken. | done |
 
 ### npm availability (checked 2026-10-10 via `registry.npmjs.org/-/org/<scope>/package` and package 404s)
 | Name | Status |
 |---|---|
 | `@pagekit` | taken (scope exists) |
 | `@zetaduo`, `@pagekitjs`, `@pagekit-ui`, `@usepagekit`, `@pagekithq` | free |
-| `pagekit` | no package, but probably blocked by the punctuation-similarity rule (`page-kit` exists) |
+| `pagekit` (unscoped) | no package, but probably blocked by the punctuation-similarity rule (`page-kit` exists) |
 | `create-pagekit`, `pagekit-cli`, `pagekitjs` | free |
 
 Collision risk: `@arovi/pagekit-*` (a "Pagekit content API" client) and the PHP Pagekit CMS share the brand name.
@@ -38,7 +38,17 @@ Collision risk: `@arovi/pagekit-*` (a "Pagekit content API" client) and the PHP 
 | ↳ [#23](https://github.com/Zetaduo/pagekit/issues/23) | Switch image fields to the modal; deprecate `uploadAsset` | #21, #22 | 1–2 d |
 | [#36](https://github.com/Zetaduo/pagekit/issues/36) | Link providers (host CMS categorized links + manual URL) | none | 2–3 d |
 | [#29](https://github.com/Zetaduo/pagekit/issues/29) | Rich-text field. Recommendation: **Tiptap 3**, already a Puck dependency; JSON storage, static server render | #22 (images), #36 (links) | 4–5 d |
-| [#25](https://github.com/Zetaduo/pagekit/issues/25) | Fields redesign toward a visual-editor look (spec first, then implementation) | #24 | 1 d spec + 4–6 d |
+| [#25](https://github.com/Zetaduo/pagekit/issues/25) | Fields redesign toward a visual-editor inspector (spec first, then implementation). Direction updated, see below | #24 | 1 d spec + 4–6 d |
+
+### #25 direction (updated by Steve; supersedes the Magicweb notes)
+The primary references are Steve's dark inspector (`docs/design/inspiration/fields-v2/01-steve-reference-dark-inspector.png`) and the SlothUI page builder (`docs/design/inspiration/fields-v2/02-slothui-page-builder.jpg`). Magicweb is only a loose field reference: **don't** adopt its black tab bar or its white sections.
+- Collapsible caret sections (Selector, Size, Layout, Spacing, Text, Position, Effects) and a block title row with a ⋯ menu.
+- Compact label-left rows and paired inputs (X/Y, W/H, Min/Max W) with small muted labels.
+- Icon segmented controls (alignment, overflow) and a text segmented control for Display (Block/Flex/Grid/None) with a filled active cell.
+- A new nested box-model spacing editor (dashed margin box around a solid padding box, values on every side, `Auto`, a center link toggle). It **replaces** the current spacing field.
+- Selector/token chips with a dropdown, and "+" add rows for effects (shadows, transitions, transforms, filters, backdrop filters).
+- Dark and light variants, a violet accent (about `#6E4BF5`, to be sampled), small muted labels.
+- Toggles, sliders and spacing are **redesigned** to match. The v0.0.1 versions aren't kept.
 
 ## 3. Blocks and motion
 | # | Item | Depends on | Estimate |
@@ -70,5 +80,5 @@ Collision risk: `@arovi/pagekit-*` (a "Pagekit content API" client) and the PHP 
 Total: roughly 45–65 developer-days (1 dev). The AI and motion epics can slip to v0.0.3 without blocking anything else.
 
 ## Notes on research
-- **Design references:** the Dribbble upload in #16 was downloaded and described. The Magicweb Dribbble shot in #25 couldn't be fetched (bot check), so Steve should attach a screenshot.
+- **Design references:** the Dribbble upload in #16 was downloaded and described. The Magicweb Dribbble shot in #25 couldn't be fetched (bot check). Steve has since given the fields-v2 references, which supersede it (see the #25 direction above).
 - **Sizes and licenses** for the rich-text bases are in #29. The motion.dev bundle strategy is in #26.

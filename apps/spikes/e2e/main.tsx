@@ -8,7 +8,7 @@ import { PageEditor, PagekitPortalProvider, usePortalContainer } from "@pagekit/
 import * as Dialog from "@radix-ui/react-dialog";
 import { createRoot } from "react-dom/client";
 
-const kit = createPagekit({ components: basicBlocks, root: pageRoot as never });
+const kit = createPagekit({ presets: [basicBlocks], root: pageRoot as never });
 
 // Classes below exist in @pagekit/editor/styles.css (they are used by the editor's own source).
 const CONTENT = "flex flex-col bg-ui-canvas text-ui-text font-ui-sans";

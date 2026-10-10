@@ -105,6 +105,7 @@
         "tsdown": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:testing",
+        "yaml": "catalog:",
       },
       "peerDependencies": {
         "@puckeditor/core": "catalog:",
@@ -135,6 +136,7 @@
         "typescript": "catalog:",
         "vite": "catalog:",
         "vitest": "catalog:testing",
+        "yaml": "catalog:",
       },
       "peerDependencies": {
         "@puckeditor/core": "catalog:",

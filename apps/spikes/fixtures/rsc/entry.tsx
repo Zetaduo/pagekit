@@ -3,5 +3,5 @@ import { createPagekit } from "@pagekit/core";
 import { PageRender, resolvePage } from "@pagekit/render";
 import { basicBlocks } from "@pagekit/blocks";
 
-export const kit = createPagekit({ components: basicBlocks });
+export const kit = createPagekit({ presets: [basicBlocks] });
 export { PageRender, resolvePage };

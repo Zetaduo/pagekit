@@ -21,6 +21,6 @@ createRoot(document.getElementById("root")!).render(
     theme={theme}
     autosave={{ debounceMs: Number(params.get("debounce") ?? 800) }}
     onExit={() => location.assign(`/view.html?page=${encodeURIComponent(pageId)}`)}
-    slots={{ headerEnd: <a href={`/view.html?page=${encodeURIComponent(pageId)}`} target="_blank" rel="noreferrer" className="px-2 text-ui-label text-ui-accent">View</a> }}
+    slots={{ headerEnd: <a href={`/view.html?page=${encodeURIComponent(pageId)}`} target="_blank" rel="noreferrer" className="px-2 text-ui-label text-ui-accent-text">View</a> }}
   />,
 );

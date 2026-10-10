@@ -21,3 +21,4 @@ apps/example-vite-hono/data/
 apps/example-next/.data/
 apps/example-next/.next/
 apps/example-next/*.tsbuildinfo
+.template-check/

@@ -236,6 +236,16 @@
         "react": "^18.2.0 || ^19.0.0",
       },
     },
+    "packages/create-pagekit": {
+      "name": "create-pagekit",
+      "version": "0.0.0",
+      "bin": {
+        "create-pagekit": "./index.mjs",
+      },
+      "devDependencies": {
+        "vitest": "catalog:testing",
+      },
+    },
     "packages/editor": {
       "name": "@pagekit/editor",
       "version": "0.0.0",
@@ -1287,6 +1297,8 @@
     "commander": ["commander@10.0.1", "", {}, "sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug=="],
 
     "convert-source-map": ["convert-source-map@2.0.0", "", {}, "sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg=="],
+
+    "create-pagekit": ["create-pagekit@workspace:packages/create-pagekit"],
 
     "css.escape": ["css.escape@1.5.1", "", {}, "sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg=="],
 

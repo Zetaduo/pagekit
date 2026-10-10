@@ -1,6 +1,6 @@
 {
   "name": "@pagekitjs/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Isomorphic core for pagekit: component/field definitions, manifest schema and compiler, kit factory.",
   "license": "MIT",
   "type": "module",

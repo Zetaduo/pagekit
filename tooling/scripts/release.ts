@@ -1,6 +1,7 @@
 // Release: bun pm pack (rewrites workspace:/catalog: ranges) → npm publish <tarball>.
 // Run AFTER `changeset version && bun install` (bun run version-packages) so bun.lock carries the new versions.
 // In GitHub Actions, npm trusted publishing (OIDC) authenticates and adds provenance automatically: no NPM_TOKEN.
+//   NPM_OTP=<code>  pass an npm 2FA one-time code for manual publishes (codes expire after ~30s; re-run to continue, published packages are skipped)
 //   --dry-run   pack + `npm publish --dry-run` (verifies tarballs, versions, tags; uploads nothing)
 import { $, Glob } from "bun";
 import { mkdir, rm } from "node:fs/promises";
@@ -28,7 +29,7 @@ for await (const manifest of new Glob("packages/*/package.json").scan()) {
   const packed = await $`tar -xzOf ${tgz} package/package.json`.text();
   if (/"(workspace|catalog):/.test(packed)) throw new Error(`${pkg.name}: packed package.json still has workspace:/catalog: ranges`);
   const tag = String(pkg.version).includes("-") ? (String(pkg.version).split("-")[1]!.split(".")[0] ?? "next") : "latest";
-  const args = [tgz, "--access", "public", "--tag", tag, ...(dry ? ["--dry-run"] : []), ...(process.env.GITHUB_ACTIONS && !dry ? ["--provenance"] : [])];
+  const args = [tgz, "--access", "public", "--tag", tag, ...(dry ? ["--dry-run"] : []), ...(process.env.GITHUB_ACTIONS && !dry ? ["--provenance"] : []), ...(process.env.NPM_OTP && !dry ? [`--otp=${process.env.NPM_OTP}`] : [])];
   await $`npm publish ${args}`.quiet();
   results.push(`${dry ? "dry " : "pub "}  ${pkg.name}@${pkg.version} --tag ${tag}`);
 }

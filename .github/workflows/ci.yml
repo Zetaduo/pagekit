@@ -22,6 +22,7 @@ jobs:
       - run: bun run build
       - run: bun run check:css-scope
       - run: bun run check:imports
+      - run: bun run check:contrast
       - run: bun run test
       - run: bun run check:pack
       - run: bunx playwright install --with-deps chromium

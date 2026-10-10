@@ -13,11 +13,11 @@
   --pagekit-ui-raised: #ffffff;
   /* borders */
   --pagekit-ui-divider: #d8dde3;
-  --pagekit-ui-border-input: #b9c1ca;
+  --pagekit-ui-border-input: #8a94a1; /* 3.07:1 on panel (WCAG 1.4.11) */
   /* text */
   --pagekit-ui-text: #161b22;
   --pagekit-ui-text-secondary: #4a5563;
-  --pagekit-ui-text-tertiary: #8a94a1;
+  --pagekit-ui-text-tertiary: #6b7480; /* 4.74:1 on panel */
   /* accent = selection/focus/toggles/drop zones; primary = main action buttons */
   --pagekit-ui-accent: #646bf0;
   --pagekit-ui-accent-soft: #eef0fe;
@@ -88,7 +88,7 @@
   --pagekit-ui-sunken: #0f0f0e;
   --pagekit-ui-raised: #1b1a17;
   --pagekit-ui-divider: #2a2a28;
-  --pagekit-ui-border-input: #3a3a37;
+  --pagekit-ui-border-input: #6b665e; /* 3.23:1 on panel */
   --pagekit-ui-text: #f1e2d4;
   --pagekit-ui-text-secondary: #c4b8ac;
   --pagekit-ui-text-tertiary: #8c847b;
@@ -97,6 +97,7 @@
   --pagekit-ui-on-accent: #0a0a0a;
   --pagekit-ui-primary: #f1e2d4;
   --pagekit-ui-on-primary: #141414;
+  --pagekit-ui-danger: #f0645a; /* light #d92d20 is 3.8:1 on the dark panel */
   --pagekit-ui-backdrop: rgb(0 0 0 / 0.6);
   --pagekit-ui-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.5);
 }

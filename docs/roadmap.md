@@ -1637,11 +1637,23 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - Recipes: `docs/recipes/` (any stack, Vite, Next, Bun, glob/require.context). The Vite recipe is live in `apps/playground` (host block `feature-list` + host field `rating`); `codegen.spec.ts` adds a block folder to the running dev server and sees it in the Insert panel (exit criterion). `bun run check:codegen` (CI) validates under Node and checks freshness under Bun.
 - **Deferred from 4:** `declare module "@pagekit/core" { interface Register }` augmentation for typed `Data` (core has no `Register` yet) → Phase 6 with versioning; Next recipe exercised end-to-end in `example-next` → Phase 5; better messages for zod union failures (currently "Invalid input" at the field path, with the right line) → Phase 7 docs/DX.
 
-### Phase 5: Persistence contracts and reference adapters (1.5 weeks)
+### Phase 5: Persistence contracts and reference adapters (1.5 weeks) — status: done (PR #7)
 - **Deliverables:**
   - `@pagekit/persistence`: envelope schema, `Transport`/`Storage`, error classes, `memoryStorage`, `transportFromStorage`, `fetchTransport`, `createRequestHandler` (Web `Request`/`Response`, `authorize` required), and `runStorageContract`/`runTransportContract`.
   - The **example apps** (private) implement them: `example-vite-hono` (Hono + SQLite/Drizzle Storage) and `example-next` (route handler + RSC page).
 - **Exit criteria:** E2E edit → autosave → publish → public page in both example apps; contract suites pass against the reference and example Storage implementations; the conflict test passes.
+- **Phase 5 notes (as built):**
+  - Contracts: `Storage` semantics are now written down on the interface (revision +1 per write, stale → `ConflictError` with no change, atomic concurrent writes, unique draft slugs, publish snapshot isolation, copies not aliases, list order `updatedAt` desc/id, search on title+slug, opaque cursor). `DraftPatch` gains `components` and `by` (→ `updatedBy`); `PageSummary` gains `publishedAt`.
+  - Schemas: `PageEnvelopeSchema`, `PageMetaSchema` (slug = lowercase segments joined by `/`), `NewPageSchema`, `DraftInputSchema`, `PublishInputSchema`, `DataSchema`, `parseOrThrow`, `isPageEnvelope` (zod; persistence now depends on zod).
+  - Errors carry `code` + `status`; `XError.is(e)` works across duplicate package copies (the editor uses it); new `ForbiddenError`, `ValidationError` (with `issues`), `errorFromStatus`.
+  - `createRequestHandler`: body validation (400 + issues), `If-Match` must agree with the body revision, `ETag`/`Location`, 405 + `Allow`, 413 (`maxBodyBytes`, default 5 MB), 500 without leaking messages (`onError`), `authorize(req, action, id)` with actions `read|write|publish|delete|upload|view` and `{ userId }` → `updatedBy`/`published.by`, `hooks.beforeSave/beforePublish/afterPublish`, and `GET {base}/published/:slug…` (nested slugs) for public reads. `fetchTransport` takes dynamic `headers()` and `credentials`; `fetchPublished()` is the public client.
+  - Reference adapters: `memoryStorage` (monotonic clock, unique slugs, safe ids next to seeds), shared helpers `listPages`, `newEnvelope`, `clock` for host adapters.
+  - Contract suites (`@pagekit/persistence/testing`): `runStorageContract` (11 cases incl. a 5-way concurrent write race) and `runTransportContract` (5 cases). Green against `memoryStorage`, `transportFromStorage`, `fetchTransport ↔ createRequestHandler`, `localStorageTransport`, the Drizzle/libSQL Storage (example-vite-hono, also through the Hono app) and the JSON-file Storage (example-next).
+  - `apps/example-vite-hono` (host code): Hono app mounting the handler at `/api`, demo bearer auth, Drizzle + libSQL Storage with conditional `UPDATE … WHERE revision = ?`, disk `AssetStore` served at `/uploads`, SSR public pages (`renderToString(<PageRender>)`), Vite SPA editor at `/edit`, Bun entry.
+  - `apps/example-next` (host code): Next 16 App Router; one catch-all route handler for the protocol, `/edit` (RSC page list + client create form), `/edit/[id]` (client `PageEditor`), `(site)/[[...slug]]` RSC public pages with `generateMetadata`; JSON-file Storage per process.
+  - E2E (shared flows in `tooling/e2e/persistence-flows.ts`, run by both apps): edit text + insert → autosave → public page still 404 → publish → public page server-rendered with the edit → later drafts don't leak; two-tab conflict → Reload / Overwrite bar → Reload shows the other version → saving resumes. Plus uploads (Hono) and route-handler auth/validation/nested slugs (Next).
+  - Editor fix found by the E2E: editing after a publish now returns the status to "Draft saved" instead of staying on "Published".
+- **Deferred from 5:** `Storage.history` / revisions list → Phase 6 (with versioning); kit-aware prop validation in the handler (`kit` option, field `value` schemas) and migrate-on-read → Phase 6; Express example (D.3) → docs only; the double `.pagekit__root` wrapper on public pages (PageRender wrapper + root preset) → Phase 7 cleanup.
 
 ### Phase 6: Versioning and migrations (1 week)
 - **Deliverables:** envelope versioning, `migratePage`, per-component migrations, `pagekit migrate --dry-run` (runs against any `Storage`), `MissingComponent` handling, and a legacy importer with fixtures.
@@ -1820,6 +1832,8 @@ These live in docs and the private `apps/example-*` workspaces. They show how a 
 
 ### D.1 Hono backend: implement `Storage`, mount the generic handler
 
+> Working code: `apps/example-vite-hono` (`server/storage.ts`, `server/app.tsx`).
+
 ```ts
 // your-api/src/pagekit-storage.ts  (Drizzle + Postgres, your schema)
 import type { Storage } from "@pagekit/persistence";
@@ -1857,6 +1871,8 @@ export default app;
 Alternative: keep your existing Hono routes and write a custom `Transport` in the frontend that calls them. In that case you don't need `createRequestHandler` at all.
 
 ### D.2 Next.js App Router: route handler + RSC public page
+
+> Working code: `apps/example-next` (`app/api/pagekit/[...path]/route.ts`, `app/(site)/[[...slug]]/page.tsx`).
 
 ```ts
 // app/api/pages/[...path]/route.ts

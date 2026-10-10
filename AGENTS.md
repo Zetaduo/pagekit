@@ -152,6 +152,14 @@ blocks/<kebab-folder>/
 - Host components are injected through render metadata: `<Render metadata={{ components: { Image, Link } }}>` (e.g. `next/image`, router links). Never import a framework in blocks.
 - Field UIs use only `--pagekit-ui-*` utilities (DESIGN.md §6) and portal popovers into `ctx.portalContainer` via `Popover` (inline fallback when there is no container; never `document.body`).
 
+## Persistence notes (Phase 5)
+
+- Storage semantics live on the `Storage` interface docs and in `runStorageContract`; change both together. Every adapter (reference or example) must run the contract suites in its tests.
+- Check errors with `ConflictError.is(e)` etc., not `instanceof` (duplicate package copies in host apps).
+- `apps/example-*` are HOST code: Hono, Next, Drizzle, libSQL imports are fine there and never in `packages/`. They are private and not published.
+- Both example apps run the shared E2E flows in `tooling/e2e/persistence-flows.ts`; extend the flows there, not per app.
+- example-next: `typecheck` runs `next typegen` first; `next-env.d.ts` is committed.
+
 ## Discovery notes (Phase 4)
 
 - Codegen is the default discovery path; recipes in `docs/recipes/` are host code. Never add a bundler/framework plugin package.

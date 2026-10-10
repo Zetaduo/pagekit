@@ -263,3 +263,8 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
+
+## Theme notes (Phase 6c)
+- The site theme is data (`Theme`, Zod + JSON Schema in `@pagekit/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.
+- It reaches blocks through render metadata (`pagekitTheme`), only through `PageRender siteTheme` / the editor. Blocks keep using `pk-*` utilities and `--pagekit-*` variables. Don't read the theme object in blocks.
+- New tokens: add them to the schema, `themeVars`, `tooling/tokens/tokens.css` (defaults), `theme.css` (utility map) and `docs/reference/theme.md` together.

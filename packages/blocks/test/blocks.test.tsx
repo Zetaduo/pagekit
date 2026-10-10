@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { iconNames } from "lucide-react/dynamic.mjs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createPagekit, type Data } from "@pagekit/core";
@@ -21,14 +22,16 @@ const html = async (content: unknown[], metadata?: Record<string, unknown>) => {
 
 describe("basicBlocks", () => {
   it("contains the Phase 2 block set with categories and icons", () => {
-    expect(names).toEqual(["Section", "Box", "Flex", "Grid", "Multicolumn", "Spacer", "Divider", "Heading", "Text", "Paragraph", "Quote", "List", "Button", "ButtonGroup", "Image", "Video", "Gallery", "Icon"]);
+    expect(names).toEqual(["Section", "Box", "Flex", "Grid", "Multicolumn", "Spacer", "Divider", "Heading", "Text", "Paragraph", "Quote", "List", "Button", "ButtonGroup", "Image", "Video", "Gallery", "Icon",
+      "Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"]);
     for (const name of names) {
       const meta = kit.meta(name)!;
       expect(meta.icon, name).toBeTruthy();
-      expect(["layout", "typography", "actions", "media"]).toContain(meta.category);
+      expect((iconNames as readonly string[]).includes(meta.icon!), `${name} icon ${meta.icon}`).toBe(true);
+      expect(["layout", "typography", "actions", "media", "marketing"]).toContain(meta.category);
     }
-    expect(Object.keys(kit.categories)).toEqual(["layout", "typography", "actions", "media"]);
-    expect(BLOCK_FIELD_TYPES).toEqual(["image", "link", "icon"]);
+    expect(Object.keys(kit.categories)).toEqual(["layout", "typography", "actions", "media", "marketing"]);
+    expect(BLOCK_FIELD_TYPES).toEqual(["image", "link", "icon", "responsive", "gradient"]);
   });
 
   it.each(names)("%s renders on the server with its default props and tags data-pk", async (name) => {

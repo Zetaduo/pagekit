@@ -1,4 +1,4 @@
-import { defineComponent } from "@pagekit/core";
+import { defineComponent, focalPosition } from "@pagekit/core";
 import { IconGlyph } from "./IconGlyph";
 import { VideoEmbed } from "./VideoEmbed";
 import { cn, injected, opts, toggle, type ImageValue } from "./util";
@@ -19,7 +19,7 @@ function Img({ image, className, puck }: { image: ImageValue | null | undefined;
     return <div className={cn("flex min-h-40 items-center justify-center bg-pk-muted text-sm text-pk-muted-fg", className)}>No image</div>;
   }
   const { Image } = injected(puck);
-  const p = { src: image.src, alt: image.alt ?? "", className, ...(image.width ? { width: image.width } : {}), ...(image.height ? { height: image.height } : {}) };
+  const p = { src: image.src, alt: image.alt ?? "", className, style: { objectPosition: focalPosition(image.focal) }, ...(image.width ? { width: image.width } : {}), ...(image.height ? { height: image.height } : {}) };
   return Image ? <Image {...p} /> : <img {...p} loading="lazy" decoding="async" />;
 }
 

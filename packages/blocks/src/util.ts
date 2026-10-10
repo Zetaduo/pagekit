@@ -32,9 +32,29 @@ export const gapClass: Record<Size, string> = { none: "gap-0", sm: "gap-2", md: 
 export const toggle = (label: string) =>
   ({ type: "radio" as const, label, options: [{ label: "On", value: true }, { label: "Off", value: false }] });
 
-/** Values of the @pagekit/fields `image` / `link` field types (blocks only need the shapes). */
-export interface ImageValue { src: string; alt?: string; width?: number; height?: number }
-export interface LinkValue { href: string; target?: "_self" | "_blank" }
+/** Values of the @pagekit/fields `image` / `link` field types (shapes live in @pagekit/core). */
+export type { MediaValue as ImageValue, LinkValue } from "@pagekit/core";
+import type { Responsive } from "@pagekit/core";
+
+/**
+ * Responsive CSS variables for a value: `--{n}` plus `--{n}-sm|md|lg`. Unset breakpoints are written as `initial`
+ * (guaranteed-invalid) so a nested block never inherits its ancestor's override and `var(…, fallback)` cascades
+ * mobile-first. Pair with the literal `rcols` / similar classes below.
+ */
+export function rvars<V>(n: string, v: V | Responsive<V> | null | undefined, map: (x: V) => string = String): Record<string, string> {
+  if (v === undefined || v === null) return {};
+  const r = (typeof v === "object" && "base" in (v as object) ? v : { base: v }) as Responsive<V>;
+  const out: Record<string, string> = { [`--${n}`]: map(r.base) };
+  for (const bp of ["sm", "md", "lg"] as const) out[`--${n}-${bp}`] = r[bp] === undefined ? "initial" : map(r[bp]!);
+  return out;
+}
+/** Grid columns driven by `rvars("pk-c", columns)`. */
+export const rcols =
+  "grid grid-cols-[repeat(var(--pk-c,1),minmax(0,1fr))] sm:grid-cols-[repeat(var(--pk-c-sm,var(--pk-c,1)),minmax(0,1fr))] md:grid-cols-[repeat(var(--pk-c-md,var(--pk-c-sm,var(--pk-c,1))),minmax(0,1fr))] lg:grid-cols-[repeat(var(--pk-c-lg,var(--pk-c-md,var(--pk-c-sm,var(--pk-c,1)))),minmax(0,1fr))]";
+/** `responsive` field config wrapping a select. */
+export const responsiveSelect = (label: string, options: { label: string; value: unknown }[]) =>
+  ({ type: "responsive", label, field: { type: "select", options } }) as never;
+export const columnOptions = [1, 2, 3, 4, 5, 6].map((n) => ({ label: String(n), value: n }));
 
 /** Host-injected components (e.g. next/image) via `<Render metadata={{ components: { Image } }}>`. */
 export interface InjectedComponents {

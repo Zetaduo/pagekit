@@ -2,7 +2,7 @@ name: CI
 on:
   pull_request: {}
   push:
-    branches: [main]
+    branches: [main, v0.2.0]
 env:
   NEXT_TELEMETRY_DISABLED: "1"
 

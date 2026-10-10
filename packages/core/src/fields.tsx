@@ -112,6 +112,8 @@ export function createFieldRegistry(defs: readonly AnyFieldDef[] = [], opts: { m
       return {
         ...out,
         type: "custom",
+        /** Original pagekit type, so validation/AI can find the definition after fallback compilation. */
+        pagekitType: type,
         render: (p: { field: Record<string, unknown>; name: string; id: string; value: unknown; onChange: (v: unknown) => void; readOnly?: boolean }): ReactElement => (
           <Render {...p} value={p.value ?? def.defaultValue} field={{ ...p.field, type }} ctx={ctx()} />
         ),

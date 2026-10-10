@@ -1,7 +1,7 @@
 import { inlineAssetStore } from "./assets";
 import type { AssetStore } from "./contracts";
 import type { PageEnvelope } from "@pagekit/core";
-import type { NewPage, PageSummary, Storage, Transport } from "./contracts";
+import type { NewPage, PageSummary, RevisionInfo, RevisionSnapshot, Storage, Transport } from "./contracts";
 import { ConflictError, NotFoundError } from "./errors";
 
 export const PUCK_VERSION = "0.23.0";
@@ -40,9 +40,37 @@ export function newEnvelope(id: string, input: NewPage, at: string): PageEnvelop
   };
 }
 
+/** Snapshot an envelope as a history entry. */
+export function snapshotOf(p: PageEnvelope, kind: RevisionInfo["kind"], by?: string): RevisionSnapshot {
+  return { revision: p.revision, kind, at: p.updatedAt, ...(by ? { by } : {}), title: p.meta.title, data: clone(p.draft), meta: clone(p.meta), components: { ...p.components } };
+}
+
+/** Shared history paging for reference storages (newest first, offset cursor). */
+export function pageHistory(entries: RevisionSnapshot[], q: { cursor?: string; limit?: number } = {}): { items: RevisionInfo[]; cursor?: string } {
+  const sorted = [...entries].sort((a, b) => b.revision - a.revision);
+  const start = q.cursor ? Math.max(0, Number.parseInt(q.cursor, 10) || 0) : 0;
+  const limit = Math.min(Math.max(q.limit ?? 50, 1), 500);
+  const items = sorted.slice(start, start + limit).map(({ data: _d, meta: _m, components: _c, ...info }) => info);
+  return start + limit < sorted.length ? { items, cursor: String(start + limit) } : { items };
+}
+
+export interface MemoryStorageOptions {
+  /** Revisions kept per page (oldest pruned). Default 100; 0 disables history. */
+  historyLimit?: number;
+}
+
 /** In-memory reference Storage for tests, demos and the playground. Synchronous inside, so writes are atomic. */
-export function memoryStorage(seed: PageEnvelope[] = []): Storage {
+export function memoryStorage(seed: PageEnvelope[] = [], opts: MemoryStorageOptions = {}): Storage {
   const pages = new Map<string, PageEnvelope>(seed.map((p) => [p.id, clone(p)]));
+  const limit = opts.historyLimit ?? 100;
+  const hist = new Map<string, RevisionSnapshot[]>();
+  const record = (p: PageEnvelope, kind: RevisionInfo["kind"], by?: string) => {
+    if (!limit) return;
+    const list = hist.get(p.id) ?? [];
+    list.push(snapshotOf(p, kind, by));
+    if (list.length > limit) list.splice(0, list.length - limit);
+    hist.set(p.id, list);
+  };
   const now = clock();
   let seq = pages.size;
   const must = (id: string): PageEnvelope => {
@@ -66,6 +94,7 @@ export function memoryStorage(seed: PageEnvelope[] = []): Storage {
       do id = `page_${++seq}`; while (pages.has(id));
       const page = newEnvelope(id, input, now());
       pages.set(id, page);
+      record(page, "create");
       return clone(page);
     },
     async saveDraft(id, patch, expectedRevision) {
@@ -79,6 +108,7 @@ export function memoryStorage(seed: PageEnvelope[] = []): Storage {
         ...(patch.by ? { updatedBy: patch.by } : {}),
       };
       pages.set(id, next);
+      record(next, "draft", patch.by);
       return clone(next);
     },
     async publish(id, expectedRevision, by) {
@@ -88,15 +118,31 @@ export function memoryStorage(seed: PageEnvelope[] = []): Storage {
       const at = now();
       const next: PageEnvelope = {
         ...p, revision, updatedAt: at, ...(by ? { updatedBy: by } : {}),
-        published: { data: clone(p.draft), meta: clone(p.meta), at, revision, ...(by ? { by } : {}) },
+        published: { data: clone(p.draft), meta: clone(p.meta), at, revision, components: { ...p.components }, ...(by ? { by } : {}) },
       };
       pages.set(id, next);
+      record(next, "publish", by);
       return clone(next);
     },
     async delete(id) {
       must(id);
       pages.delete(id);
+      hist.delete(id);
     },
+    ...(limit
+      ? {
+          async history(id: string, q?: { cursor?: string; limit?: number }) {
+            must(id);
+            return pageHistory(hist.get(id) ?? [], q);
+          },
+          async getRevision(id: string, revision: number) {
+            must(id);
+            const r = (hist.get(id) ?? []).find((h) => h.revision === revision);
+            if (!r) throw new NotFoundError(`Revision ${revision} of "${id}" not found`);
+            return clone(r);
+          },
+        }
+      : {}),
   };
 }
 
@@ -109,18 +155,20 @@ export function transportFromStorage(storage: Storage, opts: { assets?: AssetSto
       if (!p) throw new NotFoundError(`Page "${id}" not found`);
       return p;
     },
-    async saveDraft(id, { data, meta, revision }) {
-      const p = await storage.saveDraft(id, meta ? { data, meta } : { data }, revision);
+    async saveDraft(id, { data, meta, revision, components }) {
+      const p = await storage.saveDraft(id, { data, ...(meta ? { meta } : {}), ...(components ? { components } : {}) }, revision);
       return { revision: p.revision, updatedAt: p.updatedAt };
     },
-    async publish(id, { data, meta, revision }) {
+    async publish(id, { data, meta, revision, components }) {
       let rev = revision;
-      if (data) rev = (await storage.saveDraft(id, meta ? { data, meta } : { data }, revision)).revision;
+      if (data) rev = (await storage.saveDraft(id, { data, ...(meta ? { meta } : {}), ...(components ? { components } : {}) }, revision)).revision;
       const p = await storage.publish(id, rev);
       return { revision: p.revision, publishedAt: p.published?.at ?? p.updatedAt };
     },
     async listPages(q) { return (await storage.list(q)).items.map(({ id, title, slug }) => ({ id, title, slug })); },
     create: (input) => storage.create(input),
+    ...(storage.history ? { history: (id: string, q?: { cursor?: string; limit?: number }) => storage.history!(id, q) } : {}),
+    ...(storage.getRevision ? { getRevision: (id: string, rev: number) => storage.getRevision!(id, rev) } : {}),
   };
 }
 

@@ -81,10 +81,27 @@ export interface Pagekit {
   migrations: Record<string, Record<number, PropsMigration>>;
   /** Compiled page settings fields (Puck field shapes) + defaults. */
   pageMeta: { fields: AnyRecord; defaults: AnyRecord };
-  /** `{ Component: { prop: fn } }` for field `serverTransform`s, applied by `resolvePage`. */
+  /**
+   * `{ Component: { path: fn } }` for field `serverTransform`s, applied by `resolvePage`. Paths reach into arrays
+   * and objects: `image`, `items[].image`, `media.poster`. `root` holds the root fields' transforms.
+   */
   serverTransforms: Record<string, Record<string, (value: unknown) => unknown>>;
   theme: { tokens: Record<string, string> };
   meta(name: string): ComponentMeta | undefined;
+}
+
+/** Walk fields (incl. nested array/object) and report `path → serverTransform` for custom types that define one. */
+function collectServerTransforms(fs: AnyRecord, reg: FieldRegistry, base: string, add: (path: string, t: (v: unknown) => unknown) => void): void {
+  for (const [k, f] of Object.entries(fs)) {
+    if (!f || typeof f !== "object") continue;
+    const path = base ? `${base}.${k}` : k;
+    if (f.type === "array") collectServerTransforms((f.arrayFields ?? f.fields ?? {}) as AnyRecord, reg, `${path}[]`, add);
+    else if (f.type === "object") collectServerTransforms((f.objectFields ?? f.fields ?? {}) as AnyRecord, reg, path, add);
+    else {
+      const t = reg.get(f.pagekitType ?? f.type)?.serverTransform;
+      if (t) add(path, t as (v: unknown) => unknown);
+    }
+  }
 }
 
 const META_KEYS = ["name", "category", "icon", "keywords", "description", "version", "migrations"] as const;
@@ -191,12 +208,13 @@ export function createPagekit(options: CreatePagekitOptions = {}): Pagekit {
     renderComponents[name] = toRenderComponent(puck) as ComponentConfig;
     versions[name] = version;
     migrations[name] = c.migrations ?? {};
+    for (const k of Object.keys(migrations[name]!)) {
+      const v = Number(k);
+      if (!Number.isInteger(v) || v < 2 || v > version) throw new Error(`pagekit: ${name}.migrations[${k}] must target a version between 2 and ${version} (the component's version)`);
+    }
     metas[name] = meta;
 
-    for (const [prop, f] of Object.entries((c.fields ?? {}) as AnyRecord)) {
-      const t = fields.get(f?.type)?.serverTransform;
-      if (t) (serverTransforms[name] ??= {})[prop] = t as (v: unknown) => unknown;
-    }
+    collectServerTransforms((c.fields ?? {}) as AnyRecord, fields, "", (path, t) => ((serverTransforms[name] ??= {})[path] = t));
     const cat = c.category ?? "other";
     byCategory.set(cat, [...(byCategory.get(cat) ?? []), name]);
   }
@@ -214,7 +232,10 @@ export function createPagekit(options: CreatePagekitOptions = {}): Pagekit {
   }
 
   let root: AnyRecord | undefined = options.root as AnyRecord | undefined;
-  if (root) root = { ...root, fields: applyFieldMode(root.fields, fields, "root", options.unknownFieldTypes) };
+  if (root) {
+    collectServerTransforms((root.fields ?? {}) as AnyRecord, fields, "", (path, t) => ((serverTransforms.root ??= {})[path] = t));
+    root = { ...root, fields: applyFieldMode(root.fields, fields, "root", options.unknownFieldTypes) };
+  }
 
   // pageMeta: validate with the manifest field schema, then compile.
   const pageMetaFields: AnyRecord = {};

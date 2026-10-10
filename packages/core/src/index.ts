@@ -35,3 +35,7 @@ export {
   type BuiltinFieldType,
 } from "./manifest";
 export { titleCase, pascalCase, template } from "./utils";
+export { migratePage, migratePageWithReport, migrateTree, findMissingComponents, dropMissingComponents, type MigrationReport, type MigrateOptions } from "./migrate";
+export { validatePage, type PropIssue, type ValidatePageOptions } from "./validate";
+export { importLegacyPage, type LegacyImportOptions, type LegacyImportResult } from "./legacy";
+export { mapNodes, eachNode, isNode, transformAtPath } from "./tree";

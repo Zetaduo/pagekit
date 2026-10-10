@@ -1,20 +1,33 @@
 import { Render, resolveAllData, transformProps, type Data } from "@puckeditor/core";
-import { PAGEKIT_SCOPE_CLASS, type Pagekit, type PageEnvelope } from "@pagekit/core";
+import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, transformAtPath, type MigrateOptions, type Pagekit, type PageEnvelope } from "@pagekit/core";
 import type { CSSProperties, ReactElement } from "react";
 
 export interface ResolvePageOptions {
   metadata?: Record<string, unknown>;
   /** Use the published snapshot instead of the draft. Defaults to true when one exists. */
   published?: boolean;
+  /**
+   * Unknown component types (a block was removed): `"drop"` (default, production) removes them; `"keep"` leaves
+   * them for a host-side placeholder. `onMissing` is called once per type (logging).
+   */
+  missing?: "drop" | "keep";
+  onMissing?: (type: string) => void;
+  /** Envelopes are migrated on read (`migratePage`) unless false. */
+  migrate?: boolean | MigrateOptions;
 }
 
 /**
  * Prepare page data for rendering (roadmap §10.1): pick draft/published, run Puck's `resolveAllData` with the
- * render config, then apply field `serverTransform`s. Migrations are added in Phase 6.
+ * render config, then apply field `serverTransform`s. Envelopes are migrated first (`migratePage`) and unknown components dropped.
  * Framework-neutral; runs on any server runtime or in the browser. Accepts an envelope or raw Puck data.
  */
 export async function resolvePage(page: PageEnvelope | Data, kit: Pagekit, opts: ResolvePageOptions = {}): Promise<Data> {
-  const data = isEnvelope(page) ? pickData(page, opts.published) : page;
+  const env = isEnvelope(page) && opts.migrate !== false ? migratePage(page, kit, typeof opts.migrate === "object" ? opts.migrate : {}) : page;
+  let data = isEnvelope(env) ? pickData(env, opts.published) : env;
+  if (opts.missing !== "keep") {
+    const onMissing = opts.onMissing ?? ((t: string) => console.warn(`pagekit: page uses unknown component "${t}"; it is not rendered`));
+    data = dropMissingComponents(data, kit.renderConfig.components, onMissing);
+  }
   const resolved = await resolveAllData(data, kit.renderConfig, opts.metadata ?? {});
   return applyServerTransforms(resolved, kit);
 }
@@ -37,9 +50,9 @@ export function applyServerTransforms(data: Data, kit: Pagekit): Data {
     entries.map(([component, props]) => [
       component,
       (p: Record<string, any>) => {
-        const next = { ...p };
-        for (const [prop, fn] of Object.entries(props)) if (prop in next && next[prop] !== undefined) next[prop] = fn(next[prop]);
-        return next;
+        let next = p;
+        for (const [path, fn] of Object.entries(props)) next = transformAtPath(next, path, fn);
+        return next === p ? { ...p } : next;
       },
     ]),
   );

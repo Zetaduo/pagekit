@@ -23,7 +23,7 @@ export const PageEnvelopeSchema = z.object({
   components: z.record(z.string(), z.number().int()),
   meta: PageMetaSchema,
   draft: DataSchema,
-  published: z.object({ data: DataSchema, meta: PageMetaSchema, at: z.string(), by: z.string().optional(), revision: z.number().int() }).optional(),
+  published: z.object({ data: DataSchema, meta: PageMetaSchema, at: z.string(), by: z.string().optional(), revision: z.number().int(), components: z.record(z.string(), z.number().int()).optional() }).optional(),
   revision: z.number().int().min(1),
   updatedAt: z.string(),
   updatedBy: z.string().optional(),

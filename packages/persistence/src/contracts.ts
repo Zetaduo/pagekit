@@ -14,11 +14,30 @@ export interface DraftPatch {
 /** What the editor needs, client side (roadmap §11.2). */
 export interface Transport {
   load(id: string): Promise<PageEnvelope>;
-  saveDraft(id: string, input: { data: Data; meta?: Partial<PageMeta>; revision: number }): Promise<{ revision: number; updatedAt: string }>;
-  publish(id: string, input: { data?: Data; meta?: Partial<PageMeta>; revision: number }): Promise<{ revision: number; publishedAt: string }>;
+  /** `components`: the kit's component versions the data conforms to (after migrate-on-read); stored with the draft. */
+  saveDraft(id: string, input: { data: Data; meta?: Partial<PageMeta>; revision: number; components?: Record<string, number> }): Promise<{ revision: number; updatedAt: string }>;
+  publish(id: string, input: { data?: Data; meta?: Partial<PageMeta>; revision: number; components?: Record<string, number> }): Promise<{ revision: number; publishedAt: string }>;
+  /** Revision history (optional; enables the editor's History panel). */
+  history?(id: string, q?: { cursor?: string; limit?: number }): Promise<{ items: RevisionInfo[]; cursor?: string }>;
+  getRevision?(id: string, revision: number): Promise<RevisionSnapshot>;
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
   create?(input: NewPage): Promise<PageEnvelope>;
   uploadAsset?(file: File): Promise<AssetResult>;
+}
+
+/** One entry of a page's history: every successful saveDraft/publish creates one. */
+export interface RevisionInfo {
+  revision: number;
+  kind: "create" | "draft" | "publish";
+  at: string;
+  by?: string;
+  title: string;
+}
+/** The page state at that revision (draft data + meta + component versions). */
+export interface RevisionSnapshot extends RevisionInfo {
+  data: Data;
+  meta: PageMeta;
+  components: Record<string, number>;
 }
 
 export interface AssetResult { src: string; width?: number; height?: number; alt?: string }
@@ -38,7 +57,10 @@ export interface AssetStore {
  * - `getBySlug(s, { published: true })` matches the *published* slug; unknown ids throw `NotFoundError` on writes;
  * - returned envelopes are copies (mutating them does not change storage);
  * - `list` is ordered by `updatedAt` desc then id, `search` matches title or slug case-insensitively, and the
- *   opaque `cursor` pages through results without gaps or duplicates.
+ *   opaque `cursor` pages through results without gaps or duplicates;
+ * - `publish` stores the draft's `components` with the snapshot (`published.components`);
+ * - optional `history`: newest first, one entry per create/saveDraft/publish; `getRevision` returns that state
+ *   (or throws NotFoundError when pruned/unknown). Adapters may cap history length.
  */
 export interface Storage {
   get(id: string): Promise<PageEnvelope | null>;
@@ -48,4 +70,6 @@ export interface Storage {
   saveDraft(id: string, patch: DraftPatch, expectedRevision: number): Promise<PageEnvelope>;
   publish(id: string, expectedRevision: number, by?: string): Promise<PageEnvelope>;
   delete?(id: string): Promise<void>;
+  history?(id: string, q?: { cursor?: string; limit?: number }): Promise<{ items: RevisionInfo[]; cursor?: string }>;
+  getRevision?(id: string, revision: number): Promise<RevisionSnapshot>;
 }

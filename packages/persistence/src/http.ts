@@ -1,5 +1,5 @@
-import type { PageEnvelope } from "@pagekit/core";
-import type { AssetResult, AssetStore, DraftPatch, Storage, Transport } from "./contracts";
+import { migratePage, validatePage, type Pagekit, type PageEnvelope } from "@pagekit/core";
+import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, Storage, Transport } from "./contracts";
 import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
 import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";
 
@@ -25,6 +25,13 @@ export interface RequestHandlerOptions {
   /** Enables `POST /assets` (multipart, field "file"). */
   assets?: AssetStore;
   hooks?: PersistenceHooks;
+  /**
+   * With a kit: pages are migrated on read (GET page, published, revisions; a "read repair" saved on the next draft
+   * save) and draft/publish bodies are validated against the kit's field schemas (400 with `issues`).
+   */
+  kit?: Pagekit;
+  /** With `kit`: reject data using component types the kit doesn't know. Default false (kept, reported by migrations). */
+  rejectUnknownComponents?: boolean;
   /** Reject JSON bodies larger than this (bytes, by Content-Length). Default 5 MB. */
   maxBodyBytes?: number;
   /** Unexpected errors (→ 500). Default: console.error. */
@@ -72,6 +79,13 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
     }
   };
 
+  const migrate = (p: PageEnvelope): PageEnvelope => (o.kit ? migratePage(p, o.kit) : p);
+  const checkData = async (data: unknown) => {
+    if (!o.kit) return;
+    const issues = await validatePage(data as never, o.kit, { allowMissing: !o.rejectUnknownComponents });
+    if (issues.length) throw new ValidationError(`Invalid page data: ${issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`).join("; ")}${issues.length > 5 ? ` (+${issues.length - 5} more)` : ""}`, issues.map((i) => ({ path: i.path, message: i.message })));
+  };
+
   const route = async (req: Request): Promise<Response> => {
     const url = new URL(req.url);
     if (url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return json({ error: "Not found" }, 404);
@@ -91,14 +105,16 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
       if (m !== "GET") return json({ error: "Method not allowed" }, 405, { allow: "GET" });
       const slug = parts.slice(1).join("/");
       await auth(req, "view", slug);
-      const page = await o.storage.getBySlug(slug, { published: true });
-      if (!page?.published) throw new NotFoundError(`No published page at "/${slug}"`);
-      const { data, meta, at, revision } = page.published;
+      const raw = await o.storage.getBySlug(slug, { published: true });
+      if (!raw?.published) throw new NotFoundError(`No published page at "/${slug}"`);
+      const page = migrate(raw);
+      const { data, meta, at, revision } = page.published!;
       return json({ id: page.id, data, meta, publishedAt: at, revision }, 200, { "cache-control": "public, max-age=0, must-revalidate", ...etag(revision) });
     }
 
-    if (parts[0] !== "pages" || parts.length > 3) return json({ error: "Not found" }, 404);
-    const [, id, sub] = parts;
+    if (parts[0] !== "pages" || parts.length > 4) return json({ error: "Not found" }, 404);
+    const [, id, sub, rev] = parts;
+    if (rev !== undefined && sub !== "revisions") return json({ error: "Not found" }, 404);
 
     if (!id) {
       if (m === "GET") {
@@ -122,7 +138,7 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
         await auth(req, "read", id);
         const page = await o.storage.get(id);
         if (!page) throw new NotFoundError(`Page "${id}" not found`);
-        return json(page, 200, etag(page.revision));
+        return json(migrate(page), 200, etag(page.revision));
       }
       if (m === "DELETE") {
         if (!o.storage.delete) return json({ error: "Method not allowed" }, 405, { allow: "GET" });
@@ -138,10 +154,28 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
       const by = await auth(req, "write", id);
       const input = parseOrThrow(DraftInputSchema, await body(req), "draft");
       const rev = revisionOf(req, input.revision);
+      await checkData(input.data);
       const patch: DraftPatch = { data: input.data as never, ...(input.meta ? { meta: input.meta as never } : {}), ...(input.components ? { components: input.components } : {}), ...(by ? { by } : {}) };
       await o.hooks?.beforeSave?.({ id, patch, req });
       const page = await o.storage.saveDraft(id, patch, rev);
       return json({ revision: page.revision, updatedAt: page.updatedAt }, 200, etag(page.revision));
+    }
+
+    if (sub === "revisions") {
+      if (m !== "GET") return json({ error: "Method not allowed" }, 405, { allow: "GET" });
+      if (!o.storage.history || !o.storage.getRevision) return json({ error: "History not supported" }, 404);
+      await auth(req, "read", id);
+      if (rev === undefined) {
+        const cursor = url.searchParams.get("cursor");
+        const limit = url.searchParams.get("limit");
+        return json(await o.storage.history(id, { ...(cursor ? { cursor } : {}), ...(limit ? { limit: Number(limit) } : {}) }));
+      }
+      const n = Number(rev);
+      if (!Number.isInteger(n)) throw new ValidationError("Revision must be a number");
+      const snap = await o.storage.getRevision(id, n);
+      if (!o.kit) return json(snap);
+      const m2 = migrate({ id, schemaVersion: 1, puck: "", components: snap.components, meta: snap.meta, draft: snap.data, revision: snap.revision, updatedAt: snap.at });
+      return json({ ...snap, data: m2.draft, components: m2.components });
     }
 
     if (sub === "publish") {
@@ -151,7 +185,8 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
       let rev = revisionOf(req, input.revision);
       // Publishing may carry the latest draft (Transport.publish({ data, meta })): save it first, same revision check.
       if (input.data) {
-        const patch: DraftPatch = { data: input.data as never, ...(input.meta ? { meta: input.meta as never } : {}), ...(by ? { by } : {}) };
+        await checkData(input.data);
+        const patch: DraftPatch = { data: input.data as never, ...(input.meta ? { meta: input.meta as never } : {}), ...(input.components ? { components: input.components } : {}), ...(by ? { by } : {}) };
         await o.hooks?.beforeSave?.({ id, patch, req });
         rev = (await o.storage.saveDraft(id, patch, rev)).revision;
       }
@@ -191,6 +226,8 @@ export interface FetchTransportOptions {
   /** `false` omits `uploadAsset` (server without `POST /assets`), which hides upload UIs. */
   assets?: boolean;
   fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  /** `false` omits `history`/`getRevision` (server without revision routes), which hides the History panel. */
+  history?: boolean;
   /** Passed to fetch (e.g. "include" for cookie auth across origins). */
   credentials?: RequestCredentials;
 }
@@ -218,6 +255,13 @@ export function fetchTransport(opts: FetchTransportOptions): Transport {
     publish: (id, input) => call(`/pages/${enc(id)}/publish`, { method: "POST", body: JSON.stringify(input), headers: { "if-match": `"${input.revision}"` } }),
     listPages: async (q) => (await call<{ items: Array<{ id: string; title: string; slug: string }> }>(`/pages${q?.search ? `?search=${enc(q.search)}` : ""}`)).items.map(({ id, title, slug }) => ({ id, title, slug })),
     create: (input) => call(`/pages`, { method: "POST", body: JSON.stringify(input) }),
+    ...(opts.history === false ? {} : {
+      history: (id: string, q?: { cursor?: string; limit?: number }) => {
+        const qs = new URLSearchParams({ ...(q?.cursor ? { cursor: q.cursor } : {}), ...(q?.limit ? { limit: String(q.limit) } : {}) }).toString();
+        return call<{ items: RevisionInfo[]; cursor?: string }>(`/pages/${enc(id)}/revisions${qs ? `?${qs}` : ""}`);
+      },
+      getRevision: (id: string, rev: number) => call<RevisionSnapshot>(`/pages/${enc(id)}/revisions/${rev}`),
+    }),
     ...(opts.assets === false ? {} : { uploadAsset: (file: File) => {
       const body = new FormData();
       body.append("file", file, file.name);

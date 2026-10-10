@@ -150,6 +150,41 @@ export function runStorageContract(name: string, factory: () => Storage | Promis
       expect((await s.list({ search: `${tag}-5`, limit: 100 })).items.map((i) => i.id)).toEqual([ids[5]]);
     });
 
+    withStorage("publish snapshots the draft's component versions", async (s) => {
+      const p = await s.create({ title: "V", slug: uniq("v") });
+      const saved = await s.saveDraft(p.id, { data: data("v"), components: { Heading: 3 } }, 1);
+      const pub = await s.publish(p.id, saved.revision);
+      expect(pub.published?.components).toEqual({ Heading: 3 });
+      const later = await s.saveDraft(p.id, { data: data("w"), components: { Heading: 4 } }, pub.revision);
+      expect(later.published?.components).toEqual({ Heading: 3 });
+      expect(later.components).toEqual({ Heading: 4 });
+    });
+
+    withStorage("history (optional): one entry per write, newest first; getRevision returns that state", async (s) => {
+      if (!s.history || !s.getRevision) return;
+      const p = await s.create({ title: "H", slug: uniq("h"), data: data("v1") });
+      await s.saveDraft(p.id, { data: data("v2"), meta: { title: "H2" }, by: "ada" }, 1);
+      await s.publish(p.id, 2, "bob");
+      await s.saveDraft(p.id, { data: data("v4"), components: { Heading: 2 } }, 3);
+      const { items } = await s.history(p.id);
+      expect(items.map((i) => [i.revision, i.kind])).toEqual([[4, "draft"], [3, "publish"], [2, "draft"], [1, "create"]]);
+      expect(items[1]).toMatchObject({ by: "bob", title: "H2", at: expect.any(String) });
+      expect(items[2]!.by).toBe("ada");
+      expect((items[0] as Record<string, unknown>).data).toBeUndefined();
+      expect(await s.getRevision(p.id, 2)).toMatchObject({ revision: 2, data: data("v2"), meta: { title: "H2" } });
+      expect(await s.getRevision(p.id, 1)).toMatchObject({ data: data("v1"), meta: { title: "H" } });
+      expect((await s.getRevision(p.id, 4)).components).toEqual({ Heading: 2 });
+      await expect(s.getRevision(p.id, 99)).rejects.toSatisfy(NotFoundError.is);
+      const page1 = await s.history(p.id, { limit: 2 });
+      expect(page1.items.map((i) => i.revision)).toEqual([4, 3]);
+      const page2 = await s.history(p.id, { limit: 2, cursor: page1.cursor! });
+      expect(page2.items.map((i) => i.revision)).toEqual([2, 1]);
+      expect(page2.cursor).toBeUndefined();
+      // Failed writes leave no trace.
+      await expect(s.saveDraft(p.id, { data: data("stale") }, 1)).rejects.toSatisfy(ConflictError.is);
+      expect((await s.history(p.id)).items).toHaveLength(4);
+    });
+
     withStorage("delete (optional) removes the page", async (s) => {
       if (!s.delete) return;
       const p = await s.create({ title: "D", slug: uniq("d") });
@@ -218,6 +253,16 @@ export function runTransportContract(name: string, factory: () => TransportContr
         if (transport.listPages) expect((await transport.listPages({ search: slug })).map((i) => i.id)).toContain(c.id);
         await expect(transport.create({ title: "Dup", slug })).rejects.toSatisfy(ConflictError.is);
       }
+    });
+
+    it("history / getRevision (optional) follow the editor's writes", async () => {
+      const { transport, pageId } = await factory();
+      if (!transport.history || !transport.getRevision) return;
+      const p = await transport.load(pageId);
+      const r = await transport.saveDraft(pageId, { data: data("hist"), revision: p.revision });
+      const { items } = await transport.history(pageId);
+      expect(items[0]).toMatchObject({ revision: r.revision, kind: "draft" });
+      expect((await transport.getRevision(pageId, r.revision)).data).toEqual(data("hist"));
     });
 
     it("uploadAsset (optional) returns a src; rejects unsupported files with a PersistenceError", async () => {

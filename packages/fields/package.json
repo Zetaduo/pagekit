@@ -1,6 +1,6 @@
 {
   "name": "@pagekitjs/fields",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Default custom field types for pagekit (precompiled, scoped Tailwind CSS).",
   "license": "MIT",
   "type": "module",
@@ -26,6 +26,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@floating-ui/react-dom": "^2.1.9",
     "@pagekitjs/core": "workspace:^",
     "lucide-react": "^1.55.0",
     "zod": "catalog:"

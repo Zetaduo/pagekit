@@ -23,6 +23,8 @@ export interface PagekitRootProps {
   /** `--pagekit-*` overrides (other names are ignored). */
   tokens?: TokenOverride[] | Record<string, string>;
   className?: string;
+  /** Fill the viewport (the editor canvas sets this so the page surface covers the whole iframe). */
+  fill?: boolean;
 }
 
 /** Only `--pagekit-*` custom properties with a simple value are applied (no `;`/`{` injection). */
@@ -37,13 +39,13 @@ export function tokenStyle(tokens: PagekitRootProps["tokens"]): Record<string, s
  * The `.pagekit__root` wrapper. Scoped block CSS only matches inside it: in Puck's iframe, the editor preview
  * and on public pages (roadmap §13.4). Custom roots MUST render this.
  */
-export function PagekitRoot({ children, theme = "light", fontPair = "system", maxWidth = "full", background = "bg", tokens, className }: PagekitRootProps) {
+export function PagekitRoot({ children, theme = "light", fontPair = "system", maxWidth = "full", background = "bg", tokens, className, fill }: PagekitRootProps) {
   const style = { ...fontPairs[fontPair], ...tokenStyle(tokens) } as CSSProperties;
   return (
     // Utilities can't style the scope element itself (prefixwrap emits `.pagekit__root .x`), so the page surface
     // is an inner element; the root only carries the scope class, theme and token variables.
     <div className={cn(PAGEKIT_SCOPE_CLASS, className)} data-pk-root="" data-theme={theme} style={style}>
-      <div data-pk-page="" className={cn("min-h-full font-pk-sans antialiased", toneClass[background] || "text-pk-fg")}>
+      <div data-pk-page="" className={cn(fill ? "min-h-screen" : "min-h-full", "font-pk-sans antialiased", toneClass[background] || "text-pk-fg")}>
         <div className={cn("mx-auto w-full", maxW[maxWidth])}>{children}</div>
       </div>
     </div>
@@ -73,7 +75,7 @@ export const pageRoot = {
   },
   defaultProps: { title: "", theme: "light" as const, fontPair: "system" as const, maxWidth: "full" as const, background: "bg" as const, tokens: [] },
   render: ({ children, title: _t, ...p }: PageRootProps & { children?: ReactNode; puck?: unknown; editMode?: boolean }) => {
-    const { puck: _p, editMode: _e, ...rest } = p as PageRootProps & { puck?: unknown; editMode?: boolean };
-    return <PagekitRoot {...rest}>{children}</PagekitRoot>;
+    const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean }; editMode?: boolean };
+    return <PagekitRoot {...rest} fill={!!puck?.isEditing}>{children}</PagekitRoot>;
   },
 };

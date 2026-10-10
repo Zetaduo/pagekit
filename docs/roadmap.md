@@ -1554,6 +1554,14 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - `@pagekit/core`: types, `defineComponent`/`defineField`/`definePlugin`/`createPagekit`, explicit registry (Option A), manifest zod schema, JSON Schema emit, compiler, field registry (native and fallback modes), editor and render config split.
   - `@pagekit/render`: `PageRender`, `resolvePage` (without migrations yet).
 - **Exit criteria:** a YAML component compiles to a Config that `<Puck>` and `<Render>` both accept; `bun run build && bun run test` passes in CI; a canary tarball installs into a fresh npm project and into a fresh Bun project.
+- **Status: done (PR #2).** Notes that affect later phases:
+  - Presets are `PagekitRegistry` objects (`{ components, fields, fieldPresets }`), not arrays. Precedence: presets in order, then `registry`, then inline `components`/`fields`.
+  - The field-types plugin is added by `<PageEditor>`, not returned in `kit.plugins` (needs editor-only context; core stays RSC-safe). Raw `<Puck>` users add `createFieldTypesPlugin(kit.fields)`.
+  - Field schemas are Standard Schema, validated synchronously.
+  - `resolveData` must be idempotent (Puck may run it twice for slot children).
+  - `serverTransform` is applied to top-level props only (nested array/object values: Phase 6 with migrations).
+  - UI packages: CSS is a hidden Vite entry (no `import "./styles.css"` in JS); types are emitted by tsdown so they pass attw `node16`/`esm-only`.
+  - `check:pack` runs publint (strict) and attw on every tarball, then installs all tarballs into fresh npm and Bun projects and runs `tooling/scripts/canary/smoke.mjs` (CJS + ESM entries, manifest compile, memoryStorage → resolvePage → PageRender).
 
 ### Phase 2: Blocks, fields and the Tailwind scoping pipeline (2–2.5 weeks)
 - **Deliverables:**

@@ -114,7 +114,8 @@ blocks/<kebab-folder>/
 - The wrapper class must be an ancestor of everything we render: the editor root, `<PageRender>`'s root, the page root inside the iframe, and the portal container. Use `PAGEKIT_SCOPE_CLASS` from `@pagekit/core` in JSX rather than a string literal.
 - **Never portal to `document.body`.** Use `usePortalContainer()` (or `ctx.portalContainer` in fields) and pass it to `createPortal`, Radix `container`, floating-ui `root`, etc.
 - In package CSS entries, **all `@import`s must come before `@source`/`@custom-variant`**, or they are silently dropped (Phase 0 bug: token defaults vanished).
-- Vite library builds strip `import "./styles.css"` from JS. Consumers import `@pagekit/*/styles.css` themselves, so never rely on a side-effect CSS import.
+- UI packages never `import "./styles.css"` from JS (it would leak into the emitted `.d.ts` and consumers' module graphs). Pass the CSS entry to the preset instead: `pagekitLibrary({ entry, css: "src/styles.css" })` compiles it to `dist/styles.css` as a hidden entry. Consumers import `@pagekit/*/styles.css` themselves.
+- UI package types are emitted by `tsdown -c tsdown.dts.config.ts` (declarations only), which adds `.js` extensions so they resolve under `node16`/`nodenext`. `tsc` declaration emit is not used for published packages.
 - Unlayered host element rules (`button {}`) beat our layered utilities. Give interactive primitives component classes with enough specificity until the `important` build ships (Phase 7).
 - Never import or wrap Puck's CSS (`@puckeditor/core/puck.css`); it is blacklisted in the preset. Files named `*.global.css` are the only intentional global escape hatch and need review.
 - `bun run check:css-scope` must pass.

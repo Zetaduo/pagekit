@@ -1,0 +1,21 @@
+/* Source tokens. Written against :root on purpose: postcss-prefixwrap rewrites
+   :root to .pagekit__root. Never write .pagekit__root in source. */
+:root {
+  --pagekit-color-bg: oklch(1 0 0);
+  --pagekit-color-fg: oklch(0.21 0.02 265);
+  --pagekit-color-primary: oklch(0.55 0.2 265);
+  --pagekit-radius-lg: 0.75rem;
+  --pagekit-font-sans: ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  --pagekit-color-bg: oklch(0.18 0.02 265);
+  --pagekit-color-fg: oklch(0.96 0 0);
+}
+
+@theme inline {
+  --color-pk-bg: var(--pagekit-color-bg);
+  --color-pk-fg: var(--pagekit-color-fg);
+  --color-pk-primary: var(--pagekit-color-primary);
+  --radius-pk-lg: var(--pagekit-radius-lg);
+  --font-pk-sans: var(--pagekit-font-sans);
+}

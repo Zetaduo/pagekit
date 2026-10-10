@@ -1,0 +1,11 @@
+import { defineConfig } from "tsdown";
+
+export default defineConfig({
+  entry: ["src/index.ts", "src/manifest.ts"],
+  format: ["esm", "cjs"],
+  dts: true,
+  sourcemap: true,
+  platform: "neutral",
+  unbundle: true,
+  deps: { neverBundle: ["react", "react-dom", "react/jsx-runtime", "@puckeditor/core", /^@pagekit\//, "zod"] },
+});

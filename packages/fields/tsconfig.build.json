@@ -1,0 +1,5 @@
+{
+  "extends": "@pagekit/tsconfig/react.json",
+  "compilerOptions": { "noEmit": false, "emitDeclarationOnly": true, "outDir": "dist", "rootDir": "src", "types": ["vite/client"] },
+  "include": ["src"]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@pagekit/cli",
+  "version": "0.0.0",
+  "description": "pagekit CLI: discover component folders, validate manifests and generate a typed registry.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "pagekit": "./dist/bin.js" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "scripts": { "build": "bun --bun tsdown", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "dependencies": {
+    "@pagekit/core": "workspace:^",
+    "fast-glob": "catalog:",
+    "yaml": "catalog:"
+  },
+  "devDependencies": {
+    "@pagekit/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:testing"
+  }
+}

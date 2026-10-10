@@ -1,0 +1,41 @@
+{
+  "name": "@pagekit/editor",
+  "version": "0.0.0",
+  "description": "The pagekit editor: <PageEditor>, layout and panels on Puck composition mode.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "@pagekit/core": "workspace:^", "@pagekit/persistence": "workspace:^" },
+  "peerDependencies": { "@puckeditor/core": "catalog:", "react": "^18.2.0 || ^19.0.0", "react-dom": "^18.2.0 || ^19.0.0" },
+  "devDependencies": {
+    "@pagekit/tokens": "workspace:*",
+    "@pagekit/tsconfig": "workspace:*",
+    "@pagekit/vite-config": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "@tailwindcss/postcss": "catalog:",
+    "@testing-library/react": "catalog:testing",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "catalog:testing",
+    "postcss-prefixwrap": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:testing"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@pagekit/core",
+  "version": "0.0.0",
+  "description": "Isomorphic core for pagekit: component/field definitions, manifest schema and compiler, kit factory.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" } },
+    "./manifest": { "import": { "types": "./dist/manifest.d.ts", "default": "./dist/manifest.js" }, "require": { "types": "./dist/manifest.d.cts", "default": "./dist/manifest.cjs" } },
+    "./schema/component.schema.json": "./schema/component.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "schema"],
+  "scripts": {
+    "build": "bun --bun tsdown && bun ../../tooling/scripts/emit-schema.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": { "zod": "catalog:" },
+  "peerDependencies": { "@puckeditor/core": "catalog:", "react": "^18.2.0 || ^19.0.0" },
+  "devDependencies": {
+    "@pagekit/tsconfig": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:testing"
+  }
+}

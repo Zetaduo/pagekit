@@ -1,0 +1,6 @@
+{
+  "name": "@pagekit/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "exports": { ".": { "style": "./tokens.css", "default": "./tokens.css" }, "./tokens.css": "./tokens.css" }
+}

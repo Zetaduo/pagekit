@@ -1,0 +1,11 @@
+/* Source CSS: NEVER write .pagekit__root here. postcss-prefixwrap adds it at build time. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source not "../node_modules";
+@source "./";
+
+@import "@pagekit/tokens";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "linked": [["@pagekit/core", "@pagekit/editor", "@pagekit/render", "@pagekit/blocks", "@pagekit/fields", "@pagekit/persistence"]],
+  "fixed": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["@pagekit/tsconfig", "@pagekit/vite-config", "@pagekit/tokens", "@pagekit/scripts"]
+}

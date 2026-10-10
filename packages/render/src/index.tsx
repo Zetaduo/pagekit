@@ -1,3 +1,8 @@
+/**
+ * `@pagekit/render` public API.
+ * @packageDocumentation
+ * @module @pagekit/render
+ */
 import { Render, resolveAllData, transformProps, type Data } from "@puckeditor/core";
 import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, rootRendersScope, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekit/core";
 import type { CSSProperties, ReactElement } from "react";

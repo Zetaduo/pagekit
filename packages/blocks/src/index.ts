@@ -1,3 +1,8 @@
+/**
+ * `@pagekit/blocks` public API.
+ * @packageDocumentation
+ * @module @pagekit/blocks
+ */
 import type { PagekitComponent, PagekitRegistry } from "@pagekit/core";
 import { actionBlocks } from "./actions";
 import { layoutBlocks } from "./layout";

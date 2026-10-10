@@ -1,3 +1,8 @@
+/**
+ * `@pagekit/persistence` public API.
+ * @packageDocumentation
+ * @module @pagekit/persistence
+ */
 export * from "./contracts";
 export * from "./errors";
 export { DataSchema, PageMetaSchema, PageEnvelopeSchema, NewPageSchema, DraftInputSchema, PublishInputSchema, SLUG_RE, parseOrThrow, isPageEnvelope } from "./schema";

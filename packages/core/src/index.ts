@@ -1,3 +1,8 @@
+/**
+ * `@pagekit/core` public API.
+ * @packageDocumentation
+ * @module @pagekit/core
+ */
 export * from "./scope";
 export * from "./define";
 export * from "./envelope";

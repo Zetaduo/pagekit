@@ -1,3 +1,8 @@
+/**
+ * `@pagekit/editor` public API.
+ * @packageDocumentation
+ * @module @pagekit/editor
+ */
 export { PageEditor, DEFAULT_VIEWPORTS, type PageEditorProps } from "./PageEditor";
 export { PagekitPortalProvider, usePortalContainer } from "./portal";
 export { createFieldTypesPlugin } from "./field-types";

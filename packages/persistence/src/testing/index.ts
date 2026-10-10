@@ -1,3 +1,8 @@
+/**
+ * `@pagekit/persistence/testing` public API.
+ * @packageDocumentation
+ * @module @pagekit/persistence/testing
+ */
 import { describe, expect, it } from "vitest";
 import { THEME_PRESETS, type Data, type Theme } from "@pagekit/core";
 import type { Storage, Transport } from "../contracts";

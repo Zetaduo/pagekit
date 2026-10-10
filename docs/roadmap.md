@@ -1573,7 +1573,7 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
 - **Exit criteria:** every block renders on the server and in the editor at three viewports; the CSS scope check passes; a host page with global CSS is unaffected; visual baselines are captured.
 - **Status: done (PR #3).** Notes that affect later phases:
   - Blocks: Section, Box, Flex, Grid, Multicolumn, Spacer, Divider, Heading, Text, Paragraph (`.pk-prose`), Quote, List, Button, ButtonGroup, Image, Video (lazy island), Gallery, Icon (lazy lucide island). Embed is opt-in through `createEmbedBlock({ sanitize })`: the host supplies the sanitizer, and no DOMPurify is bundled. The optional `marketingBlocks` preset moves to Phase 6b with the extended library.
-  - Fields: color (swatch + mono hex + picker popover), image (URL/alt/W×H; upload via `Transport.uploadAsset` comes with the Phase 3 persistence controller), link (safe-scheme validation, new-tab toggle, optional `pages` suggestions; the Transport-backed page picker is Phase 3), icon (searchable lucide popover), spacing (DESIGN.md box model over `--pagekit-space-*`). These are the first UI-first fields and are restyled/extended in Phase 3b.
+  - Fields: color (swatch + mono hex + picker popover), image (URL/alt/W×H; upload via `Transport.uploadAsset`: done in Phase 3), link (safe-scheme validation, new-tab toggle, optional `pages` suggestions; the Transport-backed page picker: done in Phase 3), icon (searchable lucide popover), spacing (DESIGN.md box model over `--pagekit-space-*`). These are the first UI-first fields and are restyled/extended in Phase 3b.
   - Site tokens grew to colours (bg/fg/muted/surface/border/primary/secondary/accent), fonts (sans/serif/mono/heading), radius, shadow, containers and the spacing scale. This is the token set the Phase 6c theme builder edits.
   - **The scope element can't be styled by utilities** (prefixwrap emits descendant selectors), so `PagekitRoot` renders an inner `[data-pk-page]` surface.
   - Scoped base rule `h1…p,li { color: inherit }` beats a Tailwind-v4 host's layered `@layer base` element colours.
@@ -1581,7 +1581,7 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - Visual baselines are generated on CI (ubuntu + bundled Chromium) and committed from the `visual-baselines` artifact. The catalogue uses Inter (`@fontsource/inter`) and data-URL images for determinism.
   - `createPagekit({ unknownFieldTypes: "ignore" })` for render-only kits that don't import field UIs.
 
-### Phase 3: Editor package, ported shell (2 weeks)
+### Phase 3: Editor package, ported shell (2 weeks) — **done (PR #4)**
 - **Deliverables:**
   - `@pagekit/editor`: `PageEditor` (wrapper + `PagekitPortalProvider`), an `EditorLayout` from your five shell files with Tailwind classes moved to `pk-*` tokens and all overlays portalled to the scoped container.
   - Manifest-driven icons and labels; schema-driven Page tab.
@@ -1589,6 +1589,17 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - Puck token bridge; Dictionary support.
   - `@pagekit/editor-astryx` (optional; can slip to Phase 8).
 - **Exit criteria:** the playground edits and autosaves to localStorage; Playwright smoke tests including portal and iframe styling pass; there are no `@/` or `next/*` imports in any package.
+- **Also delivered (moved in from Phase 2):** image upload through `Transport.uploadAsset` (`AssetStore`, `inlineAssetStore`, `POST /assets` in the reference protocol) and the Transport-backed link page picker (`Transport.listPages`), exposed to field UIs as `ctx.transport`.
+- **Deferred:** `@pagekit/editor-astryx` → Phase 8 (as allowed). Overlay drawer for the left panel below 840px (it folds to the rail only) → Phase 3b. Puck `overrides` restyling of drawer item / action bar / outline beyond the token bridge → Phase 3b.
+- **Phase 3 notes (for later phases):**
+  - `PageEditor` = `.pagekit__root.pagekit__editor` > `PagekitPortalProvider` > `<Puck>` (composition mode, `iframe`, `dnd: auto`, initial `ui` with `controlsVisible:false`) > `EditorLayout`. `layout="puck"` keeps Puck's default UI in the same wrapper.
+  - The persistence controller is framework-agnostic (`createPersistenceController`): debounced, strictly serialised saves, JSON-snapshot dedupe (Puck's mount `onChange` is a no-op), revision concurrency with a `conflict` state resolved by `reload()` (remounts Puck via `dataVersion`) or `overwrite()`, `publish()` flushes first. Save status and publish status are separate.
+  - `Transport.publish` over HTTP now saves the carried draft before publishing (the reference handler previously ignored `data`).
+  - Puck renders each `Drawer.Item` twice (static clone + dnd-kit draggable); keyboard handling targets the draggable (`[data-puck-drawer-item][tabindex]`), capture-phase Enter inserts at the end.
+  - Puck's root has inline `visibility:hidden` until its stylesheet loads: jsdom tests must reveal it (role queries skip hidden nodes) and pass `iframe={false}`.
+  - Several pagekit stylesheets emit the same utilities in the same `utilities` layer; a later sheet's `.flex` beats an earlier sheet's responsive `max-[…]:hidden`. Responsive hide/show that must win uses `!` (as the legacy shell did).
+  - Puck token bridge: `--puck-*` re-pointed at `--pagekit-ui-*` on the editor root (`src/puck-tokens.css`); custom properties inherit, so this beats Puck's `:root` declarations without layer games.
+  - `pageRoot` fills the iframe (`min-h-screen`) only while editing (`puck.isEditing`), never on public pages.
 
 ### Phase 3b (v3): Custom editor design + UI-first field kit (3–4 weeks)
 - **Inputs:** the design spec [`docs/design/DESIGN.md`](design/DESIGN.md) (landed in Phase 0, based on `docs/design/inspiration/REPORT.md`): light/dark palettes, Inter + JetBrains Mono type scale, 4px spacing, radius scale, a 1440px layout (48px toolbar; ~260px left panel with Insert|Layers that collapses to a 56px rail; ~296px right panel with Properties|Theme; fluid canvas) and control specs. The tokens are already encoded as `--pagekit-ui-*` in `tooling/tokens/editor-ui.css`, separate from the site theme tokens. Phase 3 builds structure with these tokens so this phase is polish, not a rewrite.

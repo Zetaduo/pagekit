@@ -69,6 +69,7 @@ bun run build                  # turbo run build (all packages)
 bun run typecheck              # turbo run typecheck (tsc --noEmit per package)
 bun run test                   # turbo run test (vitest run per package)
 bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root + token defaults present (after build)
+bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src
 bun run check:pack             # publish dry-run on a temp copy (changeset version, bun install, bun pm pack, npm publish --dry-run, turbo prune)
 bun run test:e2e               # Playwright CSS-scoping E2E (CI installs chromium; locally PW_CHROME=/usr/bin/google-chrome works)
 bun run changeset              # add a changeset
@@ -149,12 +150,22 @@ blocks/<kebab-folder>/
 - Host components are injected through render metadata: `<Render metadata={{ components: { Image, Link } }}>` (e.g. `next/image`, router links). Never import a framework in blocks.
 - Field UIs use only `--pagekit-ui-*` utilities (DESIGN.md §6) and portal popovers into `ctx.portalContainer` via `Popover` (inline fallback when there is no container; never `document.body`).
 
+## Editor notes (Phase 3)
+
+- The editor never imports a router or app module: navigation via `onExit`, extras via `slots` (`headerStart`, `headerEnd`, `leftTabs`), strings via `dictionary` (`pagekit.*` keys; the same object goes to Puck's Dictionary). `bun run check:imports` fails CI on `@/`, `next/*`, `hono` or `@astryxdesign/*` in `packages/*/src`.
+- Persistence lives in `createPersistenceController` (pure TS, unit-tested with fake timers). Keep save status (`idle/pending/saving/saved/error/conflict`) separate from publish status; read the latest Puck data at click time with `useGetPuck`.
+- Field UIs get Transport capabilities as `ctx.transport` (`listPages`, `uploadAsset`); hide the UI when absent.
+- Responsive visibility classes that must beat a base utility use `!` (`max-[1099.98px]:not-data-open:hidden!`): other pagekit stylesheets emit the same utilities later in the same layer.
+- Shell components carry `data-pk-*` hooks (`data-pk-shell`, `data-pk-header`, `data-pk-left`, `data-pk-right`, `data-pk-rail`, `data-pk-save-status`, …) for E2E. Don't rename them casually.
+- jsdom editor tests: `iframe={false}` and reveal `.Puck` (inline `visibility:hidden`), see `packages/editor/test/page-editor.test.tsx`.
+- `apps/playground` is the Phase 3 exit app (localStorage transport, seeded pages, `view.html` shows published data) with functional E2E and editor-shell visual baselines (CI-generated like the catalogue's).
+
 ## 6. Testing
 
 - Vitest is the only test runner (`vitest run`); do not use `bun test`. UI packages run in `jsdom` (configured in `vite.config.ts`).
 - Put tests in `packages/<pkg>/test/`. Cover: manifest schema valid/invalid fixtures, compiler output, codegen with tmp dirs, server render of blocks (output contains `.pagekit__root`), persistence via `runStorageContract` and the `createRequestHandler` ↔ `fetchTransport` round trip.
 - New `Storage`/`Transport` adapters must pass `@pagekit/persistence/testing`.
-- Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode) and `apps/catalogue/e2e` (every block on the server and in the editor at mobile/tablet/desktop, host isolation, field popovers). Extend them when touching CSS, portals, blocks or the root wrapper. Locally: `PW_CHROME=/usr/bin/google-chrome bun run test:e2e`.
+- Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode) `apps/playground/e2e` (editor shell: autosave, conflict-free reload, Page tab, page picker, uploads, viewports, publish, folding, dark) and `apps/catalogue/e2e` (every block on the server and in the editor at mobile/tablet/desktop, host isolation, field popovers). Extend them when touching CSS, portals, blocks or the root wrapper. Locally: `PW_CHROME=/usr/bin/google-chrome bun run test:e2e`.
 - **Visual baselines** (`apps/catalogue/e2e/visual.spec.ts`, `__screenshots__/`) are compared only on CI (ubuntu + Playwright Chromium); locally they're skipped unless `PK_VISUAL=1`. To add/refresh one: delete the PNG, push, download the `visual-baselines` artifact from the CI run (`gh run download <id> -n visual-baselines`), commit it. Never commit baselines rendered on another OS/browser.
 - Every new block needs: a server-render test (`packages/blocks/test/blocks.test.tsx` covers all of `basicBlocks`), an entry in the catalogue fixture, and a story.
 - Puck in jsdom: use `test/setup.ts` (ResizeObserver/matchMedia shims) and `findAll*` queries (each field renders twice).

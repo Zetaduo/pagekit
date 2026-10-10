@@ -29,5 +29,5 @@ export const defaultFields: PagekitRegistry = {
   fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField],
 };
 export { Modal, cx } from "./ui";
-export { FieldShell, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
+export { FieldShell, FieldResetProvider, useFieldReset, type FieldReset, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
 export * from "./builtin";

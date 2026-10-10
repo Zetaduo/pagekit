@@ -1,5 +1,6 @@
 "use client";
 import { AutoField, FieldLabel, type Field } from "@puckeditor/core";
+import { FieldDefaultsProvider } from "../field-types";
 import type { PageMeta } from "@pagekit/core";
 import { FieldErrorsProvider, FieldNameProvider } from "@pagekit/fields";
 import { useEditor } from "../context";
@@ -29,7 +30,9 @@ export function PageSettings() {
   const fields: Record<string, any> = Object.keys(kit.pageMeta.fields).length ? { ...DEFAULT_FIELDS, ...kit.pageMeta.fields } : DEFAULT_FIELDS;
   if (!controller || !s.meta) return <p className="p-4 text-ui-body text-ui-tertiary">{t["pagekit.load.loading"]}</p>;
   const meta = s.meta as PageMeta & Record<string, unknown>;
+  const defaults: Record<string, unknown> = kit.pageMeta.defaults;
   return (
+    <FieldDefaultsProvider value={(n) => (n in defaults ? { has: true, value: defaults[n] } : { has: false })}>
     <form className="flex flex-col gap-4 p-4" onSubmit={(e) => { e.preventDefault(); void controller.flush().catch(() => {}); }} aria-label={t["pagekit.page.title"]}>
       {Object.entries(fields).map(([name, f]) => {
         const value = meta[name] ?? kit.pageMeta.defaults[name];
@@ -61,5 +64,6 @@ export function PageSettings() {
         );
       })}
     </form>
+    </FieldDefaultsProvider>
   );
 }

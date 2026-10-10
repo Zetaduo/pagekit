@@ -82,7 +82,7 @@ export function PageEditor(props: PageEditorProps) {
   const fieldUI = props.fieldUI ?? "pagekit";
   const plugins = useMemo(
     () => [
-      createFieldTypesPlugin(kit.fields, { builtins: fieldUI === "pagekit" }),
+      createFieldTypesPlugin(kit.fields, { builtins: fieldUI === "pagekit", config: kit.editorConfig }),
       ...(fieldUI === "pagekit" && props.layout !== "puck" ? [createChromePlugin()] : []),
       ...kit.plugins,
       ...(props.plugins ?? []),

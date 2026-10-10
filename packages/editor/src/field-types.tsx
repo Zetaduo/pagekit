@@ -1,8 +1,8 @@
 "use client";
-import { AutoField, type Plugin } from "@puckeditor/core";
+import { AutoField, createUsePuck, type Config, type Plugin } from "@puckeditor/core";
 import type { FieldRegistry } from "@pagekit/core";
-import { builtinFields, FieldNameProvider, FieldPortalProvider, FieldShell, fieldRules, humanize, SubFieldProvider, useFieldName, type SubFieldRenderer } from "@pagekit/fields";
-import type { FunctionComponent, ReactNode } from "react";
+import { builtinFields, FieldResetProvider, type FieldReset, FieldNameProvider, FieldPortalProvider, FieldShell, fieldRules, humanize, SubFieldProvider, useFieldName, type SubFieldRenderer } from "@pagekit/fields";
+import { createContext, useContext, type FunctionComponent, type ReactNode } from "react";
 import { useFieldTransport } from "./context";
 import { usePortalContainer } from "./portal";
 
@@ -15,6 +15,39 @@ type FieldTypeProps = {
   readOnly?: boolean;
   children: ReactNode;
 };
+
+const usePuck = createUsePuck();
+
+/** Default-value lookup for reset-to-default. PageSettings supplies the page meta defaults; otherwise the selected block's. */
+type DefaultsLookup = (name: string) => { has: boolean; value?: unknown };
+const DefaultsContext = createContext<DefaultsLookup | null>(null);
+export const FieldDefaultsProvider = DefaultsContext.Provider;
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/**
+ * Reset state for a top-level prop: the default comes from the selected component's `defaultProps` (Puck doesn't
+ * pass it to field overrides). Nested paths (`items[0].title`) have no per-field default and get none.
+ */
+function useReset(config: Config | undefined, name: string, value: unknown, onChange: (v: unknown) => void, readOnly?: boolean): FieldReset | null {
+  const lookup = useContext(DefaultsContext);
+  const type = usePuck((s) => s.selectedItem?.type);
+  if (readOnly || /[.[]/.test(name)) return null;
+  let def: { has: boolean; value?: unknown };
+  if (lookup) def = lookup(name);
+  else {
+    const comp = type ? (config?.components as Record<string, { defaultProps?: Record<string, unknown> }> | undefined)?.[type] : undefined;
+    def = comp?.defaultProps && name in comp.defaultProps ? { has: true, value: comp.defaultProps[name] } : { has: false };
+  }
+  if (!def.has) return null;
+  return { dirty: !same(value, def.value), reset: () => onChange(structuredClone(def.value)) };
+}
+
+/** Wraps a field override: provides its reset (or explicitly none, so nested shells don't inherit the parent's). */
+function ResetScope({ config, name, value, onChange, readOnly, children }: { config: Config | undefined; name: string; value: unknown; onChange: (v: unknown) => void; readOnly?: boolean | undefined; children: ReactNode }) {
+  const r = useReset(config, name, value, onChange, readOnly);
+  return <FieldResetProvider value={r}>{children}</FieldResetProvider>;
+}
 
 /** Nested fields (array items, object members) render through Puck's AutoField, so they hit these overrides too. */
 const autoFieldRenderer: SubFieldRenderer = ({ field, name, id, value, onChange, readOnly }) => (
@@ -36,6 +69,8 @@ function Providers({ children }: { children: ReactNode }) {
 export interface FieldTypesPluginOptions {
   /** Replace Puck's built-in field UIs (text, textarea, number, select, radio, array, object, external, richtext, custom frame) with pagekit's. Default true. */
   builtins?: boolean;
+  /** Editor config, for reset-to-default (component `defaultProps`). Omit to disable resets. */
+  config?: Config;
 }
 
 /**
@@ -53,7 +88,9 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
         const ctxName = useFieldName();
         return (
           <Providers>
-            <Builtin {...p} name={p.name ?? ctxName ?? p.id ?? type} id={p.id} readOnly={p.readOnly}>{type === "richtext" ? children : null}</Builtin>
+            <ResetScope config={opts.config} name={p.name ?? ctxName ?? ""} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
+              <Builtin {...p} name={p.name ?? ctxName ?? p.id ?? type} id={p.id} readOnly={p.readOnly}>{type === "richtext" ? children : null}</Builtin>
+            </ResetScope>
           </Providers>
         );
       };
@@ -67,9 +104,11 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
       const rules = fieldRules(p.field);
       return (
         <Providers>
-          <FieldShell label={p.field.label} name={name} description={rules.description} readOnly={p.readOnly}>
-            {render ? render({ ...p, name }) : null}
-          </FieldShell>
+          <ResetScope config={opts.config} name={name} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
+            <FieldShell label={p.field.label} name={name} description={rules.description} readOnly={p.readOnly}>
+              {render ? render({ ...p, name }) : null}
+            </FieldShell>
+          </ResetScope>
         </Providers>
       );
     };
@@ -89,9 +128,14 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
         // overrides.fieldTypes replaces the WHOLE field (label included) for user types: FieldShell re-adds it.
         return (
           <Providers>
-            <FieldShell label={p.field.label ?? humanize(name)} name={name} description={rules.description} required={rules.required} readOnly={p.readOnly}>
-              <Render {...p} name={name} ctx={transport ? { portalContainer, transport } : { portalContainer }} />
-            </FieldShell>
+            <ResetScope config={opts.config} name={name} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
+              <FieldShell label={p.field.label ?? humanize(name)} name={name} description={rules.description} required={rules.required} readOnly={p.readOnly}>
+                {/* The control's own nested shells (e.g. gradient stop colour) must not show this field's reset. */}
+                <FieldResetProvider value={null}>
+                  <Render {...p} name={name} ctx={transport ? { portalContainer, transport } : { portalContainer }} />
+                </FieldResetProvider>
+              </FieldShell>
+            </ResetScope>
           </Providers>
         );
       };

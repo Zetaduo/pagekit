@@ -62,6 +62,16 @@ export function validate(value: unknown, r: FieldRules): string | null {
   return null;
 }
 
+/** Reset-to-default for the field rendered inside (the editor provides it from the component's `defaultProps`). */
+export interface FieldReset {
+  /** True when the current value differs from the default. */
+  dirty: boolean;
+  reset: () => void;
+}
+const ResetContext = createContext<FieldReset | null>(null);
+export const FieldResetProvider = ResetContext.Provider;
+export const useFieldReset = () => useContext(ResetContext);
+
 export interface FieldShellProps {
   label?: string | undefined;
   name: string;
@@ -86,6 +96,7 @@ export interface FieldShellProps {
  */
 export function FieldShell({ label, name, htmlFor, description, required, error, readOnly, aside, group, children, labelProps }: FieldShellProps) {
   const text = label ?? humanize(name);
+  const reset = useContext(ResetContext);
   const Label = group || !htmlFor ? "div" : "label";
   const msgId = htmlFor ? `${htmlFor}-msg` : undefined;
   return (
@@ -99,7 +110,15 @@ export function FieldShell({ label, name, htmlFor, description, required, error,
           {text}
           {required ? <span aria-hidden className="ml-0.5 text-ui-danger">*</span> : null}
         </Label>
-        {aside}
+        <span className="flex items-center gap-1">
+          {aside}
+          {reset?.dirty && !readOnly ? (
+            <button type="button" data-pk-reset="" aria-label={`Reset ${text} to default`} title="Reset to default" onClick={reset.reset}
+              className="inline-flex size-4 items-center justify-center rounded-ui-xs text-ui-tertiary hover:bg-ui-subtle hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 8a5 5 0 1 0 1.5-3.5" /><path d="M3 2.5V5h2.5" /></svg>
+            </button>
+          ) : null}
+        </span>
       </div>
       {children}
       {error ? (

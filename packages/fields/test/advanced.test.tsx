@@ -10,12 +10,13 @@ import {
 const ctx = { portalContainer: null };
 
 /** Stateful harness: renders a field and keeps its value, exposing the latest one. */
-function harness<V>(C: (p: never) => React.ReactNode, field: Record<string, unknown>, initial: V) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function harness<V>(C: (p: any) => React.ReactNode, field: Record<string, unknown>, initial: V) {
   const seen: { value: V } = { value: initial };
   function H() {
     const [v, setV] = useState<V>(initial);
     seen.value = v;
-    return <C {...({ field, name: "f", value: v, onChange: (x: V) => setV(x), ctx } as never)} />;
+    return <C {...{ field, name: "f", value: v, onChange: (x: V) => setV(x), ctx }} />;
   }
   render(<H />);
   return seen;
@@ -60,14 +61,14 @@ describe("spacing (unlink, auto)", () => {
 
 describe("typography", () => {
   it("preset + overrides, toggles, clears to null; typographyStyle resolves tokens", () => {
-    const seen = harness(TypographyInput as never, { type: "typography", label: "Type" }, null);
+    const seen = harness<unknown>(TypographyInput as never, { type: "typography", label: "Type" }, null);
     fireEvent.change(screen.getByLabelText("Type: preset"), { target: { value: "h2" } });
     expect(seen.value).toEqual({ preset: "h2" });
     expect(screen.getByLabelText("Type: weight").querySelector("option[value='']")!.textContent).toBe("Weight (700)");
     fireEvent.change(screen.getByLabelText("Type: weight"), { target: { value: "500" } });
     fireEvent.click(screen.getByRole("switch", { name: "Type: uppercase" }));
     expect(seen.value).toEqual({ preset: "h2", weight: 500, uppercase: true });
-    expect(typographyStyle(seen.value)).toMatchObject({ fontFamily: "var(--pagekit-font-heading)", fontSize: "2.25rem", fontWeight: 500, textTransform: "uppercase" });
+    expect(typographyStyle(seen.value as never)).toMatchObject({ fontFamily: "var(--pagekit-font-heading)", fontSize: "2.25rem", fontWeight: 500, textTransform: "uppercase" });
     fireEvent.change(screen.getByLabelText("Type: preset"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Type: weight"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("switch", { name: "Type: uppercase" }));
@@ -144,7 +145,7 @@ describe("date", () => {
 
 describe("gradient", () => {
   it("adds a default gradient, edits angle/type/stops, removes", () => {
-    const seen = harness(GradientInput as never, { type: "gradient", label: "Bg" }, null);
+    const seen = harness<unknown>(GradientInput as never, { type: "gradient", label: "Bg" }, null);
     fireEvent.click(screen.getByRole("button", { name: "Add gradient" }));
     expect(gradientCss(seen.value as never)).toBe("linear-gradient(135deg, var(--pagekit-color-primary) 0%, var(--pagekit-color-accent) 100%)");
     fireEvent.change(screen.getByLabelText("Bg: angle"), { target: { value: "90" } });
@@ -163,7 +164,7 @@ describe("gradient", () => {
 
 describe("shadow", () => {
   it("tokens and a custom layer", () => {
-    const seen = harness(ShadowInput as never, { type: "shadow", label: "Elevation" }, null);
+    const seen = harness<unknown>(ShadowInput as never, { type: "shadow", label: "Elevation" }, null);
     fireEvent.click(screen.getByRole("radio", { name: "MD" }));
     expect(seen.value).toBe("md");
     expect(shadowCss("md")).toBe("var(--pagekit-shadow-md)");
@@ -178,7 +179,7 @@ describe("shadow", () => {
 
 describe("image focal point", () => {
   it("arrow keys move the focal point; Center clears it", () => {
-    const seen = harness(ImageInput as never, { type: "image", label: "Hero" }, { src: "/a.png" });
+    const seen = harness<unknown>(ImageInput as never, { type: "image", label: "Hero" }, { src: "/a.png" });
     const handle = screen.getByRole("slider", { name: "Hero: focal point" });
     fireEvent.keyDown(handle, { key: "ArrowRight", shiftKey: true });
     fireEvent.keyDown(handle, { key: "ArrowUp" });
@@ -220,5 +221,19 @@ describe("icon keyboard", () => {
     expect(document.activeElement).toBe(opts[9]);
     fireEvent.keyDown(search, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith(opts[0]!.getAttribute("aria-label"));
+  });
+});
+
+describe("reset to default (FieldShell)", () => {
+  it("shows the reset button only when dirty, and calls reset", async () => {
+    const { FieldShell, FieldResetProvider } = await import("../src");
+    const reset = vi.fn();
+    const { rerender } = render(<FieldResetProvider value={{ dirty: false, reset }}><FieldShell name="title"><input /></FieldShell></FieldResetProvider>);
+    expect(screen.queryByRole("button", { name: "Reset Title to default" })).toBeNull();
+    rerender(<FieldResetProvider value={{ dirty: true, reset }}><FieldShell name="title"><input /></FieldShell></FieldResetProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Reset Title to default" }));
+    expect(reset).toHaveBeenCalled();
+    rerender(<FieldResetProvider value={{ dirty: true, reset }}><FieldShell name="title" readOnly><input /></FieldShell></FieldResetProvider>);
+    expect(screen.queryByRole("button", { name: "Reset Title to default" })).toBeNull();
   });
 });

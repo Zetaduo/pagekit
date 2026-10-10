@@ -16,6 +16,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./styles.no-preflight.css": "./dist/styles.no-preflight.css",
+    "./styles.important.css": "./dist/styles.important.css",
     "./theme.css": "./dist/theme.css",
     "./package.json": "./package.json"
   },

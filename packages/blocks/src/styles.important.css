@@ -1,0 +1,10 @@
+/*
+ * styles.css with !important utilities, for hosts with UNLAYERED global CSS that out-specifies scoped utilities
+ * (e.g. `.container h2 { margin: 0 }`, Bootstrap 5 `.row > *`). Layered !important beats unlayered normal rules
+ * (roadmap §13.5 step 3). Use this OR styles.css, never both.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css"; /* unlayered: beats host element rules by scoped specificity */
+@import "tailwindcss/utilities.css" layer(utilities) important;
+@import "./blocks.important.css";

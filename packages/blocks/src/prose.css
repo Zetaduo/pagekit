@@ -1,0 +1,14 @@
+/* Rich text output (Paragraph). Preflight unstyles everything, so restore readable defaults. */
+.pk-prose { line-height: 1.7; }
+.pk-prose > * + * { margin-top: 0.75em; }
+.pk-prose a { color: var(--pagekit-color-primary); text-decoration: underline; text-underline-offset: 2px; }
+.pk-prose strong { font-weight: 600; }
+.pk-prose em { font-style: italic; }
+.pk-prose ul { list-style: disc; padding-left: 1.5em; }
+.pk-prose ol { list-style: decimal; padding-left: 1.5em; }
+.pk-prose h1, .pk-prose h2, .pk-prose h3 { font-family: var(--pagekit-font-heading); font-weight: 600; line-height: 1.25; }
+.pk-prose h1 { font-size: 2em; }
+.pk-prose h2 { font-size: 1.5em; }
+.pk-prose h3 { font-size: 1.25em; }
+.pk-prose blockquote { border-left: 3px solid var(--pagekit-color-border); padding-left: 1em; color: var(--pagekit-color-muted-fg); }
+.pk-prose code { font-family: var(--pagekit-font-mono); font-size: 0.9em; background: var(--pagekit-color-muted); padding: 0.1em 0.3em; border-radius: var(--pagekit-radius-sm); }

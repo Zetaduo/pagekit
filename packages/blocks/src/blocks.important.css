@@ -1,0 +1,13 @@
+/* blocks.css for the !important build: base rules, prose and a hard reset are UNLAYERED (scoped specificity beats
+   host element selectors; unlayered beats any host layer); utilities are layered !important.
+   NEVER write .pagekit__root here. All @import rules MUST precede @source/@custom-variant. */
+@import "@pagekit/tokens";
+@import "./base-rules.css";
+@import "./prose.css";
+@import "./hard-reset.css";
+
+@source not "../node_modules";
+@source "./";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+

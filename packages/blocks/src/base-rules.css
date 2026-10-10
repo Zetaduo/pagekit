@@ -1,0 +1,22 @@
+/* Element-level rules inside the scope (prefixwrap: `:root` → `.pagekit__root`, `h1` → `.pagekit__root h1`).
+   Imported into layer(base) by blocks.css, unlayered by blocks.important.css. */
+
+/* The scope element itself: utilities can't style it, so pin what it would otherwise inherit from host CSS. */
+:root {
+  box-sizing: border-box;
+  border: 0 solid;
+  color: var(--pagekit-color-fg);
+  font-family: var(--pagekit-font-sans);
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  text-indent: 0;
+  word-spacing: normal;
+}
+
+/* Host base rules would otherwise colour our text: inherit inside the root. */
+h1, h2, h3, h4, h5, h6, p, blockquote, figcaption, li, dt, dd, label { color: inherit; }

@@ -23,3 +23,6 @@ export { ComponentIcon } from "./shell/ComponentIcon";
 import { createUsePuck, type PuckApi } from "@puckeditor/core";
 /** Typed Puck store hook for custom panels (`usePagekit((s) => s.appState.data)`). */
 export const usePagekit: <T>(selector: (state: PuckApi) => T) => T = createUsePuck();
+
+export { MissingComponent, withMissingComponents, MISSING_CATEGORY, type MissingComponentProps } from "./missing";
+export { RevisionHistory } from "./shell/RevisionHistory";

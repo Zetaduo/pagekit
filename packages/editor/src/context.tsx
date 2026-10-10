@@ -1,4 +1,5 @@
 "use client";
+import type { Transport } from "@pagekit/persistence";
 import type { FieldTransport, Pagekit } from "@pagekit/core";
 import { createContext, useContext, type ReactNode } from "react";
 import type { PersistenceController } from "./persistence/controller";
@@ -31,6 +32,8 @@ export interface EditorSlots {
 export interface EditorContextValue {
   kit: Pagekit;
   controller: PersistenceController | null;
+  /** The editor's Transport (optional capabilities: history, uploads…). */
+  transport?: Transport | undefined;
   strings: EditorStrings;
   viewports: EditorViewport[];
   permissions: EditorPermissions;

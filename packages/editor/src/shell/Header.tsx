@@ -4,6 +4,7 @@ import { ChevronLeft, Eye, EyeOff, Monitor, PanelRight, Redo2, Smartphone, Table
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
 import { statusLabel } from "../strings";
+import { RevisionHistory } from "./RevisionHistory";
 import { Button, cx, IconButton, Segmented } from "./ui";
 
 const usePuck = createUsePuck();
@@ -121,6 +122,7 @@ export function Header({ onToggleInspector, inspectorOpen }: { onToggleInspector
       <ViewportSwitcher />
       <div className="flex items-center justify-end gap-1">
         <History />
+        <RevisionHistory />
         <IconButton label={t["pagekit.action.inspector"]} active={inspectorOpen} onClick={onToggleInspector} className="min-[1100px]:hidden!"><PanelRight size={16} strokeWidth={1.5} /></IconButton>
         <span className="mx-1 h-5 w-px bg-ui-divider" aria-hidden />
         <PreviewToggle />

@@ -30,6 +30,10 @@ export interface PersistenceControllerOptions {
   /** Disable autosave (explicit `flush()` / publish only). */
   autosave?: boolean;
   onError?: (e: unknown) => void;
+  /** Applied to every loaded page (migrate-on-read: `(p) => migratePage(p, kit)`). */
+  prepare?: (page: PageEnvelope) => PageEnvelope;
+  /** Component versions the editor's data conforms to (kit.versions), sent with every save. */
+  components?: Record<string, number>;
 }
 
 export interface PersistenceController {
@@ -47,6 +51,8 @@ export interface PersistenceController {
   reload(): Promise<void>;
   /** …or keep local edits and save them on top of the server's latest revision. */
   overwrite(): Promise<void>;
+  /** Replace the editor content (restore a revision): remounts Puck and autosaves as a new draft revision. */
+  replace(data: Data, meta?: PageMeta): void;
   isDirty(): boolean;
   dispose(): void;
 }
@@ -83,7 +89,8 @@ export function createPersistenceController(o: PersistenceControllerOptions): Pe
     if (!autosave || state.saveStatus === "conflict" || disposed) return;
     timer = setTimeout(() => void flush().catch(() => {}), debounceMs);
   };
-  const adopt = (page: PageEnvelope, bump: boolean) => {
+  const adopt = (raw: PageEnvelope, bump: boolean) => {
+    const page = o.prepare ? o.prepare(raw) : raw;
     saved = snapshot(page.draft, page.meta);
     set({
       phase: "ready", page, data: page.draft, meta: page.meta, revision: page.revision, saveStatus: "idle",
@@ -98,7 +105,7 @@ export function createPersistenceController(o: PersistenceControllerOptions): Pe
     const snap = snapshot(data, meta);
     set({ saveStatus: "saving" });
     try {
-      const r = await o.transport.saveDraft(o.pageId, { data, meta, revision: state.revision });
+      const r = await o.transport.saveDraft(o.pageId, { data, meta, revision: state.revision, ...(o.components ? { components: o.components } : {}) });
       saved = snap;
       set({ revision: r.revision, lastSavedAt: r.updatedAt, saveStatus: dirty() ? "pending" : "saved" });
     } catch (e) {
@@ -158,7 +165,7 @@ export function createPersistenceController(o: PersistenceControllerOptions): Pe
       if (state.saveStatus === "conflict") throw new ConflictError();
       set({ publishStatus: "publishing" });
       try {
-        const r = await o.transport.publish(o.pageId, { revision: state.revision });
+        const r = await o.transport.publish(o.pageId, { revision: state.revision, ...(o.components ? { components: o.components } : {}) });
         set({ revision: r.revision, publishStatus: "published", publishedAt: r.publishedAt });
       } catch (e) {
         if (ConflictError.is(e)) set({ saveStatus: "conflict", publishStatus: "idle", error: e.message });
@@ -175,6 +182,11 @@ export function createPersistenceController(o: PersistenceControllerOptions): Pe
       const server = await o.transport.load(o.pageId);
       set({ revision: server.revision, saveStatus: "pending", page: server });
       await flush();
+    },
+    replace(data, meta) {
+      if (state.phase !== "ready") return;
+      change(data, meta ?? state.meta);
+      set({ dataVersion: state.dataVersion + 1 });
     },
     isDirty: dirty,
     dispose() {

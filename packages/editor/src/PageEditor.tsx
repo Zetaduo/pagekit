@@ -1,8 +1,9 @@
 "use client";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageMeta } from "@pagekit/core";
+import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageEnvelope, type PageMeta } from "@pagekit/core";
 import type { Transport } from "@pagekit/persistence";
-import { useMemo, useRef, type ReactNode } from "react";
+import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
+import { withMissingComponents, type MissingComponentProps } from "./missing";
 import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
 import { createFieldTypesPlugin } from "./field-types";
@@ -42,6 +43,10 @@ export interface PageEditorProps {
   plugins?: Plugin[];
   /** "pagekit" (default): our UI for every field type + chrome overrides. "puck": Puck's default field UIs. */
   fieldUI?: "pagekit" | "puck";
+  /** Migrate loaded pages to the kit's component versions (default true). */
+  migrate?: boolean;
+  /** Placeholder for blocks whose component no longer exists (default: a dashed "Missing block" note). */
+  missingComponent?: ComponentType<MissingComponentProps>;
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
   iframe?: boolean;
   className?: string;
@@ -63,7 +68,14 @@ export function PageEditor(props: PageEditorProps) {
   const strings = useMemo(() => resolveStrings(props.dictionary), [props.dictionary]);
   const viewports = props.viewports ?? DEFAULT_VIEWPORTS;
   const controller = usePersistenceController(
-    transport && pageId ? { transport, pageId, ...(props.autosave?.debounceMs !== undefined ? { debounceMs: props.autosave.debounceMs } : {}), autosave: props.autosave?.enabled !== false } : null,
+    transport && pageId
+      ? {
+          transport, pageId, autosave: props.autosave?.enabled !== false,
+          ...(props.autosave?.debounceMs !== undefined ? { debounceMs: props.autosave.debounceMs } : {}),
+          // Migrate on read (roadmap §12): the editor always edits current-version data; saves record kit.versions.
+          ...(props.migrate !== false ? { prepare: (p: PageEnvelope) => migratePage(p, kit), components: kit.versions } : {}),
+        }
+      : null,
   );
   const state = useControllerState(controller);
   // Native custom field types need editor-only React context, so the editor (not core) adds this plugin.
@@ -103,6 +115,14 @@ export function PageEditor(props: PageEditorProps) {
   const perms = props.permissions ?? {};
   const puckPermissions = Object.fromEntries(Object.entries(perms).filter(([k]) => k !== "publish"));
 
+  // Placeholders for unknown block types in the data Puck mounts with (recomputed when the data is replaced).
+  const mountData = controller ? state.data : (props.initialData ?? EMPTY);
+  const config = useMemo(
+    () => (mountData ? withMissingComponents(kit.editorConfig, mountData, props.missingComponent) : kit.editorConfig),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [kit, state.dataVersion, props.initialData, props.missingComponent, mountData === null],
+  );
+
   let body: ReactNode;
   if (controller && state.phase === "loading") body = <Status>{strings["pagekit.load.loading"]}</Status>;
   else if (controller && state.phase === "error") body = <Status>{strings["pagekit.load.error"]}{state.error ? `: ${state.error}` : ""}</Status>;
@@ -111,7 +131,7 @@ export function PageEditor(props: PageEditorProps) {
     body = (
       <Puck
         key={state.dataVersion}
-        config={kit.editorConfig}
+        config={config}
         data={data}
         plugins={plugins}
         ui={ui as never}
@@ -133,7 +153,7 @@ export function PageEditor(props: PageEditorProps) {
   return (
     <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
-        <EditorProvider value={{ kit, controller, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI }}>
+        <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI }}>
           <FieldTransportProvider value={fieldTransport}>
             <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
           </FieldTransportProvider>

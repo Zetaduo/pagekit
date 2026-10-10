@@ -4,6 +4,7 @@
 //   --dry-run   pack + `npm publish --dry-run` (verifies tarballs, versions, tags; uploads nothing)
 import { $, Glob } from "bun";
 import { mkdir, rm } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 
 const dry = process.argv.includes("--dry-run");
 const out = ".release";
@@ -14,14 +15,15 @@ const results: string[] = [];
 for await (const manifest of new Glob("packages/*/package.json").scan()) {
   const pkg = await Bun.file(manifest).json();
   if (pkg.private) continue;
-  const dir = manifest.replace(/\/package\.json$/, "");
+  // dirname() handles both / and \ (Bun's Glob yields backslash paths on Windows).
+  const dir = dirname(manifest);
   const exists = await $`npm view ${pkg.name}@${pkg.version} version`.nothrow().quiet();
   if (exists.exitCode === 0 && exists.stdout.toString().trim()) {
     results.push(`skip  ${pkg.name}@${pkg.version} (already on npm)`);
     continue;
   }
-  await $`bun pm pack --destination ../../${out} --quiet`.cwd(dir);
-  const tgz = `${out}/${pkg.name.replace("@", "").replace("/", "-")}-${pkg.version}.tgz`;
+  await $`bun pm pack --destination ${resolve(out)} --quiet`.cwd(resolve(dir));
+  const tgz = join(out, `${pkg.name.replace("@", "").replace("/", "-")}-${pkg.version}.tgz`);
   // Packed manifests must not leak workspace:/catalog: protocols.
   const packed = await $`tar -xzOf ${tgz} package/package.json`.text();
   if (/"(workspace|catalog):/.test(packed)) throw new Error(`${pkg.name}: packed package.json still has workspace:/catalog: ranges`);

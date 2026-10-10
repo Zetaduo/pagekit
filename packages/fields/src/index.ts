@@ -1,4 +1,3 @@
-import "./styles.css";
 
 import type { PagekitRegistry } from "@pagekit/core";
 import { colorField } from "./color";

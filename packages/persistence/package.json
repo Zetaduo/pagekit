@@ -9,19 +9,48 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" } },
-    "./testing": { "import": { "types": "./dist/testing/index.d.ts", "default": "./dist/testing/index.js" }, "require": { "types": "./dist/testing/index.d.cts", "default": "./dist/testing/index.cjs" } },
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./testing": {
+      "import": {
+        "types": "./dist/testing/index.d.ts",
+        "default": "./dist/testing/index.js"
+      },
+      "require": {
+        "types": "./dist/testing/index.d.cts",
+        "default": "./dist/testing/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "bun --bun tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
-  "dependencies": { "@pagekit/core": "workspace:^" },
-  "peerDependencies": { "@puckeditor/core": "catalog:", "vitest": ">=4" },
-  "peerDependenciesMeta": { "vitest": { "optional": true } },
+  "dependencies": {
+    "@pagekit/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@puckeditor/core": "catalog:",
+    "vitest": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@pagekit/tsconfig": "workspace:*",
     "@puckeditor/core": "catalog:",
@@ -31,5 +60,20 @@
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:testing"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zetaduo/pagekit.git",
+    "directory": "packages/persistence"
+  },
+  "homepage": "https://github.com/Zetaduo/pagekit#readme",
+  "bugs": {
+    "url": "https://github.com/Zetaduo/pagekit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

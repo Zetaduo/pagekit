@@ -21,7 +21,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && bun --bun tsdown -c tsdown.dts.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -52,5 +52,20 @@
     "vite": "catalog:",
     "vitest": "catalog:testing",
     "yaml": "catalog:"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zetaduo/pagekit.git",
+    "directory": "packages/editor"
+  },
+  "homepage": "https://github.com/Zetaduo/pagekit#readme",
+  "bugs": {
+    "url": "https://github.com/Zetaduo/pagekit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

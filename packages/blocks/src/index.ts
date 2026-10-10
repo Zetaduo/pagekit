@@ -1,4 +1,3 @@
-import "./styles.css";
 import { Heading } from "./Heading";
 
 export { Heading };

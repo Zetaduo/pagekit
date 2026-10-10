@@ -4,7 +4,9 @@
  *  2. `bun pm pack` every public package and inspect the tarball's package.json:
  *     no `workspace:` / `catalog:` left, sibling ranges point at the NEW versions
  *  3. `npm publish --dry-run <tarball>`
- *  4. `turbo prune <pkg>` works with the text bun.lock
+ *  4. publint (strict) + are-the-types-wrong on every tarball
+ *  5. canary: install ALL tarballs into a fresh npm project and a fresh Bun project and run a smoke script
+ *  6. `turbo prune <pkg>` works with the text bun.lock
  * Also demonstrates the stale-lockfile caveat (pack BEFORE `bun install` keeps old sibling versions).
  * Usage: bun tooling/scripts/check-pack.ts [--keep]   (run after `bun run build` so tarballs contain dist/)
  */
@@ -21,6 +23,8 @@ const fail = (m: string) => { failures.push(m); console.error(`  ✗ ${m}`); };
 const ok = (m: string) => console.log(`  ✓ ${m}`);
 
 type Pkg = { name: string; version: string; private?: boolean; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+const bin = (name: string) => path.join(repo, "node_modules/.bin", name);
+const tarballs: string[] = [];
 const readPkg = async (f: string): Promise<Pkg> => Bun.file(f).json();
 const publicPackages = async (root: string) => {
   const out: Array<{ dir: string; pkg: Pkg }> = [];
@@ -76,9 +80,46 @@ try {
     }
     if (packed.dependencies?.["@puckeditor/core"] || packed.dependencies?.react) fail(`${pkg.name}: Puck/React must be peers`);
     const tgz = (packed as Pkg & { __tgz: string }).__tgz;
+    tarballs.push(tgz);
+    const lint = await $`${bin("publint")} run ${tgz} --strict --level warning`.nothrow().quiet();
+    if (lint.exitCode !== 0) fail(`${pkg.name}: publint\n${lint.stdout}${lint.stderr}`);
+    // Dual (ESM+CJS) packages must resolve under node16 from both sides; ESM-only UI/CLI packages use the esm-only profile.
+    const dual = JSON.stringify((packed as Pkg & { exports?: unknown }).exports ?? {}).includes('"require"');
+    const cssEntries = Object.keys(((packed as Pkg & { exports?: Record<string, unknown> }).exports ?? {})).filter((k) => k.endsWith(".css"));
+    const exclude = cssEntries.length ? ["--exclude-entrypoints", ...cssEntries] : [];
+    const attw = await $`${bin("attw")} ${tgz} --profile ${dual ? "node16" : "esm-only"} --format table-flipped ${exclude}`.nothrow().quiet();
+    if (attw.exitCode !== 0) fail(`${pkg.name}: are-the-types-wrong (${dual ? "node16" : "esm-only"})\n${attw.stdout}${attw.stderr}`);
     const dry = await $`npm publish ${tgz} --dry-run --access public --tag latest`.cwd(tmp).nothrow().quiet();
     if (dry.exitCode !== 0) fail(`${pkg.name}: npm publish --dry-run failed\n${dry.stderr}`);
-    else ok(`${pkg.name}@${packed.version}: ranges rewritten, npm publish --dry-run OK`);
+    else ok(`${pkg.name}@${packed.version}: ranges rewritten, publint + attw clean, npm publish --dry-run OK`);
+  }
+
+  // Canary installs: fresh consumer projects outside the workspace, installing ONLY the tarballs + peers.
+  const peers = ["@puckeditor/core@^0.23.0", "react@^19", "react-dom@^19"];
+  const smoke = path.join(repo, "tooling/scripts/canary/smoke.mjs");
+  for (const pm of ["npm", "bun"] as const) {
+    const dir = path.join(tmp, `.canary-${pm}`);
+    await $`mkdir -p ${dir}`;
+    // npm resolves sibling tarballs passed together on the command line (file: deps + overrides trip
+    // "Invalid comparator" in npm 10). Bun resolves each tarball's deps against the registry unless every
+    // @pagekit/* name is mapped to its tarball in dependencies + overrides.
+    const local: Record<string, string> = {};
+    for (const t of tarballs) {
+      const name = JSON.parse(await $`tar -xOzf ${t} package/package.json`.text()).name as string;
+      local[name] = `file:${t}`;
+    }
+    await Bun.write(
+      path.join(dir, "package.json"),
+      JSON.stringify({ name: `canary-${pm}`, private: true, type: "module", ...(pm === "bun" ? { dependencies: local, overrides: local } : {}) }, null, 2),
+    );
+    await Bun.write(path.join(dir, "smoke.mjs"), Bun.file(smoke));
+    const install = pm === "npm"
+      ? await $`npm install --no-audit --no-fund ${tarballs} ${peers}`.cwd(dir).nothrow().quiet()
+      : await $`bun add ${peers}`.cwd(dir).nothrow().quiet();
+    if (install.exitCode !== 0) { fail(`canary (${pm}): install failed\n${install.stderr}`); continue; }
+    const run = pm === "npm" ? await $`node smoke.mjs`.cwd(dir).nothrow().quiet() : await $`bun smoke.mjs`.cwd(dir).nothrow().quiet();
+    if (run.exitCode !== 0) fail(`canary (${pm}): smoke failed\n${run.stdout}${run.stderr}`);
+    else ok(`canary (${pm}): ${run.stdout.toString().trim()}`);
   }
 
   const prune = await $`bunx turbo prune @pagekit/editor --out-dir ${path.join(tmp, ".pruned")}`.cwd(tmp).nothrow().quiet();

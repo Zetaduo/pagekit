@@ -1,6 +1,6 @@
 import { pagekitLibrary } from "@pagekit/vite-config";
 import { mergeConfig } from "vite";
 
-export default mergeConfig(pagekitLibrary({ entry: { index: "src/index.ts" } }), {
+export default mergeConfig(pagekitLibrary({ entry: { index: "src/index.ts" }, css: "src/styles.css" }), {
   test: { environment: "jsdom" },
 });

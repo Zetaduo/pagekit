@@ -160,6 +160,14 @@ blocks/<kebab-folder>/
 - Both example apps run the shared E2E flows in `tooling/e2e/persistence-flows.ts`; extend the flows there, not per app.
 - example-next: `typecheck` runs `next typegen` first; `next-env.d.ts` is committed.
 
+## Versioning notes (Phase 6)
+
+- Bumping a component's `version` requires a `migrations[version]` step if stored props change shape; migrations must be pure and keep working on already-migrated input only via the recorded versions (never "detect" old shapes twice).
+- Anything that saves page data must send `components` (kit versions) with it, or migrations run again on the next read. The editor does this; host scripts should use `pagekit migrate` or pass `components` to `saveDraft`.
+- `@pagekit/core` must not import Puck's client entry at runtime: use `@puckeditor/core/rsc` for pure helpers (`migrate`), types from `@puckeditor/core`.
+- Storage adapters with history must record one entry per successful write and nothing for failed ones (`runStorageContract` checks it).
+- Legacy imports: add payloads to `fixtures/legacy/`, extend `importer.mjs`, regenerate/review `expected/` and the golden screenshots together.
+
 ## Discovery notes (Phase 4)
 
 - Codegen is the default discovery path; recipes in `docs/recipes/` are host code. Never add a bundler/framework plugin package.

@@ -14,7 +14,7 @@ An npm-installable, backend-agnostic page builder on [Puck](https://puckeditor.c
 | `@pagekit/editor` | `<PageEditor>` on Puck composition mode, scoped portals |
 | `@pagekit/blocks` | Default block library (precompiled, scoped CSS) |
 | `@pagekit/fields` | Default custom field types |
-| `@pagekit/cli` | `pagekit generate [--watch] [--check]` / `validate` / `new`: block + field discovery and typed registry codegen ([recipes](docs/recipes/README.md) for Vite, Next, Bun, glob) |
+| `@pagekit/cli` | `pagekit generate [--watch] [--check]` / `validate` / `new` / `migrate` / `import`: block + field discovery, typed registry codegen (+ `Register`), batch migrations and legacy import ([recipes](docs/recipes/README.md) for Vite, Next, Bun, glob) |
 
 Private example hosts (host code, not published): `apps/example-vite-hono` (Vite SPA editor + Hono + Drizzle/SQLite, SSR public pages) and `apps/example-next` (Next 16 App Router route handler + RSC public pages). Both run the same E2E: edit → autosave → publish → public page, plus the conflict flow.
 

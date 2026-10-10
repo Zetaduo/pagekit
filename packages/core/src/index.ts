@@ -11,3 +11,4 @@ export {
   type ManifestResult,
   type BuiltinFieldType,
 } from "./manifest";
+export * from "./fields";

@@ -27,15 +27,6 @@ export function defineComponent<P extends DefaultComponentProps>(def: PagekitCom
   return def;
 }
 
-export interface PagekitField<V = unknown, O = Record<string, unknown>> {
-  type: string;
-  label?: string;
-  options?: O;
-  defaultValue?: V;
-}
-export function defineField<V, O>(def: PagekitField<V, O>): PagekitField<V, O> {
-  return def;
-}
 
 export function definePlugin(def: Plugin): Plugin {
   return def;

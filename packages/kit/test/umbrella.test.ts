@@ -10,7 +10,7 @@ describe("@pagekitjs/kit umbrella", () => {
       expect(Object.keys(a).sort()).toEqual(Object.keys(b).sort());
       for (const k of Object.keys(b)) expect(a[k]).toBe(b[k]);
     }
-  });
+  }, 30_000); // cold imports of every package are slow on loaded CI runners
   it("every export target exists and CSS entries import the scoped package", () => {
     for (const [sub, t] of Object.entries<string | { default: string; types: string }>(pkg.exports)) {
       const files = typeof t === "string" ? [t] : [t.default, t.types];

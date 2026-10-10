@@ -1,0 +1,14 @@
+{
+  "extends": "@pagekit/tsconfig/react.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@astryxdesign/core": ["fixtures/legacy-shell/stubs/astryx.tsx"],
+      "@astryxdesign/core/*": ["fixtures/legacy-shell/stubs/astryx.tsx"],
+      "next/navigation": ["fixtures/legacy-shell/stubs/next-navigation.ts"],
+      "@/features/*": ["fixtures/legacy-shell/stubs/features.tsx"]
+    }
+  },
+  "include": ["fixtures/legacy-shell/**/*"]
+}

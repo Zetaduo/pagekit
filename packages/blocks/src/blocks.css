@@ -1,0 +1,11 @@
+/* Shared block CSS (no layers/preflight here: see styles.css / styles.no-preflight.css).
+   NEVER write .pagekit__root here. All @import rules MUST precede @source/@custom-variant. */
+@import "@pagekit/tokens";
+@import "./base-rules.css" layer(base);
+@import "./prose.css" layer(components);
+
+@source not "../node_modules";
+@source "./";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+

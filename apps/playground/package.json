@@ -1,0 +1,39 @@
+{
+  "name": "@pagekit/playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playground (not published): <PageEditor> on localStorageTransport (autosave, publish, uploads, page picker) + a public view page.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "vite build && playwright test -c e2e/playwright.config.ts",
+    "generate": "pagekit generate",
+    "validate": "pagekit validate && pagekit generate --check"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@pagekit/blocks": "workspace:*",
+    "@pagekit/core": "workspace:*",
+    "@pagekit/editor": "workspace:*",
+    "@pagekit/fields": "workspace:*",
+    "@pagekit/persistence": "workspace:*",
+    "@pagekit/render": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@pagekit/cli": "workspace:*",
+    "@pagekit/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:testing",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

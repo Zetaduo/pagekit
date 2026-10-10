@@ -3,9 +3,36 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
+/* tokens: defaults + @theme inline map. All @import rules MUST precede @source/@custom-variant or they are dropped. */
+@import "@pagekit/tokens";
+/* editor UI tokens (--pagekit-ui-*), chrome + field UIs only; never in blocks */
+@import "@pagekit/tokens/editor-ui.css";
 
 @source not "../node_modules";
 @source "./";
 
-@import "@pagekit/tokens";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Richtext: Puck's TipTap editor inside our frame (hashed CSS-module classes are matched by prefix). */
+@layer components {
+  [data-pk-richtext] [class*="_RichTextEditor_"] {
+    border: 1px solid var(--pagekit-ui-border-input);
+    border-radius: var(--pagekit-ui-radius-sm);
+    background: var(--pagekit-ui-panel);
+    color: var(--pagekit-ui-text);
+    font: 400 13px/18px var(--pagekit-ui-font-sans);
+    transition: border-color 120ms ease-out;
+  }
+  [data-pk-richtext] [class*="_RichTextEditor_"]:hover { border-color: var(--pagekit-ui-text-tertiary); }
+  [data-pk-richtext] [class*="_RichTextEditor_"]:focus-within {
+    border-color: var(--pagekit-ui-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--pagekit-ui-accent) 30%, transparent);
+  }
+  [data-pk-richtext][data-error] [class*="_RichTextEditor_"] { border-color: var(--pagekit-ui-danger); }
+  [data-pk-richtext] [class*="_RichTextEditor--disabled"] { background: var(--pagekit-ui-sunken); color: var(--pagekit-ui-text-tertiary); }
+  [data-pk-richtext] [class*="_RichTextEditor-menu"],
+  [data-pk-richtext] [class*="_MenuBar_"] {
+    border-bottom: 1px solid var(--pagekit-ui-divider);
+    background: var(--pagekit-ui-subtle);
+  }
+}

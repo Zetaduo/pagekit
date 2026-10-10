@@ -1,6 +1,34 @@
+/**
+ * `@pagekit/core` public API.
+ * @packageDocumentation
+ * @module @pagekit/core
+ */
 export * from "./scope";
 export * from "./define";
 export * from "./envelope";
+export * from "./fields";
+export * from "./standard";
+export {
+  createPagekit,
+  pickRenderFields,
+  type CreatePagekitOptions,
+  type Pagekit,
+  type PagekitRegistry,
+  type ManifestSource,
+  type CategoryOptions,
+  type ComponentMeta,
+} from "./kit";
+export {
+  compileManifest,
+  compileFields,
+  composeResolveFields,
+  matchesCondition,
+  applyFieldMode,
+  ManifestCompileError,
+  type CompileContext,
+  type Condition,
+  type HookModule,
+} from "./compile";
 export {
   ComponentManifest,
   FieldManifest,
@@ -11,3 +39,12 @@ export {
   type ManifestResult,
   type BuiltinFieldType,
 } from "./manifest";
+export { titleCase, pascalCase, template } from "./utils";
+export { migratePage, migratePageWithReport, migrateTree, findMissingComponents, dropMissingComponents, type MigrationReport, type MigrateOptions } from "./migrate";
+export { validatePage, type PropIssue, type ValidatePageOptions } from "./validate";
+export { importLegacyPage, type LegacyImportOptions, type LegacyImportResult } from "./legacy";
+export { mapNodes, eachNode, isNode, transformAtPath } from "./tree";
+export * from "./values";
+export * from "./theme";
+export * from "./issues";
+export * from "./diff";

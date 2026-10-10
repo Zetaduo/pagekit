@@ -3,13 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": { "types": "./library.d.ts", "default": "./library.js" } },
+  "exports": {
+    ".": {
+      "types": "./library.d.ts",
+      "default": "./library.js"
+    }
+  },
   "dependencies": {
     "@tailwindcss/postcss": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "postcss-prefixwrap": "catalog:",
     "rollup-preserve-directives": "catalog:",
     "tailwindcss": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "postcss": "catalog:"
   }
 }

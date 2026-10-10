@@ -1,0 +1,171 @@
+{
+  "id": "pricing",
+  "schemaVersion": 1,
+  "puck": "0.23.0",
+  "components": {
+    "Section": 1,
+    "Box": 1,
+    "Flex": 1,
+    "Grid": 1,
+    "Multicolumn": 1,
+    "Spacer": 1,
+    "Divider": 1,
+    "Heading": 1,
+    "Text": 1,
+    "Paragraph": 1,
+    "Quote": 1,
+    "List": 1,
+    "Button": 1,
+    "ButtonGroup": 1,
+    "Image": 1,
+    "Video": 1,
+    "Gallery": 1,
+    "Icon": 1,
+    "Hero": 1,
+    "NavHeader": 1,
+    "Footer": 1,
+    "Banner": 1,
+    "Cards": 1,
+    "FeatureGrid": 1,
+    "Steps": 1,
+    "Stats": 1,
+    "LogoCloud": 1,
+    "Testimonial": 1,
+    "Pricing": 1,
+    "CTA": 1,
+    "FAQ": 1,
+    "Accordion": 1,
+    "Tabs": 1,
+    "Form": 1
+  },
+  "meta": {
+    "title": "Pricing",
+    "slug": "pricing",
+    "seo": {
+      "noindex": false
+    }
+  },
+  "draft": {
+    "root": {
+      "props": {}
+    },
+    "content": [
+      {
+        "type": "Heading",
+        "props": {
+          "id": "p1",
+          "text": "Pricing (draft: new plans)",
+          "level": "h1",
+          "size": "2xl",
+          "align": "center"
+        }
+      },
+      {
+        "type": "LegacyCarousel",
+        "props": {
+          "id": "p2",
+          "slides": 3
+        }
+      },
+      {
+        "type": "Button",
+        "props": {
+          "id": "p3",
+          "label": "Contact sales",
+          "href": {
+            "href": "/contact"
+          },
+          "variant": "outline",
+          "size": "md",
+          "fullWidth": false
+        }
+      }
+    ]
+  },
+  "revision": 1,
+  "updatedAt": "2026-01-15T08:30:00.000Z",
+  "published": {
+    "data": {
+      "root": {
+        "props": {}
+      },
+      "content": [
+        {
+          "type": "Heading",
+          "props": {
+            "id": "p1",
+            "text": "Pricing",
+            "level": "h1",
+            "size": "2xl",
+            "align": "center"
+          }
+        },
+        {
+          "type": "LegacyCarousel",
+          "props": {
+            "id": "p2",
+            "slides": 2
+          }
+        },
+        {
+          "type": "Button",
+          "props": {
+            "id": "p3",
+            "label": "Contact sales",
+            "href": {
+              "href": "/contact"
+            },
+            "variant": "outline",
+            "size": "md",
+            "fullWidth": false
+          }
+        }
+      ]
+    },
+    "meta": {
+      "title": "Pricing",
+      "slug": "pricing",
+      "seo": {
+        "noindex": false
+      }
+    },
+    "at": "2026-01-10T08:30:00.000Z",
+    "revision": 1,
+    "components": {
+      "Section": 1,
+      "Box": 1,
+      "Flex": 1,
+      "Grid": 1,
+      "Multicolumn": 1,
+      "Spacer": 1,
+      "Divider": 1,
+      "Heading": 1,
+      "Text": 1,
+      "Paragraph": 1,
+      "Quote": 1,
+      "List": 1,
+      "Button": 1,
+      "ButtonGroup": 1,
+      "Image": 1,
+      "Video": 1,
+      "Gallery": 1,
+      "Icon": 1,
+      "Hero": 1,
+      "NavHeader": 1,
+      "Footer": 1,
+      "Banner": 1,
+      "Cards": 1,
+      "FeatureGrid": 1,
+      "Steps": 1,
+      "Stats": 1,
+      "LogoCloud": 1,
+      "Testimonial": 1,
+      "Pricing": 1,
+      "CTA": 1,
+      "FAQ": 1,
+      "Accordion": 1,
+      "Tabs": 1,
+      "Form": 1
+    }
+  }
+}

@@ -1,0 +1,50 @@
+/*
+ * @pagekit/blocks/theme.css: the `pk-*` utility map for a HOST's Tailwind v4 (roadmap §13.8).
+ * Holds ONLY the @theme inline map. Values come from the --pagekit-* variables that our scoped
+ * CSS defines on .pagekit__root (or that the theme builder overrides at runtime).
+ * Breakpoints can't be variables in media queries: hosts generate them with `themeToTailwind(theme)`
+ * (@pagekit/core), which emits `--breakpoint-pk-sm|md|lg` for a static @theme block.
+ */
+@theme inline {
+  --color-pk-bg: var(--pagekit-color-bg);
+  --color-pk-fg: var(--pagekit-color-fg);
+  --color-pk-muted: var(--pagekit-color-muted);
+  --color-pk-muted-fg: var(--pagekit-color-muted-fg);
+  --color-pk-surface: var(--pagekit-color-surface);
+  --color-pk-border: var(--pagekit-color-border);
+  --color-pk-primary: var(--pagekit-color-primary);
+  --color-pk-primary-fg: var(--pagekit-color-primary-fg);
+  --color-pk-secondary: var(--pagekit-color-secondary);
+  --color-pk-secondary-fg: var(--pagekit-color-secondary-fg);
+  --color-pk-accent: var(--pagekit-color-accent);
+
+  --font-pk-sans: var(--pagekit-font-sans);
+  --font-pk-serif: var(--pagekit-font-serif);
+  --font-pk-mono: var(--pagekit-font-mono);
+  --font-pk-heading: var(--pagekit-font-heading);
+  --text-pk-base: var(--pagekit-text-base);
+
+  --spacing-pk-1: var(--pagekit-space-1);
+  --spacing-pk-2: var(--pagekit-space-2);
+  --spacing-pk-3: var(--pagekit-space-3);
+  --spacing-pk-4: var(--pagekit-space-4);
+  --spacing-pk-6: var(--pagekit-space-6);
+  --spacing-pk-8: var(--pagekit-space-8);
+  --spacing-pk-12: var(--pagekit-space-12);
+  --spacing-pk-16: var(--pagekit-space-16);
+  --spacing-pk-24: var(--pagekit-space-24);
+
+  --radius-pk-sm: var(--pagekit-radius-sm);
+  --radius-pk-md: var(--pagekit-radius-md);
+  --radius-pk-lg: var(--pagekit-radius-lg);
+  --radius-pk-xl: var(--pagekit-radius-xl);
+
+  --shadow-pk-sm: var(--pagekit-shadow-sm);
+  --shadow-pk-md: var(--pagekit-shadow-md);
+  --shadow-pk-lg: var(--pagekit-shadow-lg);
+
+  --container-pk-sm: var(--pagekit-container-sm);
+  --container-pk-md: var(--pagekit-container-md);
+  --container-pk-lg: var(--pagekit-container-lg);
+  --container-pk-xl: var(--pagekit-container-xl);
+}

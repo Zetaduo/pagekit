@@ -1,0 +1,5 @@
+/* Important build only: inherited text properties that unlayered host element rules (`div { line-height: 2 }`,
+   `h1 { letter-spacing: 2px }`, `a { font-weight: bold }`) would set on our elements. Re-inherit them; our
+   utilities are !important so they still win. */
+* { line-height: inherit; letter-spacing: inherit; text-transform: inherit; word-spacing: inherit; text-shadow: inherit; font-style: inherit; }
+a { font-weight: inherit; }

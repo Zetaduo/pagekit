@@ -2,5 +2,19 @@
   "name": "@pagekit/tokens",
   "version": "0.0.0",
   "private": true,
-  "exports": { ".": { "style": "./tokens.css", "default": "./tokens.css" }, "./tokens.css": "./tokens.css" }
+  "exports": {
+    ".": {
+      "style": "./tokens.css",
+      "default": "./tokens.css"
+    },
+    "./tokens.css": "./tokens.css",
+    "./editor-ui.css": {
+      "style": "./editor-ui.css",
+      "default": "./editor-ui.css"
+    },
+    "./theme.css": {
+      "style": "./theme.css",
+      "default": "./theme.css"
+    }
+  }
 }

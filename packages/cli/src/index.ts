@@ -1,1 +1,6 @@
-export { discover, generate, renderRegistry, ManifestError, type DiscoveredComponent, type GenerateOptions } from "./generate";
+/**
+ * `@pagekit/cli` public API.
+ * @packageDocumentation
+ * @module @pagekit/cli
+ */
+export * from "./api";

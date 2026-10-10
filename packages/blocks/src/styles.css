@@ -3,9 +3,4 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
-
-@source not "../node_modules";
-@source "./";
-
-@import "@pagekit/tokens";
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@import "./blocks.css";

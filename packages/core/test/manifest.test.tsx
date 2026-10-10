@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseManifest, componentJsonSchema } from "../src/manifest";
-import { createPagekit, defineComponent } from "../src/define";
+import { defineComponent } from "../src/define";
+import { createPagekit } from "../src/kit";
 
 describe("manifest schema", () => {
   it("accepts a minimal manifest and applies defaults", () => {

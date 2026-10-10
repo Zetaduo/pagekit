@@ -1,0 +1,32 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// axe audit (Phase 7) of the editor chrome (outside the canvas iframe; the canvas is audited in the catalogue).
+// Known upstream exception: Puck's Outline (layer tree) nests buttons in draggable role=button rows.
+const audit = async (page: Page, disable: string[] = []) => {
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).exclude("iframe").disableRules(disable).analyze();
+  return r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => `${n.target.join(" ")} [${n.failureSummary?.split("\n").slice(-1)[0]}]`).join(", ")}`);
+};
+const open = async (page: Page, theme: string) => {
+  await page.goto("/index.html");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`/index.html?theme=${theme}`);
+  await expect(page.frameLocator("iframe#preview-frame").locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+};
+
+for (const theme of ["light", "dark"] as const) {
+  test(`axe: editor shell, selection, layers, theme tab (${theme})`, async ({ page }) => {
+    await open(page, theme);
+    expect(await audit(page), "shell").toEqual([]);
+    await page.frameLocator("iframe#preview-frame").locator('[data-pk="Button"]').first().click();
+    await expect(page.getByRole("tab", { name: "Properties" })).toHaveAttribute("aria-selected", "true");
+    expect(await audit(page), "selected").toEqual([]);
+    await page.getByRole("tab", { name: "Layers" }).click();
+    expect(await audit(page, ["nested-interactive"]), "layers").toEqual([]);
+    await page.getByRole("tab", { name: "Theme" }).click();
+    await expect(page.locator("[data-pk-theme-status]")).not.toHaveAttribute("data-pk-theme-status", "loading");
+    expect(await audit(page), "theme").toEqual([]);
+    await page.getByRole("tab", { name: "Page" }).click();
+    expect(await audit(page), "page").toEqual([]);
+  });
+}

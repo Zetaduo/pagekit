@@ -4,25 +4,56 @@
   "description": "pagekit CLI: discover component folders, validate manifests and generate a typed registry.",
   "license": "MIT",
   "type": "module",
-  "bin": { "pagekit": "./dist/bin.js" },
+  "bin": {
+    "pagekit": "./dist/bin.js"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
+    },
     "./package.json": "./package.json"
   },
-  "files": ["dist"],
-  "scripts": { "build": "bun --bun tsdown", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun --bun tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
   "dependencies": {
     "@pagekit/core": "workspace:^",
-    "fast-glob": "catalog:",
-    "yaml": "catalog:"
+    "yaml": "catalog:",
+    "@pagekit/persistence": "workspace:^"
   },
   "devDependencies": {
     "@pagekit/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:testing"
+    "vitest": "catalog:testing",
+    "@pagekit/blocks": "workspace:*"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zetaduo/pagekit.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/Zetaduo/pagekit#readme",
+  "bugs": {
+    "url": "https://github.com/Zetaduo/pagekit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

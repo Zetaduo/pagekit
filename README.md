@@ -4,6 +4,14 @@ An npm-installable, backend-agnostic page builder on [Puck](https://puckeditor.c
 
 > **Status:** early scaffold (pre-alpha). Package names are placeholders. See [`docs/roadmap.md`](docs/roadmap.md).
 
+## Quick start
+
+```sh
+npm create pagekit@latest my-site   # Vite + React app with the editor and public render
+```
+
+Or `npm install pagekit @puckeditor/core` in an existing app. See [Getting started](docs/getting-started.md); the docs site (guides plus the TypeDoc API reference) builds from `apps/docs` (`bun run --filter @pagekit/docs build`).
+
 ## Packages
 
 | Package | Description |
@@ -14,7 +22,11 @@ An npm-installable, backend-agnostic page builder on [Puck](https://puckeditor.c
 | `@pagekit/editor` | `<PageEditor>` on Puck composition mode, scoped portals |
 | `@pagekit/blocks` | Default block library (precompiled, scoped CSS) |
 | `@pagekit/fields` | Default custom field types |
-| `@pagekit/cli` | `pagekit generate` / `validate`: component folder discovery and registry codegen |
+| `pagekit` | Umbrella: `pagekit/editor`, `pagekit/render`, `pagekit/styles.css`… re-export the scoped packages |
+| `create-pagekit` | `npm create pagekit` scaffolder (Vite + React template) |
+| `@pagekit/cli` | `pagekit generate [--watch] [--check]` / `validate` / `new` / `migrate` / `import`: block + field discovery, typed registry codegen (+ `Register`), batch migrations and legacy import ([recipes](docs/recipes/README.md) for Vite, Next, Bun, glob) |
+
+Private example hosts (host code, not published): `apps/example-vite-hono` (Vite SPA editor + Hono + Drizzle/SQLite, SSR public pages) and `apps/example-next` (Next 16 App Router route handler + RSC public pages). Both run the same E2E: edit → autosave → publish → public page, plus the conflict flow.
 
 ## Development
 
@@ -28,7 +40,7 @@ bun run test
 bun run check:css-scope
 ```
 
-All pagekit CSS is scoped under `.pagekit__root` (Tailwind CSS v4 + `postcss-prefixwrap`), so it never leaks into the host app. See [AGENTS.md](AGENTS.md) for architecture, conventions and the release flow.
+All pagekit CSS is scoped under `.pagekit__root` (Tailwind CSS v4 + `postcss-prefixwrap`), so it never leaks into the host app. See [AGENTS.md](AGENTS.md) for architecture and conventions, and [RELEASING.md](RELEASING.md) for the release flow (currently dry-run only).
 
 ## License
 

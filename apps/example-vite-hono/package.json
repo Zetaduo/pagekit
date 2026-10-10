@@ -1,0 +1,41 @@
+{
+  "name": "@pagekit/example-vite-hono",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Example host (not published): Vite SPA editor + Hono server with a Drizzle/SQLite (libSQL) Storage, SSR public pages and disk uploads. All server code here is HOST code.",
+  "scripts": {
+    "dev": "bun --hot server/index.ts & vite",
+    "build": "vite build",
+    "start": "bun server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "vite build && playwright test -c e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@pagekit/blocks": "workspace:*",
+    "@pagekit/core": "workspace:*",
+    "@pagekit/editor": "workspace:*",
+    "@pagekit/fields": "workspace:*",
+    "@pagekit/persistence": "workspace:*",
+    "@pagekit/render": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.13",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@pagekit/tsconfig": "workspace:*",
+    "@playwright/test": "catalog:testing",
+    "@types/bun": "latest",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:testing"
+  }
+}

@@ -1,0 +1,4 @@
+fixtures/legacy-shell/components/
+e2e/dist/
+test-results/
+playwright-report/

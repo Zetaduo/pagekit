@@ -1,0 +1,29 @@
+{
+  "id": "home",
+  "puckVersion": "0.16.2",
+  "updatedAt": "2025-11-02T10:00:00.000Z",
+  "settings": { "title": "Home", "slug": "/", "seoDescription": "Acme builds pages." },
+  "puckData": {
+    "root": { "title": "Home" },
+    "content": [
+      { "type": "HeroSection", "props": { "id": "hero", "bg": "muted", "spacing": "lg", "width": "md" } },
+      { "type": "Spacer", "props": { "id": "sp", "size": "8" } },
+      { "type": "CardRow", "props": { "id": "row", "gap": "lg" } }
+    ],
+    "zones": {
+      "hero:content": [
+        { "type": "HeadingBlock", "props": { "id": "h1", "title": "Build pages faster", "tag": "h1", "size": "3xl", "align": "center" } },
+        { "type": "TextBlock", "props": { "id": "t1", "body": "Acme is the friendly page builder for busy teams.", "style": "lead", "align": "center" } },
+        { "type": "CtaButton", "props": { "id": "b1", "text": "Get started", "url": "/start", "style": "primary" } }
+      ],
+      "row:column-1": [
+        { "type": "HeadingBlock", "props": { "id": "c1h", "title": "Fast", "tag": "h3", "size": "lg", "align": "left" } },
+        { "type": "TextBlock", "props": { "id": "c1t", "body": "Pages load in a blink.", "align": "left" } }
+      ],
+      "row:column-2": [
+        { "type": "HeadingBlock", "props": { "id": "c2h", "title": "Friendly", "tag": "h3", "size": "lg", "align": "left" } },
+        { "type": "TextBlock", "props": { "id": "c2t", "body": "Editors love the shell.", "align": "left" } }
+      ]
+    }
+  }
+}

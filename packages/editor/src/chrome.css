@@ -1,0 +1,89 @@
+/*
+ * Chrome restyling of Puck's own visible pieces that have no override (or whose override still renders Puck
+ * children). Hashed CSS-module classes are matched by prefix. Everything is prefixed with .pagekit__root at build
+ * time, which matches both the editor chrome and the page root inside the canvas iframe (where drop zones and
+ * the selection overlay live).
+ */
+@keyframes pk-slide-in {
+  from { transform: translateX(-8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Unlayered on purpose: Puck's own CSS is unlayered and would beat any @layer rule. */
+  /* Inspector: Puck's per-field wrappers → DESIGN.md rows (16px panel padding, 12px between rows, no dividers). */
+  [data-pk-fields] [class*="_PuckFields-field_"] {
+    padding: 6px 16px;
+    border: 0;
+    background: transparent;
+  }
+  [data-pk-fields] [class*="_PuckFields-field_"]:first-child { padding-top: 16px; }
+  [data-pk-fields] [class*="_PuckFields-field_"]:last-child { padding-bottom: 16px; }
+
+  /* Action bar actions (Puck buttons) inside our bar. */
+  [data-pk-action-bar] [class*="_ActionBarAction_"] {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--pagekit-ui-radius-xs);
+    background: transparent;
+    color: inherit;
+    opacity: 0.8;
+    transition: background-color 120ms ease-out, opacity 120ms ease-out;
+  }
+  [data-pk-action-bar] [class*="_ActionBarAction_"]:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
+  [data-pk-action-bar] [class*="_ActionBarAction_"]:focus-visible { outline: 2px solid var(--pagekit-ui-accent); outline-offset: 1px; opacity: 1; }
+  [data-pk-action-bar] [class*="_ActionBarAction--disabled"] { opacity: 0.35; pointer-events: none; }
+  [data-pk-action-bar] svg { width: 14px; height: 14px; }
+
+  /* Selection / hover overlay on blocks: accent outline, soft fill on hover. */
+  [class*="_DraggableComponent-overlay_"] { border-radius: var(--pagekit-ui-radius-xs); }
+  [class*="_DraggableComponent--isSelected"] > [class*="_DraggableComponent-overlayWrapper"] [class*="_DraggableComponent-overlay_"] {
+    outline: 2px solid var(--pagekit-ui-accent);
+    outline-offset: -1px;
+  }
+
+  /* Slot chrome: empty drop zones become dashed accent targets with a hint (DESIGN.md §5 canvas). */
+  [class*="_DropZone--isEnabled"]:not([class*="_DropZone--hasChildren"]):not([class*="_DropZone--isRootZone"]) {
+    position: relative;
+    min-height: 64px;
+    border: 1px dashed color-mix(in srgb, var(--pagekit-ui-accent) 55%, transparent);
+    border-radius: var(--pagekit-ui-radius-sm);
+    background: color-mix(in srgb, var(--pagekit-ui-accent) 4%, transparent);
+  }
+  [class*="_DropZone--isEnabled"]:not([class*="_DropZone--hasChildren"]):not([class*="_DropZone--isRootZone"])::after {
+    content: "Drag a block here";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 500 12px/16px var(--pagekit-ui-font-sans);
+    color: var(--pagekit-ui-text-tertiary);
+    pointer-events: none;
+  }
+  [class*="_DropZone--hoveringOverArea"]:not([class*="_DropZone--isRootZone"]),
+  [class*="_DropZone--isAreaSelected"]:not([class*="_DropZone--isRootZone"]) {
+    border-color: var(--pagekit-ui-accent);
+    background: var(--pagekit-ui-accent-soft);
+  }
+  [class*="_DropZone-linePlaceholder"] { background: var(--pagekit-ui-accent) !important; height: 2px; border-radius: 1px; }
+
+  /* Insert rows while dragging: the lifted card from the reference (ref 09) — accent border, raised shadow. */
+  [data-puck-drawer-item][aria-pressed="true"] [data-pk-insert-row],
+  [class*="_Drawer--isDraggingFrom"] [data-puck-drawer-item][aria-pressed="true"] [data-pk-insert-row] {
+    background: var(--pagekit-ui-raised);
+    box-shadow: 0 0 0 1.5px var(--pagekit-ui-accent), var(--pagekit-ui-shadow-popover);
+    cursor: grabbing;
+  }
+  [data-pk-insert-row] { transition: background-color 120ms ease-out, box-shadow 120ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pk-insert-row], [data-pk-action-bar] [class*="_ActionBarAction_"] { transition: none; }
+}
+
+/* Puck's root drops to height:auto below its own breakpoint; our shell always fills the editor box. */
+[class*="_Puck_"]:has(> [data-pk-shell]) { height: 100%; min-height: 0; flex: 1 1 auto; }
+
+/* While dragging from the narrow-screen overlay, the backdrop must not swallow the drop over the canvas. */
+[data-pk-shell]:has([class*="_Drawer--isDraggingFrom"]) [data-pk-backdrop] { display: none; }

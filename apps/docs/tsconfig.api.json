@@ -1,0 +1,6 @@
+{
+  "extends": "@pagekit/tsconfig/react.json",
+  "compilerOptions": { "noEmit": true, "skipLibCheck": true, "rootDir": "../.." },
+  "include": ["../../packages/*/src/**/*.ts", "../../packages/*/src/**/*.tsx"],
+  "exclude": ["../../packages/*/src/**/*.test.*"]
+}

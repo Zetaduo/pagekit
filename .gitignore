@@ -14,3 +14,4 @@ packages/core/schema/
 storybook-static/
 test-results/
 playwright-report/
+test/.tmp/

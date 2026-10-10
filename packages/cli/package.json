@@ -14,6 +14,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -26,7 +30,6 @@
   },
   "dependencies": {
     "@pagekit/core": "workspace:^",
-    "fast-glob": "catalog:",
     "yaml": "catalog:"
   },
   "devDependencies": {

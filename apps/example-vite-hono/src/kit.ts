@@ -1,6 +1,6 @@
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { createPagekit } from "@pagekit/core";
-import { defaultFields } from "@pagekit/fields";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { createPagekit } from "@pagekitjs/core";
+import { defaultFields } from "@pagekitjs/fields";
 
 export const kit = createPagekit({
   presets: [defaultFields, basicBlocks],

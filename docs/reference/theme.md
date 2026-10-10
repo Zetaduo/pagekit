@@ -1,7 +1,7 @@
 # Site theme (theme builder)
 
-A site theme is a JSON document validated by `ThemeSchema` (`@pagekit/core`; JSON Schema at
-`@pagekit/core/schema/theme.schema.json`). It maps 1:1 to the `--pagekit-*` CSS variables the blocks use.
+A site theme is a JSON document validated by `ThemeSchema` (`@pagekitjs/core`; JSON Schema at
+`@pagekitjs/core/schema/theme.schema.json`). It maps 1:1 to the `--pagekit-*` CSS variables the blocks use.
 
 | Group | Keys | Variables |
 |---|---|---|
@@ -20,7 +20,7 @@ Presets: `THEME_PRESETS` (default, ocean, forest, sunset, mono). Every preset me
 - `parseTheme(jsonOrObject)` validates the document and throws one readable error that lists every issue. `themeToJson(theme)` exports it.
 - `themeVars(theme, mode)` returns the variable map. `<PageRender siteTheme={theme}>` and the `pageRoot` preset apply it inline.
 - `themeToCss(theme, selector?)` returns a `.pagekit__root { … }` / `[data-theme="dark"]` block that hosts can inline, with no rebuild.
-- `themeToTailwind(theme)` returns an `@theme { --breakpoint-pk-* }` block for host Tailwind builds, because media queries can't use variables. Pair it with `@pagekit/blocks/theme.css`, which is the `pk-*` utility map (colours, fonts, radius, shadows, containers, spacing, `text-pk-base`).
+- `themeToTailwind(theme)` returns an `@theme { --breakpoint-pk-* }` block for host Tailwind builds, because media queries can't use variables. Pair it with `@pagekitjs/blocks/theme.css`, which is the `pk-*` utility map (colours, fonts, radius, shadows, containers, spacing, `text-pk-base`).
 - `contrastRatio(a, b)` returns the WCAG contrast ratio of two colours.
 
 ## Persistence

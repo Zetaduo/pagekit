@@ -1,7 +1,7 @@
 /**
- * `@pagekit/core` public API.
+ * `@pagekitjs/core` public API.
  * @packageDocumentation
- * @module @pagekit/core
+ * @module @pagekitjs/core
  */
 export * from "./scope";
 export * from "./define";

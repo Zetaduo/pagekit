@@ -1,4 +1,4 @@
-import "@pagekit/blocks/styles.css";
+import "@pagekitjs/blocks/styles.css";
 import type { ReactNode } from "react";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {

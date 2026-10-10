@@ -1,9 +1,9 @@
 /**
- * `@pagekit/fields` public API.
+ * `@pagekitjs/fields` public API.
  * @packageDocumentation
- * @module @pagekit/fields
+ * @module @pagekitjs/fields
  */
-import type { PagekitRegistry } from "@pagekit/core";
+import type { PagekitRegistry } from "@pagekitjs/core";
 import { colorField } from "./color";
 import { iconField } from "./icon";
 import { imageField } from "./image";

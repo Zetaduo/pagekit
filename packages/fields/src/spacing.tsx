@@ -1,11 +1,11 @@
 "use client";
-import { defineField, SPACE_KEYS, spacingStyle, type FieldRenderProps, type SpaceSide, type SpacingSides, type SpacingValue } from "@pagekit/core";
+import { defineField, SPACE_KEYS, spacingStyle, type FieldRenderProps, type SpaceSide, type SpacingSides, type SpacingValue } from "@pagekitjs/core";
 import { useState } from "react";
 import { z } from "zod";
 import { cx, PillToggle } from "./ui";
 
 export { SPACE_KEYS, spacingStyle, type SpacingSides, type SpacingValue };
-export type { SpaceKey, SpaceSide } from "@pagekit/core";
+export type { SpaceKey, SpaceSide } from "@pagekitjs/core";
 export interface SpacingOptions {
   rings?: ("margin" | "padding")[];
   /** Restrict the token steps offered. */

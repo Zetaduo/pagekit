@@ -1,6 +1,6 @@
 "use client";
-import { DEFAULT_THEME, type Theme, type ThemeMode } from "@pagekit/core";
-import type { Transport } from "@pagekit/persistence";
+import { DEFAULT_THEME, type Theme, type ThemeMode } from "@pagekitjs/core";
+import type { Transport } from "@pagekitjs/persistence";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 export type ThemeSaveStatus = "idle" | "loading" | "saving" | "saved" | "error" | "conflict" | "local";

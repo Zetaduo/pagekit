@@ -1,5 +1,5 @@
 "use client";
-import type { FieldRenderProps } from "@pagekit/core";
+import type { FieldRenderProps } from "@pagekitjs/core";
 import { useRef, type KeyboardEvent } from "react";
 import type { CodeOptions } from "./code";
 import { cx } from "./ui";

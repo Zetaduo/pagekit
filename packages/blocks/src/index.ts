@@ -1,9 +1,9 @@
 /**
- * `@pagekit/blocks` public API.
+ * `@pagekitjs/blocks` public API.
  * @packageDocumentation
- * @module @pagekit/blocks
+ * @module @pagekitjs/blocks
  */
-import type { PagekitComponent, PagekitRegistry } from "@pagekit/core";
+import type { PagekitComponent, PagekitRegistry } from "@pagekitjs/core";
 import { actionBlocks } from "./actions";
 import { layoutBlocks } from "./layout";
 import { mediaBlocks } from "./media";
@@ -23,7 +23,7 @@ export { cn, rvars, rcols, type ImageValue, type LinkValue, type InjectedCompone
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const reg = (components: PagekitComponent<any>[]): PagekitRegistry => ({ components });
 
-/** Field types the default blocks use (provided by `@pagekit/fields` → `defaultFields`). */
+/** Field types the default blocks use (provided by `@pagekitjs/fields` → `defaultFields`). */
 export const BLOCK_FIELD_TYPES = ["image", "link", "icon", "responsive", "gradient"] as const;
 
 /**
@@ -46,7 +46,7 @@ import type { AccordionProps, BannerProps, CardsProps, CTAProps, FAQProps, Featu
 
 /**
  * Props of every `basicBlocks` component, for the typed Register:
- * `pagekit.config` → `register: { extend: ["@pagekit/blocks#BasicBlocksProps"] }`.
+ * `pagekit.config` → `register: { extend: ["@pagekitjs/blocks#BasicBlocksProps"] }`.
  */
 export interface BasicBlocksProps {
   Section: SectionProps; Box: BoxProps; Flex: FlexProps; Grid: GridProps; Multicolumn: MulticolumnProps; Spacer: SpacerProps; Divider: DividerProps;

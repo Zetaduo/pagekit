@@ -88,7 +88,7 @@ export function pagekitLibrary(opts) {
           /^react($|\/)/,
           /^react-dom($|\/)/,
           /^@puckeditor\//,
-          /^@pagekit\//,
+          /^@pagekitjs\//,
           ...(opts.external ?? []),
         ],
         output: { preserveModules: true, preserveModulesRoot: "src" },

@@ -1,5 +1,5 @@
 {
-  "extends": "@pagekit/tsconfig/react.json",
+  "extends": "@pagekitjs/tsconfig/react.json",
   "compilerOptions": { "noEmit": true, "types": ["node"] },
   "include": ["src", "e2e", "test", ".storybook", "vite.config.ts", "vitest.config.ts"]
 }

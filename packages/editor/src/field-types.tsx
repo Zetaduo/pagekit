@@ -1,7 +1,7 @@
 "use client";
 import { AutoField, createUsePuck, type Config, type Plugin } from "@puckeditor/core";
-import type { FieldRegistry } from "@pagekit/core";
-import { builtinFields, FieldResetProvider, type FieldReset, FieldNameProvider, FieldPortalProvider, FieldShell, fieldRules, humanize, SubFieldProvider, useFieldName, type SubFieldRenderer } from "@pagekit/fields";
+import type { FieldRegistry } from "@pagekitjs/core";
+import { builtinFields, FieldResetProvider, type FieldReset, FieldNameProvider, FieldPortalProvider, FieldShell, fieldRules, humanize, SubFieldProvider, useFieldName, type SubFieldRenderer } from "@pagekitjs/fields";
 import { createContext, useContext, type FunctionComponent, type ReactNode } from "react";
 import { useFieldTransport } from "./context";
 import { usePortalContainer } from "./portal";
@@ -76,7 +76,7 @@ export interface FieldTypesPluginOptions {
 /**
  * One plugin supplying `overrides.fieldTypes` (roadmap §8.1, Phase 3b):
  * - every registered pagekit field type (native mode), framed by `FieldShell` (humanised label, description, error);
- * - every Puck built-in type, re-implemented by `@pagekit/fields` (Puck's default UI, passed as `children`, is not
+ * - every Puck built-in type, re-implemented by `@pagekitjs/fields` (Puck's default UI, passed as `children`, is not
  *   rendered, except richtext whose TipTap editor we keep inside our frame);
  * - `custom`: our frame around the user's `render`.
  */

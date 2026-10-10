@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PageEnvelope } from "@pagekit/core";
+import type { PageEnvelope } from "@pagekitjs/core";
 import { ValidationError } from "./errors";
 
 /** Puck Data, structurally (props are validated per field by the kit, not here). */

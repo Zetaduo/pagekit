@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Puck, type Config, type Data } from "@puckeditor/core";
-import { createFieldRegistry, defineField, type FieldRenderProps } from "@pagekit/core";
+import { createFieldRegistry, defineField, type FieldRenderProps } from "@pagekitjs/core";
 import { createFieldTypesPlugin } from "../src/field-types";
 
 function Swatch({ name, value, onChange, field, ctx }: FieldRenderProps<string, { tone?: string }>) {

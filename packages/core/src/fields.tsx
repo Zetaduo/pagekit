@@ -19,7 +19,7 @@ export interface FieldContext {
   portalContainer: HTMLElement | null;
   /**
    * The editor's Transport capabilities that field UIs may use (structural, so core doesn't depend on
-   * @pagekit/persistence). Absent outside `<PageEditor transport>`: fields hide upload / page-picker UI.
+   * @pagekitjs/persistence). Absent outside `<PageEditor transport>`: fields hide upload / page-picker UI.
    */
   transport?: FieldTransport;
 }

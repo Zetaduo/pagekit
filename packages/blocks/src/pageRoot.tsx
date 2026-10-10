@@ -1,4 +1,4 @@
-import { PAGEKIT_SCOPE_CLASS, RENDERS_SCOPE, themeVars, type Theme } from "@pagekit/core";
+import { PAGEKIT_SCOPE_CLASS, RENDERS_SCOPE, themeVars, type Theme } from "@pagekitjs/core";
 import type { CSSProperties, ReactNode } from "react";
 import { cn, opts, toneClass, toneOptions, type Tone } from "./util";
 

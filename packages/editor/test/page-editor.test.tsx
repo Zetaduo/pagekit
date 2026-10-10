@@ -4,8 +4,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 // Puck renders its root with inline `visibility: hidden` and reveals it from its own stylesheet, which jsdom
 // doesn't load; reveal it so role queries see the shell.
 const reveal = () => document.querySelectorAll<HTMLElement>(".Puck").forEach((e) => (e.style.visibility = "visible"));
-import { createPagekit, defineComponent, type Data } from "@pagekit/core";
-import { memoryStorage, transportFromStorage, type Transport } from "@pagekit/persistence";
+import { createPagekit, defineComponent, type Data } from "@pagekitjs/core";
+import { memoryStorage, transportFromStorage, type Transport } from "@pagekitjs/persistence";
 import { PageEditor } from "../src/PageEditor";
 import { matchComponent } from "../src/shell/InsertPanel";
 import { resolveStrings } from "../src/strings";

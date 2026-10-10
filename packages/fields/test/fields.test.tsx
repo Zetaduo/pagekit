@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createPagekit, parseStandard } from "@pagekit/core";
-import { basicBlocks } from "@pagekit/blocks";
+import { createPagekit, parseStandard } from "@pagekitjs/core";
+import { basicBlocks } from "@pagekitjs/blocks";
 import { defaultFields, IconInput, ImageInput, imageField, LinkInput, linkField, SpacingInput, spacingField, spacingStyle } from "../src";
 
 const ctx = { portalContainer: null };

@@ -1,6 +1,6 @@
 import type { Data } from "@puckeditor/core";
-import type { PageEnvelope, PageMeta } from "@pagekit/core";
-import { ConflictError, type Transport } from "@pagekit/persistence";
+import type { PageEnvelope, PageMeta } from "@pagekitjs/core";
+import { ConflictError, type Transport } from "@pagekitjs/persistence";
 
 /** Draft autosave status. Kept separate from publish status (legacy EditorHeader lesson). */
 export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "error" | "conflict";

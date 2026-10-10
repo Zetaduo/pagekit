@@ -1,6 +1,6 @@
-import { createPagekit, type Data } from "@pagekit/core";
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { defaultFields } from "@pagekit/fields";
+import { createPagekit, type Data } from "@pagekitjs/core";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { defaultFields } from "@pagekitjs/fields";
 
 /** Editor + render kit with every default block and field. Deterministic fonts for screenshots. */
 export const kit = createPagekit({

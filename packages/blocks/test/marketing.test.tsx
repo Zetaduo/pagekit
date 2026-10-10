@@ -2,8 +2,8 @@ import type React from "react";
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createPagekit, type Data } from "@pagekit/core";
-import { PageRender, resolvePage } from "@pagekit/render";
+import { createPagekit, type Data } from "@pagekitjs/core";
+import { PageRender, resolvePage } from "@pagekitjs/render";
 import { basicBlocks, pageRoot, rvars } from "../src";
 
 const kit = createPagekit({ presets: [basicBlocks], root: pageRoot as never, unknownFieldTypes: "ignore" });

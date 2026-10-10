@@ -11,13 +11,13 @@ export interface PagekitConfig {
   out?: string;
   /** Render-only registry module (no field UIs). Default: `out` with `.render.ts`. `false` to skip. */
   renderOut?: string | false;
-  /** Custom field types provided by presets (not discovered here). Default: the `@pagekit/fields` defaults. */
+  /** Custom field types provided by presets (not discovered here). Default: the `@pagekitjs/fields` defaults. */
   knownFieldTypes?: string[];
   /** Components provided by presets, so `slot.allow`/`disallow` can reference them without a warning. */
   knownComponents?: string[];
   /**
-   * Augment `@pagekit/core`'s `Register` with the generated `PagekitProps` (typed `PagekitData`). `extend` adds prop maps
-   * of preset blocks: `["@pagekit/blocks#BasicBlocksProps"]`. Default `true` (no extends); `false` to skip.
+   * Augment `@pagekitjs/core`'s `Register` with the generated `PagekitProps` (typed `PagekitData`). `extend` adds prop maps
+   * of preset blocks: `["@pagekitjs/blocks#BasicBlocksProps"]`. Default `true` (no extends); `false` to skip.
    */
   register?: boolean | { extend?: string[] };
   /** Extension appended to generated import paths: "" (bundlers, default) or ".js"/".tsx" for runtimes that need it. */

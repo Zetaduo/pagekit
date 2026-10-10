@@ -15,19 +15,19 @@ const js = (pkg: string, exclude: string[] = []) =>
 
 const KB = 1024;
 const budgets: Array<[string, number, number]> = [
-  ["@pagekit/blocks styles.css", gz(path.join(dist("blocks"), "styles.css")), 12 * KB],
-  ["@pagekit/fields styles.css", gz(path.join(dist("fields"), "styles.css")), 12 * KB],
-  ["@pagekit/blocks JS (all modules)", js("blocks"), 32 * KB],
+  ["@pagekitjs/blocks styles.css", gz(path.join(dist("blocks"), "styles.css")), 12 * KB],
+  ["@pagekitjs/fields styles.css", gz(path.join(dist("fields"), "styles.css")), 12 * KB],
+  ["@pagekitjs/blocks JS (all modules)", js("blocks"), 32 * KB],
   // Counted recursively since Phase 7 (builtin/ was previously skipped); per-file gzip overstates a bundled total.
-  ["@pagekit/fields JS (eager)", js("fields", ["code-editor.js"]), 40 * KB],
-  ["@pagekit/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
+  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js"]), 40 * KB],
+  ["@pagekitjs/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
   // Phase 7: every shipped stylesheet and the editor have budgets too.
-  ["@pagekit/blocks styles.important.css", gz(path.join(dist("blocks"), "styles.important.css")), 12 * KB],
-  ["@pagekit/blocks styles.no-preflight.css", gz(path.join(dist("blocks"), "styles.no-preflight.css")), 11 * KB],
-  ["@pagekit/editor styles.css", gz(path.join(dist("editor"), "styles.css")), 10 * KB],
-  ["@pagekit/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 40 * KB],
-  ["@pagekit/editor theme/ThemePanel.js (lazy)", gz(path.join(dist("editor"), "theme/ThemePanel.js")), 6 * KB],
-  ["@pagekit/render JS", js("render"), 3 * KB],
+  ["@pagekitjs/blocks styles.important.css", gz(path.join(dist("blocks"), "styles.important.css")), 12 * KB],
+  ["@pagekitjs/blocks styles.no-preflight.css", gz(path.join(dist("blocks"), "styles.no-preflight.css")), 11 * KB],
+  ["@pagekitjs/editor styles.css", gz(path.join(dist("editor"), "styles.css")), 10 * KB],
+  ["@pagekitjs/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 40 * KB],
+  ["@pagekitjs/editor theme/ThemePanel.js (lazy)", gz(path.join(dist("editor"), "theme/ThemePanel.js")), 6 * KB],
+  ["@pagekitjs/render JS", js("render"), 3 * KB],
 ];
 let bad = 0;
 for (const [name, size, max] of budgets) {

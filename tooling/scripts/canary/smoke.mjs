@@ -4,25 +4,25 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement as h } from "react";
-import { compileManifest, createPagekit, parseManifest, PAGEKIT_SCOPE } from "@pagekit/core";
-import { componentJsonSchema } from "@pagekit/core/manifest";
-import { PageRender, resolvePage } from "@pagekit/render";
-import { memoryStorage, transportFromStorage } from "@pagekit/persistence";
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { defaultFields } from "@pagekit/fields";
-import * as editor from "@pagekit/editor";
-import { generate } from "@pagekit/cli";
+import { compileManifest, createPagekit, parseManifest, PAGEKIT_SCOPE } from "@pagekitjs/core";
+import { componentJsonSchema } from "@pagekitjs/core/manifest";
+import { PageRender, resolvePage } from "@pagekitjs/render";
+import { memoryStorage, transportFromStorage } from "@pagekitjs/persistence";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { defaultFields } from "@pagekitjs/fields";
+import * as editor from "@pagekitjs/editor";
+import { generate } from "@pagekitjs/cli";
 
 const require = createRequire(import.meta.url);
-const cjsCore = require("@pagekit/core");
-assert.equal(typeof cjsCore.createPagekit, "function", "CJS entry of @pagekit/core");
-assert.equal(typeof require("@pagekit/persistence").memoryStorage, "function", "CJS entry of @pagekit/persistence");
+const cjsCore = require("@pagekitjs/core");
+assert.equal(typeof cjsCore.createPagekit, "function", "CJS entry of @pagekitjs/core");
+assert.equal(typeof require("@pagekitjs/persistence").memoryStorage, "function", "CJS entry of @pagekitjs/persistence");
 assert.equal(PAGEKIT_SCOPE, ".pagekit__root");
 assert.equal(componentJsonSchema.type, "object");
-assert.equal(typeof require.resolve("@pagekit/core/schema/component.schema.json"), "string");
+assert.equal(typeof require.resolve("@pagekitjs/core/schema/component.schema.json"), "string");
 assert.equal(typeof editor.PageEditor, "function");
 assert.equal(typeof generate, "function");
-for (const css of ["@pagekit/editor/styles.css", "@pagekit/blocks/styles.css", "@pagekit/fields/styles.css"]) {
+for (const css of ["@pagekitjs/editor/styles.css", "@pagekitjs/blocks/styles.css", "@pagekitjs/fields/styles.css"]) {
   assert.ok(require.resolve(css), `${css} resolvable`);
 }
 
@@ -48,6 +48,6 @@ for (const [type, c] of Object.entries(kit.renderConfig.components)) {
   const out = renderToStaticMarkup(h(PageRender, { kit, data: await resolvePage(data, kit) }));
   assert.ok(out.length > 40, `${type} rendered`);
 }
-for (const css of ["@pagekit/blocks/styles.no-preflight.css", "@pagekit/blocks/theme.css"]) assert.ok(require.resolve(css), `${css} resolvable`);
+for (const css of ["@pagekitjs/blocks/styles.no-preflight.css", "@pagekitjs/blocks/theme.css"]) assert.ok(require.resolve(css), `${css} resolvable`);
 
 console.log(`canary smoke OK (${process.versions.bun ? `bun ${process.versions.bun}` : `node ${process.versions.node}`})`);

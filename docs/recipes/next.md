@@ -8,7 +8,7 @@ your block/field files are respected and the render registry is safe to import f
 // next.config.ts
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
-import { generate, watch } from "@pagekit/cli/api";
+import { generate, watch } from "@pagekitjs/cli/api";
 
 const g = globalThis as { __pagekitWatch?: ReturnType<typeof watch> };
 
@@ -21,8 +21,8 @@ export default async function config(phase: string): Promise<NextConfig> {
     await generate();
   }
   return {
-    // Workspace/linked packages only; published @pagekit/* packages are prebuilt.
-    // transpilePackages: ["@pagekit/core", "@pagekit/editor"],
+    // Workspace/linked packages only; published @pagekitjs/* packages are prebuilt.
+    // transpilePackages: ["@pagekitjs/core", "@pagekitjs/editor"],
   };
 }
 ```
@@ -36,7 +36,7 @@ Usage:
 
 ```tsx
 // app/(editor)/edit/[id]/kit.ts — "use client" side
-import { createPagekit } from "@pagekit/core";
+import { createPagekit } from "@pagekitjs/core";
 import { registry } from "@/pagekit/pagekit.generated";
 
 // app/[...slug]/page.tsx — Server Component

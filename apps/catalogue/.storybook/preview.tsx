@@ -1,8 +1,8 @@
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
 import "@puckeditor/core/puck.css";
-import "@pagekit/blocks/styles.css";
-import "@pagekit/fields/styles.css";
+import "@pagekitjs/blocks/styles.css";
+import "@pagekitjs/fields/styles.css";
 import type { Preview } from "@storybook/react-vite";
 
 const preview: Preview = {

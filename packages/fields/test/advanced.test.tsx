@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { colorCss, formatDate, gradientCss, linkProps, parseStandard, responsiveVars, shadowCss, typographyStyle, valueAt } from "@pagekit/core";
+import { colorCss, formatDate, gradientCss, linkProps, parseStandard, responsiveVars, shadowCss, typographyStyle, valueAt } from "@pagekitjs/core";
 import {
   CodeInput, codeField, ColorInput, colorField, DateInput, dateField, GradientInput, gradientField, IconInput, ImageInput, imageField, LinkInput, linkField, localToIso,
   ResponsiveInput, responsiveField, SelectField, ShadowInput, shadowField, SpacingInput, spacingField, SubFieldProvider, TypographyInput, typographyField, type SubFieldRenderer,

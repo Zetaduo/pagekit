@@ -1,5 +1,5 @@
 "use client";
-import { defineField, SHADOW_TOKENS, shadowCss, type FieldRenderProps, type ShadowLayer, type ShadowValue } from "@pagekit/core";
+import { defineField, SHADOW_TOKENS, shadowCss, type FieldRenderProps, type ShadowLayer, type ShadowValue } from "@pagekitjs/core";
 import { z } from "zod";
 import { ColorInput, colorValue } from "./color";
 import { cx, helperClass, monoInputClass, PillToggle, Segmented } from "./ui";

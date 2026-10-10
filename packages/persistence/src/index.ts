@@ -1,7 +1,7 @@
 /**
- * `@pagekit/persistence` public API.
+ * `@pagekitjs/persistence` public API.
  * @packageDocumentation
- * @module @pagekit/persistence
+ * @module @pagekitjs/persistence
  */
 export * from "./contracts";
 export * from "./errors";

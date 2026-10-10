@@ -8,7 +8,7 @@ export interface CanvasStylesOptions {
    * Puck's and pagekit's (see `keep`), so a host's global CSS can't reach the canvas. Default true.
    */
   syncHostStyles?: boolean;
-  /** Extra stylesheets (URLs) injected into the canvas, e.g. a host's page CSS or `@pagekit/blocks/styles.css?url`. */
+  /** Extra stylesheets (URLs) injected into the canvas, e.g. a host's page CSS or `@pagekitjs/blocks/styles.css?url`. */
   stylesheets?: string[];
   /** Which mirrored `<style>`/`<link>` nodes to keep when `syncHostStyles: false`. Default: Puck and pagekit CSS. */
   keep?: (el: HTMLStyleElement | HTMLLinkElement) => boolean;

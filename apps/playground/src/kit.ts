@@ -1,7 +1,7 @@
-import { createPagekit, ENVELOPE_SCHEMA_VERSION, type Data, type PageEnvelope } from "@pagekit/core";
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { defaultFields } from "@pagekit/fields";
-import { localStorageTransport } from "@pagekit/persistence";
+import { createPagekit, ENVELOPE_SCHEMA_VERSION, type Data, type PageEnvelope } from "@pagekitjs/core";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { defaultFields } from "@pagekitjs/fields";
+import { localStorageTransport } from "@pagekitjs/persistence";
 // Host blocks/fields under src/pagekit/, discovered by `pagekit generate` (kept fresh by the Vite recipe in dev).
 import { registry } from "./pagekit/pagekit.generated";
 

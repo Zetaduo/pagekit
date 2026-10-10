@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { LineCounter, parseDocument, isNode, type Document } from "yaml";
-import { BUILTIN_FIELD_TYPES, parseManifest, type ComponentManifest } from "@pagekit/core/manifest";
+import { BUILTIN_FIELD_TYPES, parseManifest, type ComponentManifest } from "@pagekitjs/core/manifest";
 import type { ResolvedConfig } from "./config";
 
 export interface Problem {

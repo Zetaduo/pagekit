@@ -5,7 +5,7 @@ the files by folder, validates manifests at runtime and returns a `PagekitRegist
 
 ```ts
 // src/pagekit/registry.ts — Vite, Vitest, Next ≥16.3 (Turbopack), Rsbuild…
-import { registryFromGlob } from "@pagekit/core/glob";
+import { registryFromGlob } from "@pagekitjs/core/glob";
 
 export const registry = registryFromGlob({
   components: import.meta.glob("./blocks/*/index.tsx", { eager: true }),
@@ -29,7 +29,7 @@ registryFromGlob({
 Webpack (incl. Next without Turbopack):
 
 ```ts
-import { registryFromContext } from "@pagekit/core/glob";
+import { registryFromContext } from "@pagekitjs/core/glob";
 export const registry = registryFromContext({
   components: require.context("./blocks", true, /^\.\/[^/]+\/index\.tsx$/),
   manifests: require.context("./blocks", true, /^\.\/[^/]+\/component\.json$/),

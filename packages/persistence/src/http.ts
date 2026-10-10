@@ -1,4 +1,4 @@
-import { migratePage, parseTheme, validatePage, type Pagekit, type PageEnvelope, type Theme } from "@pagekit/core";
+import { migratePage, parseTheme, validatePage, type Pagekit, type PageEnvelope, type Theme } from "@pagekitjs/core";
 import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
 import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
 import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";

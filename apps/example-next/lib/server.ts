@@ -1,6 +1,6 @@
 import "server-only";
 import path from "node:path";
-import { createRequestHandler, type Storage } from "@pagekit/persistence";
+import { createRequestHandler, type Storage } from "@pagekitjs/persistence";
 import { fileStorage } from "./file-storage";
 import { renderKit } from "./render-kit";
 

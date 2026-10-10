@@ -24,7 +24,7 @@ describe("built site (run `bun run build` first)", () => {
   it("builds every page and the API reference for every package", () => {
     for (const p of PAGES) expect(existsSync(path.join(dist, p.out)), p.out).toBe(true);
     const mods = readFileSync(path.join(dist, "api/index.html"), "utf8");
-    for (const m of ["core", "render", "editor", "fields", "blocks", "persistence", "cli"]) expect(mods).toContain(`@pagekit/${m}`);
+    for (const m of ["core", "render", "editor", "fields", "blocks", "persistence", "cli"]) expect(mods).toContain(`@pagekitjs/${m}`);
   });
   it("has no broken relative links or anchors between docs pages", () => {
     const broken: string[] = [];

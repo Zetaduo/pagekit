@@ -1,7 +1,7 @@
 "use client";
 import type { Plugin } from "@puckeditor/core";
-import { PAGEKIT_SCOPE_CLASS } from "@pagekit/core";
-import { humanize } from "@pagekit/fields";
+import { PAGEKIT_SCOPE_CLASS } from "@pagekitjs/core";
+import { humanize } from "@pagekitjs/fields";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useEditorTheme } from "./context";
 

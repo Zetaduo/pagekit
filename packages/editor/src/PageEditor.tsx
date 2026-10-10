@@ -1,7 +1,7 @@
 "use client";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekit/core";
-import type { Transport } from "@pagekit/persistence";
+import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
+import type { Transport } from "@pagekitjs/persistence";
 import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
 import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
@@ -13,7 +13,7 @@ import { useControllerState, usePersistenceController } from "./persistence/hook
 import { PagekitPortalProvider } from "./portal";
 import { EditorLayout } from "./shell/EditorLayout";
 import { resolveStrings } from "./strings";
-import { BreakpointsProvider } from "@pagekit/fields";
+import { BreakpointsProvider } from "@pagekitjs/fields";
 import { SiteThemeProvider, useSiteThemeState } from "./theme/state";
 
 export const DEFAULT_VIEWPORTS: EditorViewport[] = [

@@ -2,8 +2,8 @@
 import {
   COLOR_TOKENS, CONTRAST_PAIRS, contrastRatio, DEFAULT_THEME, parseTheme, THEME_PRESETS, ThemeSchema, themeToJson,
   type Theme, type ThemeColorToken, type ThemeMode,
-} from "@pagekit/core";
-import { helperClass, inputClass, MiniSelect, Modal, monoInputClass, Segmented } from "@pagekit/fields";
+} from "@pagekitjs/core";
+import { helperClass, inputClass, MiniSelect, Modal, monoInputClass, Segmented } from "@pagekitjs/fields";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import { createUsePuck } from "@puckeditor/core";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";

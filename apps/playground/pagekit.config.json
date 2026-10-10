@@ -26,7 +26,7 @@
   ],
   "register": {
     "extend": [
-      "@pagekit/blocks#BasicBlocksProps"
+      "@pagekitjs/blocks#BasicBlocksProps"
     ]
   }
 }

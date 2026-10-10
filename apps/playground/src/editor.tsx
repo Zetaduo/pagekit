@@ -2,10 +2,10 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@puckeditor/core/puck.css";
-import "@pagekit/editor/styles.css";
-import "@pagekit/fields/styles.css";
-import "@pagekit/blocks/styles.css";
-import { PageEditor } from "@pagekit/editor";
+import "@pagekitjs/editor/styles.css";
+import "@pagekitjs/fields/styles.css";
+import "@pagekitjs/blocks/styles.css";
+import { PageEditor } from "@pagekitjs/editor";
 import { createRoot } from "react-dom/client";
 import { kit, transport } from "./kit";
 

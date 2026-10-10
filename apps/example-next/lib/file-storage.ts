@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { PageEnvelope } from "@pagekit/core";
-import { ConflictError, memoryStorage, type SiteTheme, type Storage } from "@pagekit/persistence";
+import type { PageEnvelope } from "@pagekitjs/core";
+import { ConflictError, memoryStorage, type SiteTheme, type Storage } from "@pagekitjs/persistence";
 
 /**
  * HOST CODE: a JSON-file Storage for a single Next server process. pagekit's reference `memoryStorage` holds the

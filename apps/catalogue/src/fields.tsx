@@ -6,8 +6,8 @@
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
-import "@pagekit/fields/styles.css";
-import { BUILTIN_FIELD_TYPES, builtinFields, defaultFields, directSubField, FieldPortalProvider, FieldShell, SubFieldProvider } from "@pagekit/fields";
+import "@pagekitjs/fields/styles.css";
+import { BUILTIN_FIELD_TYPES, builtinFields, defaultFields, directSubField, FieldPortalProvider, FieldShell, SubFieldProvider } from "@pagekitjs/fields";
 import { IMAGES } from "./fixture";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -75,7 +75,7 @@ function Gallery() {
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   return (
     <div className="pagekit__root pagekit__editor" data-theme={theme}>
-      {/* Inline layout: this app has no Tailwind build of its own; only the field UIs are styled by @pagekit/fields. */}
+      {/* Inline layout: this app has no Tailwind build of its own; only the field UIs are styled by @pagekitjs/fields. */}
       <div style={{ display: "flex", flexWrap: "wrap", alignContent: "flex-start", gap: 16, padding: 16, minHeight: "100vh", background: "var(--pagekit-ui-canvas)", fontFamily: "var(--pagekit-ui-font-sans)" }}>
         <FieldPortalProvider value={portal}>
           <SubFieldProvider value={directSubField}>

@@ -1,6 +1,6 @@
 import { inlineAssetStore } from "./assets";
 import type { AssetStore } from "./contracts";
-import type { PageEnvelope, Theme } from "@pagekit/core";
+import type { PageEnvelope, Theme } from "@pagekitjs/core";
 import type { NewPage, PageSummary, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
 import { ConflictError, NotFoundError } from "./errors";
 

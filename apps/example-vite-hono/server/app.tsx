@@ -39,6 +39,8 @@ export function createApp(o: AppOptions) {
     storage: o.storage,
     basePath: "/api",
     assets: o.uploadsDir ? diskAssetStore(o.uploadsDir) : inlineAssetStore(),
+    // Migrate on read + validate block props on save against the kit (render kit: built-in field rules).
+    kit: renderKit,
     authorize: (req, action) => (action === "view" ? true : req.headers.get("authorization") === `Bearer ${o.token}` ? { userId: "editor" } : false),
   });
   app.all("/api/*", (c) => api(c.req.raw));

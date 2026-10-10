@@ -75,3 +75,27 @@ export async function conflictFlow(browser: Browser, editorUrl: string) {
   await a.context().close();
   await b.context().close();
 }
+
+/** Phase 6: two saves, then restore the previous revision from the History panel; it autosaves and survives reload. */
+export async function historyFlow(page: Page, editorUrl: string) {
+  await openEditor(page, editorUrl);
+  const heading = frame(page).locator('[data-pk="Heading"]').first();
+  const text = page.locator("[data-pk-right]").getByRole("textbox", { name: "Text" });
+  for (const v of ["History A", "History B"]) {
+    await heading.click();
+    await text.fill(v);
+    await expect(status(page)).toHaveText("Draft saved", { timeout: 15_000 });
+    await expect(heading).toHaveText(v);
+  }
+  await page.getByRole("button", { name: "Revision history" }).click();
+  const dialog = page.getByRole("dialog", { name: "Revision history" });
+  const items = dialog.getByRole("listitem");
+  await expect(items.first()).toContainText("Current");
+  await expect(items.first()).toContainText("Draft saved");
+  await items.nth(1).getByRole("button", { name: /^Restore r\d+$/ }).click();
+  await expect(dialog).toBeHidden();
+  await expect(frame(page).locator('[data-pk="Heading"]').first()).toHaveText("History A");
+  await expect(status(page)).toHaveText("Draft saved", { timeout: 15_000 });
+  await openEditor(page, editorUrl);
+  await expect(frame(page).locator('[data-pk="Heading"]').first()).toHaveText("History A");
+}

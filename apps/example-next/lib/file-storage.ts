@@ -37,5 +37,8 @@ export function fileStorage(file: string): Storage {
     saveDraft: write(inner.saveDraft),
     publish: write(inner.publish),
     delete: write(inner.delete!),
+    // History is kept in memory only (lost on restart); a database adapter persists it (see example-vite-hono).
+    history: inner.history!,
+    getRevision: inner.getRevision!,
   };
 }

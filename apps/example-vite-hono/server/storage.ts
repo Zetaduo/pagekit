@@ -1,9 +1,9 @@
 import type { Client } from "@libsql/client";
 import type { PageEnvelope } from "@pagekit/core";
-import { clock, ConflictError, newEnvelope, NotFoundError, type PageSummary, type Storage } from "@pagekit/persistence";
+import { clock, ConflictError, newEnvelope, NotFoundError, type PageSummary, type RevisionInfo, type RevisionSnapshot, type Storage } from "@pagekit/persistence";
 import { and, asc, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
-import { DDL, pages } from "./schema";
+import { DDL, pages, revisions } from "./schema";
 
 type Row = typeof pages.$inferSelect;
 
@@ -25,15 +25,22 @@ const isUnique = (e: unknown) => /UNIQUE constraint failed/i.test(String((e as {
 /**
  * HOST CODE: a pagekit `Storage` on SQLite via Drizzle + libSQL. Concurrency is a conditional UPDATE
  * (`WHERE id = ? AND revision = ?`): zero affected rows means stale (ConflictError) or missing (NotFoundError).
- * Slug uniqueness is the UNIQUE constraint.
+ * Slug uniqueness is the UNIQUE constraint. History rows are written after each successful write (keyed by
+ * page + revision, so a duplicate can't exist); pruned to `historyLimit` per page.
  */
-export async function drizzleStorage(client: Client): Promise<Storage> {
+export async function drizzleStorage(client: Client, opts: { historyLimit?: number } = {}): Promise<Storage> {
+  const historyLimit = opts.historyLimit ?? 200;
   for (const stmt of DDL) await client.execute(stmt);
   const db = drizzle(client);
   const now = clock();
   const one = async (id: string) => (await db.select().from(pages).where(eq(pages.id, id)).limit(1))[0];
   const conflictOrMissing = async (id: string): Promise<never> => {
     throw (await one(id)) ? new ConflictError() : new NotFoundError(`Page "${id}" not found`);
+  };
+
+  const record = async (p: PageEnvelope, kind: RevisionInfo["kind"], by?: string) => {
+    await db.insert(revisions).values({ pageId: p.id, revision: p.revision, kind, at: p.updatedAt, by: by ?? null, title: p.meta.title, data: p.draft, meta: p.meta, components: p.components }).onConflictDoNothing();
+    await db.delete(revisions).where(and(eq(revisions.pageId, p.id), sql`${revisions.revision} <= ${p.revision - historyLimit}`));
   };
 
   return {
@@ -67,6 +74,7 @@ export async function drizzleStorage(client: Client): Promise<Storage> {
         if (isUnique(e)) throw new ConflictError(`Slug "${input.slug}" is already used`);
         throw e;
       }
+      await record(env, "create");
       return env;
     },
     async saveDraft(id, patch, expectedRevision) {
@@ -84,7 +92,10 @@ export async function drizzleStorage(client: Client): Promise<Storage> {
         if (isUnique(e)) throw new ConflictError(`Slug "${meta.slug}" is already used`);
         throw e;
       }
-      return res[0] ? toEnvelope(res[0]) : conflictOrMissing(id);
+      if (!res[0]) return conflictOrMissing(id);
+      const env = toEnvelope(res[0]);
+      await record(env, "draft", patch.by);
+      return env;
     },
     async publish(id, expectedRevision, by) {
       const cur = await one(id);
@@ -93,7 +104,7 @@ export async function drizzleStorage(client: Client): Promise<Storage> {
       const at = now();
       const revision = expectedRevision + 1;
       const meta = cur.meta as PageEnvelope["meta"];
-      const published = { data: cur.draft, meta, at, revision, ...(by ? { by } : {}) };
+      const published = { data: cur.draft, meta, at, revision, components: cur.components as Record<string, number>, ...(by ? { by } : {}) };
       // The revision guard also proves the draft we snapshot is the one at expectedRevision.
       // Clear a stale published_slug held by another page's old snapshot? No: slugs are unique among drafts, and a page
       // only frees its published slug by re-publishing; a collision means another page's live URL, so it's a conflict.
@@ -105,11 +116,30 @@ export async function drizzleStorage(client: Client): Promise<Storage> {
         if (isUnique(e)) throw new ConflictError(`Another page is live at "/${meta.slug}"`);
         throw e;
       }
-      return res[0] ? toEnvelope(res[0]) : conflictOrMissing(id);
+      if (!res[0]) return conflictOrMissing(id);
+      const env = toEnvelope(res[0]);
+      await record(env, "publish", by);
+      return env;
     },
     async delete(id) {
       const r = await db.delete(pages).where(eq(pages.id, id)).returning({ id: pages.id });
       if (!r.length) throw new NotFoundError(`Page "${id}" not found`);
+      await db.delete(revisions).where(eq(revisions.pageId, id));
+    },
+    async history(id, q = {}) {
+      if (!(await one(id))) throw new NotFoundError(`Page "${id}" not found`);
+      const limit = Math.min(Math.max(q.limit ?? 50, 1), 500);
+      const offset = q.cursor ? Math.max(0, Number.parseInt(q.cursor, 10) || 0) : 0;
+      const rows = await db.select({ revision: revisions.revision, kind: revisions.kind, at: revisions.at, by: revisions.by, title: revisions.title })
+        .from(revisions).where(eq(revisions.pageId, id)).orderBy(desc(revisions.revision)).limit(limit + 1).offset(offset);
+      const items: RevisionInfo[] = rows.slice(0, limit).map((r) => ({ revision: r.revision, kind: r.kind, at: r.at, title: r.title, ...(r.by ? { by: r.by } : {}) }));
+      return rows.length > limit ? { items, cursor: String(offset + limit) } : { items };
+    },
+    async getRevision(id, revision) {
+      const r = (await db.select().from(revisions).where(and(eq(revisions.pageId, id), eq(revisions.revision, revision))).limit(1))[0];
+      if (!r) throw new NotFoundError(`Revision ${revision} of "${id}" not found`);
+      const snap: RevisionSnapshot = { revision: r.revision, kind: r.kind, at: r.at, title: r.title, ...(r.by ? { by: r.by } : {}), data: r.data as RevisionSnapshot["data"], meta: r.meta as RevisionSnapshot["meta"], components: r.components as Record<string, number> };
+      return snap;
     },
   };
 }

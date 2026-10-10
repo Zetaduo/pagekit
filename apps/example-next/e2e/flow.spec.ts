@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { conflictFlow, editAndPublishFlow } from "../../../tooling/e2e/persistence-flows";
+import { conflictFlow, editAndPublishFlow, historyFlow } from "../../../tooling/e2e/persistence-flows";
 
 const editorUrl = async (page: Page) => {
   await page.goto("/edit");
@@ -32,4 +32,8 @@ test("route handler: auth, validation and nested public slugs", async ({ page, r
   const res = await page.goto("/docs/intro");
   expect(res?.status()).toBe(200);
   await expect(page.locator(".pagekit__root").first()).toBeAttached();
+});
+
+test("revision history: restore a previous revision", async ({ page }) => {
+  await historyFlow(page, await editorUrl(page));
 });

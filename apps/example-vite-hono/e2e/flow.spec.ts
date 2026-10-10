@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { editAndPublishFlow, conflictFlow } from "../../../tooling/e2e/persistence-flows";
+import { conflictFlow, editAndPublishFlow, historyFlow } from "../../../tooling/e2e/persistence-flows";
 
 const editorUrl = async (page: Page) => {
   await page.goto("/edit");
@@ -34,4 +34,8 @@ test("pages list → create → edit; uploads land on disk and are served", asyn
   expect(got.status()).toBe(200);
   expect(got.headers()["content-type"]).toBe("image/png");
   expect((await request.post("/api/assets", { multipart: { file: { name: "p.png", mimeType: "image/png", buffer: png } } })).status()).toBe(401);
+});
+
+test("revision history: restore a previous revision", async ({ page }) => {
+  await historyFlow(page, await editorUrl(page));
 });

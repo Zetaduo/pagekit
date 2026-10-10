@@ -2,6 +2,7 @@ import "server-only";
 import path from "node:path";
 import { createRequestHandler, type Storage } from "@pagekit/persistence";
 import { fileStorage } from "./file-storage";
+import { renderKit } from "./render-kit";
 
 // HOST CODE: one Storage per server process (Next may evaluate modules more than once in dev).
 const g = globalThis as { __pkStorage?: Promise<Storage> };
@@ -29,6 +30,8 @@ export async function apiHandler(req: Request): Promise<Response> {
   const handler = createRequestHandler({
     storage: await getStorage(),
     basePath: "/api/pagekit",
+    // Migrate on read + validate block props on save (render kit: built-in field rules).
+    kit: renderKit,
     authorize: (r, action) => (action === "view" ? true : r.headers.get("authorization") === `Bearer ${editorToken()}` ? { userId: "editor" } : false),
   });
   return handler(req);

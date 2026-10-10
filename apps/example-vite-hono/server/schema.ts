@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /** One row per page. JSON columns hold Puck data/meta; `published_slug` indexes the public lookup. */
 export const pages = sqliteTable("pages", {
@@ -18,6 +18,19 @@ export const pages = sqliteTable("pages", {
   updatedBy: text("updated_by"),
 });
 
+/** Revision history: one row per successful create/saveDraft/publish (the page state at that revision). */
+export const revisions = sqliteTable("page_revisions", {
+  pageId: text("page_id").notNull(),
+  revision: integer("revision").notNull(),
+  kind: text("kind", { enum: ["create", "draft", "publish"] }).notNull(),
+  at: text("at").notNull(),
+  by: text("by"),
+  title: text("title").notNull(),
+  data: text("data", { mode: "json" }).notNull(),
+  meta: text("meta", { mode: "json" }).notNull(),
+  components: text("components", { mode: "json" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.pageId, t.revision] })]);
+
 /** No drizzle-kit in the example: one idempotent DDL statement list. */
 export const DDL = [
   `CREATE TABLE IF NOT EXISTS pages (
@@ -25,4 +38,7 @@ export const DDL = [
     components TEXT NOT NULL, published TEXT, published_slug TEXT UNIQUE, published_at TEXT, revision INTEGER NOT NULL,
     schema_version INTEGER NOT NULL, puck TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT)`,
   `CREATE INDEX IF NOT EXISTS pages_updated ON pages (updated_at DESC, id)`,
+  `CREATE TABLE IF NOT EXISTS page_revisions (
+    page_id TEXT NOT NULL, revision INTEGER NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, by TEXT, title TEXT NOT NULL,
+    data TEXT NOT NULL, meta TEXT NOT NULL, components TEXT NOT NULL, PRIMARY KEY (page_id, revision))`,
 ];

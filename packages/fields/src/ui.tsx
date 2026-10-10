@@ -103,10 +103,11 @@ export function PillToggle({ checked, onChange, label, disabled }: { checked: bo
       onClick={() => onChange(!checked)}
       className={cx(
         "relative inline-flex h-4 w-7 shrink-0 rounded-ui-full transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent",
-        checked ? "bg-ui-accent" : "bg-ui-sunken",
+        // Off: outlined track + input-border knob so the switch reads in both themes (3:1 against the panel).
+        checked ? "bg-ui-accent" : "bg-ui-sunken shadow-[inset_0_0_0_1px_var(--pagekit-ui-border-input)]",
       )}
     >
-      <span className={cx("absolute top-0.5 size-3 rounded-ui-full bg-white transition-transform duration-120 motion-reduce:transition-none", checked ? "translate-x-3.5" : "translate-x-0.5")} />
+      <span className={cx("absolute top-0.5 size-3 rounded-ui-full transition-transform duration-120 motion-reduce:transition-none", checked ? "translate-x-3.5 bg-white" : "translate-x-0.5 bg-ui-border-input")} />
     </button>
   );
 }

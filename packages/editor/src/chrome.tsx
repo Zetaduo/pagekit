@@ -2,7 +2,7 @@
 import type { Plugin } from "@puckeditor/core";
 import { PAGEKIT_SCOPE_CLASS } from "@pagekit/core";
 import { humanize } from "@pagekit/fields";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useEditorTheme } from "./context";
 
 /**
@@ -11,9 +11,30 @@ import { useEditorTheme } from "./context";
  */
 function ActionBar({ label, children, parentAction }: { label?: string; children: ReactNode; parentAction: ReactNode }) {
   const theme = useEditorTheme();
+  // Puck right-aligns the bar to the block; for blocks near the canvas's left edge it would overflow out of the
+  // iframe (clipping the parent button). Shift it back inside the viewport.
+  const ref = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      const left = r.left - shift;
+      const vw = el.ownerDocument.defaultView?.innerWidth ?? Infinity;
+      const next = left < 4 ? Math.min(4 - left, Math.max(0, vw - 4 - (r.right - shift))) : 0;
+      if (Math.abs(next - shift) > 0.5) setShift(next);
+    };
+    fit();
+    const win = el.ownerDocument.defaultView;
+    win?.addEventListener("resize", fit);
+    return () => win?.removeEventListener("resize", fit);
+  });
   return (
     <div className={PAGEKIT_SCOPE_CLASS} data-theme={theme} style={{ display: "contents" }}>
       <div
+        ref={ref}
+        style={shift ? { transform: `translateX(${shift}px)` } : undefined}
         data-pk-action-bar=""
         role="toolbar"
         aria-label={label ? `${label} actions` : "Block actions"}

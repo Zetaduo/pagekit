@@ -37,3 +37,4 @@ export function definePlugin(def: Plugin): Plugin {
 }
 
 export type { Data };
+export type { Slot, SlotComponent } from "@puckeditor/core";

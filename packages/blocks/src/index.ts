@@ -1,9 +1,30 @@
-import { Heading } from "./Heading";
+import type { PagekitComponent, PagekitRegistry } from "@pagekit/core";
+import { actionBlocks } from "./actions";
+import { layoutBlocks } from "./layout";
+import { mediaBlocks } from "./media";
+import { typographyBlocks } from "./typography";
 
-export { Heading };
-export { pageRoot, type PageRootProps } from "./pageRoot";
-export type { HeadingProps } from "./Heading";
-import type { PagekitRegistry } from "@pagekit/core";
+export * from "./layout";
+export * from "./typography";
+export * from "./actions";
+export { ImageBlock, Video, Gallery, Icon, createEmbedBlock, mediaBlocks, type ImageProps, type VideoProps, type GalleryProps, type IconProps } from "./media";
+export { parseVideoUrl, type VideoSource } from "./VideoEmbed";
+export { pageRoot, PagekitRoot, tokenStyle, type PageRootProps, type PagekitRootProps, type FontPair, type TokenOverride } from "./pageRoot";
+export { cn, type ImageValue, type LinkValue, type InjectedComponents } from "./util";
 
-/** Default block preset for `createPagekit({ presets: [basicBlocks] })`. More blocks land in Phase 2. */
-export const basicBlocks: PagekitRegistry = { components: [Heading] };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const reg = (components: PagekitComponent<any>[]): PagekitRegistry => ({ components });
+
+/** Field types the default blocks use (provided by `@pagekit/fields` → `defaultFields`). */
+export const BLOCK_FIELD_TYPES = ["image", "link", "icon"] as const;
+
+/**
+ * Default block preset: Layout, Typography, Actions, Media (Embed is opt-in via `createEmbedBlock`).
+ * Editor kits: `createPagekit({ presets: [defaultFields, basicBlocks], root: pageRoot })`.
+ * Render-only kits can skip the field UIs: `createPagekit({ presets: [basicBlocks], unknownFieldTypes: "ignore" })`.
+ */
+export const basicBlocks: PagekitRegistry = reg([...layoutBlocks, ...typographyBlocks, ...actionBlocks, ...mediaBlocks]);
+export const layoutPreset = reg(layoutBlocks);
+export const typographyPreset = reg(typographyBlocks);
+export const actionsPreset = reg(actionBlocks);
+export const mediaPreset = reg(mediaBlocks);

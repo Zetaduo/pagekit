@@ -36,6 +36,11 @@ export interface CreatePagekitOptions extends PagekitRegistry {
   pageMeta?: Record<string, unknown>;
   theme?: { tokens?: Record<`--pagekit-${string}`, string> };
   fieldMode?: FieldMode;
+  /**
+   * `"error"` (default): a custom field type with no registered definition throws.
+   * `"ignore"`: leave it as-is. For render-only kits that don't import field UIs (renderConfig drops them anyway).
+   */
+  unknownFieldTypes?: "error" | "ignore";
 }
 
 export interface ComponentMeta {
@@ -162,7 +167,7 @@ export function createPagekit(options: CreatePagekitOptions = {}): Pagekit {
       version,
     });
     puck.label = meta.label;
-    puck.fields = applyFieldMode(puck.fields, fields, name);
+    puck.fields = applyFieldMode(puck.fields, fields, name, options.unknownFieldTypes);
     puck.metadata = { ...puck.metadata, pagekit: compact({ icon: c.icon, category: c.category, keywords: meta.keywords, description: c.description, version }) };
     editorComponents[name] = puck as ComponentConfig;
     renderComponents[name] = toRenderComponent(puck) as ComponentConfig;
@@ -191,7 +196,7 @@ export function createPagekit(options: CreatePagekitOptions = {}): Pagekit {
   }
 
   let root: AnyRecord | undefined = options.root as AnyRecord | undefined;
-  if (root) root = { ...root, fields: applyFieldMode(root.fields, fields, "root") };
+  if (root) root = { ...root, fields: applyFieldMode(root.fields, fields, "root", options.unknownFieldTypes) };
 
   // pageMeta: validate with the manifest field schema, then compile.
   const pageMetaFields: AnyRecord = {};

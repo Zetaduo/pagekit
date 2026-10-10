@@ -1,0 +1,5 @@
+/* Same as styles.css WITHOUT Preflight: pages inherit host typography/resets (roadmap §13.6). */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./blocks.css";

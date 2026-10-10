@@ -1,6 +1,13 @@
 import { pagekitLibrary } from "@pagekit/vite-config";
 import { mergeConfig } from "vite";
 
-export default mergeConfig(pagekitLibrary({ entry: { index: "src/index.ts" }, css: "src/styles.css" }), {
-  test: { environment: "jsdom" },
-});
+export default mergeConfig(
+  pagekitLibrary({
+    entry: { index: "src/index.ts" },
+    css: "src/styles.css",
+    extraCss: { "styles.no-preflight.css": "src/styles.no-preflight.css" },
+    copy: { "theme.css": "../../tooling/tokens/theme.css" },
+    external: [/^lucide-react($|\/)/, /^tailwind-merge$/],
+  }),
+  { test: { environment: "jsdom" } },
+);

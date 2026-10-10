@@ -15,6 +15,8 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./styles.no-preflight.css": "./dist/styles.no-preflight.css",
+    "./theme.css": "./dist/theme.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -26,7 +28,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pagekit/core": "workspace:^"
+    "@pagekit/core": "workspace:^",
+    "lucide-react": "^1.55.0",
+    "tailwind-merge": "^3.7.0"
   },
   "peerDependencies": {
     "@puckeditor/core": "catalog:",
@@ -49,7 +53,8 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:testing"
+    "vitest": "catalog:testing",
+    "@pagekit/render": "workspace:*"
   },
   "engines": {
     "node": ">=20.19"

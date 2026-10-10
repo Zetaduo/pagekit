@@ -11,6 +11,10 @@
     "./editor-ui.css": {
       "style": "./editor-ui.css",
       "default": "./editor-ui.css"
+    },
+    "./theme.css": {
+      "style": "./theme.css",
+      "default": "./theme.css"
     }
   }
 }

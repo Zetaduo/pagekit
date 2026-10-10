@@ -193,13 +193,16 @@ export function compileManifest(
  * Validate custom field types used in code-first (`defineComponent`) fields and apply the registry's mode
  * (native keeps them, fallback turns them into `type: "custom"`). Recurses into array/object fields.
  */
-export function applyFieldMode(fields: AnyRecord | undefined, reg: FieldRegistry, where: string): AnyRecord | undefined {
+export function applyFieldMode(fields: AnyRecord | undefined, reg: FieldRegistry, where: string, unknown: "error" | "ignore" = "error"): AnyRecord | undefined {
   if (!fields) return fields;
   return mapValues(fields, (f: AnyRecord, k) => {
     const at = `${where}.${k}`;
-    if (f.type === "array" && f.arrayFields) return { ...f, arrayFields: applyFieldMode(f.arrayFields, reg, `${at}[]`) };
-    if (f.type === "object" && f.objectFields) return { ...f, objectFields: applyFieldMode(f.objectFields, reg, at) };
-    if (typeof f.type === "string" && !RESERVED_FIELD_TYPES.has(f.type)) return reg.compile(f, at);
+    if (f.type === "array" && f.arrayFields) return { ...f, arrayFields: applyFieldMode(f.arrayFields, reg, `${at}[]`, unknown) };
+    if (f.type === "object" && f.objectFields) return { ...f, objectFields: applyFieldMode(f.objectFields, reg, at, unknown) };
+    if (typeof f.type === "string" && !RESERVED_FIELD_TYPES.has(f.type)) {
+      if (unknown === "ignore" && !reg.has(f.type)) return f;
+      return reg.compile(f, at);
+    }
     return f;
   });
 }

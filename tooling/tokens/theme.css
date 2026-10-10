@@ -1,0 +1,37 @@
+/*
+ * @pagekit/blocks/theme.css: the `pk-*` utility map for a HOST's Tailwind v4 (roadmap §13.8).
+ * Holds ONLY the @theme inline map. Values come from the --pagekit-* variables that our scoped
+ * CSS defines on .pagekit__root (or that the theme builder overrides at runtime).
+ */
+@theme inline {
+  --color-pk-bg: var(--pagekit-color-bg);
+  --color-pk-fg: var(--pagekit-color-fg);
+  --color-pk-muted: var(--pagekit-color-muted);
+  --color-pk-muted-fg: var(--pagekit-color-muted-fg);
+  --color-pk-surface: var(--pagekit-color-surface);
+  --color-pk-border: var(--pagekit-color-border);
+  --color-pk-primary: var(--pagekit-color-primary);
+  --color-pk-primary-fg: var(--pagekit-color-primary-fg);
+  --color-pk-secondary: var(--pagekit-color-secondary);
+  --color-pk-secondary-fg: var(--pagekit-color-secondary-fg);
+  --color-pk-accent: var(--pagekit-color-accent);
+
+  --font-pk-sans: var(--pagekit-font-sans);
+  --font-pk-serif: var(--pagekit-font-serif);
+  --font-pk-mono: var(--pagekit-font-mono);
+  --font-pk-heading: var(--pagekit-font-heading);
+
+  --radius-pk-sm: var(--pagekit-radius-sm);
+  --radius-pk-md: var(--pagekit-radius-md);
+  --radius-pk-lg: var(--pagekit-radius-lg);
+  --radius-pk-xl: var(--pagekit-radius-xl);
+
+  --shadow-pk-sm: var(--pagekit-shadow-sm);
+  --shadow-pk-md: var(--pagekit-shadow-md);
+  --shadow-pk-lg: var(--pagekit-shadow-lg);
+
+  --container-pk-sm: var(--pagekit-container-sm);
+  --container-pk-md: var(--pagekit-container-md);
+  --container-pk-lg: var(--pagekit-container-lg);
+  --container-pk-xl: var(--pagekit-container-xl);
+}

@@ -40,6 +40,7 @@
       }
     },
     "./schema/component.schema.json": "./schema/component.schema.json",
+    "./schema/theme.schema.json": "./schema/theme.schema.json",
     "./package.json": "./package.json"
   },
   "files": [

@@ -14,7 +14,7 @@ An npm-installable, backend-agnostic page builder on [Puck](https://puckeditor.c
 | `@pagekit/editor` | `<PageEditor>` on Puck composition mode, scoped portals |
 | `@pagekit/blocks` | Default block library (precompiled, scoped CSS) |
 | `@pagekit/fields` | Default custom field types |
-| `@pagekit/cli` | `pagekit generate` / `validate`: component folder discovery and registry codegen |
+| `@pagekit/cli` | `pagekit generate [--watch] [--check]` / `validate` / `new`: block + field discovery and typed registry codegen ([recipes](docs/recipes/README.md) for Vite, Next, Bun, glob) |
 
 ## Development
 

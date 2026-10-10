@@ -70,6 +70,7 @@ bun run typecheck              # turbo run typecheck (tsc --noEmit per package)
 bun run test                   # turbo run test (vitest run per package)
 bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root + token defaults present (after build)
 bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src
+bun run check:codegen         # playground: pagekit validate (Node) + generate --check (Bun)
 bun run check:contrast        # WCAG AA for --pagekit-ui-* text/border pairs (light + dark)
 bun run check:pack             # publish dry-run on a temp copy (changeset version, bun install, bun pm pack, npm publish --dry-run, turbo prune)
 bun run test:e2e               # Playwright CSS-scoping E2E (CI installs chromium; locally PW_CHROME=/usr/bin/google-chrome works)
@@ -150,6 +151,14 @@ blocks/<kebab-folder>/
 - Editor kits need the field preset: `createPagekit({ presets: [defaultFields, basicBlocks], root: pageRoot })`. Render-only kits can skip the field UIs with `unknownFieldTypes: "ignore"`.
 - Host components are injected through render metadata: `<Render metadata={{ components: { Image, Link } }}>` (e.g. `next/image`, router links). Never import a framework in blocks.
 - Field UIs use only `--pagekit-ui-*` utilities (DESIGN.md §6) and portal popovers into `ctx.portalContainer` via `Popover` (inline fallback when there is no container; never `document.body`).
+
+## Discovery notes (Phase 4)
+
+- Codegen is the default discovery path; recipes in `docs/recipes/` are host code. Never add a bundler/framework plugin package.
+- Generated files (`pagekit.generated.ts`, `.render.ts`) are committed; after changing a host block/field or the codegen, run `pagekit generate` and keep `bun run check:codegen` green.
+- Core stays filesystem-free: discovery that touches disk lives in `@pagekit/cli`; `@pagekit/core/glob` only pairs module records the host already imported.
+- Error messages from the CLI must carry `file:line` when the source is YAML/JSON (use `lineOf` in `discover.ts`).
+- CLI tests write fixtures under `packages/cli/test/.tmp` (gitignored) so generated modules resolve workspace packages.
 
 ## Field UI notes (Phase 3b)
 

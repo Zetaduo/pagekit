@@ -1526,7 +1526,7 @@ jobs:
   - AI (optional)
   - Upgrading Puck
   - API reference (TypeDoc)
-  - **Integration recipes** (clearly labelled as host code, not package code): Hono, Next App Router, Express, Vite codegen wiring, Next codegen wiring (Appendix D content)
+  - **Integration recipes** (clearly labelled as host code, not package code): Hono, Next App Router, Express, Vite codegen wiring, Next codegen wiring (Appendix D content; Phase 4 recipes live in `docs/recipes/`)
 - Storybook catalogue for the default blocks.
 - `bun create pagekit` / `npm create pagekit@latest`: a template that scaffolds `src/pagekit/` (a sample folder component and field), `pagekit.config.ts`, a `localStorageTransport` editor page and the codegen script.
 - `pagekit new block <name>` and `pagekit new field <type>` generators.
@@ -1621,13 +1621,21 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - Visual baselines: `apps/catalogue/fields.html` gallery × `field-states.visual.spec.ts` = 8 types × 5 states × 2 themes (80 shots), plus the playground shell (regenerated for the new tokens) and a narrow-overlay shot.
 - **Deferred from 3b:** reset-to-default in `FieldShell` (Puck doesn't pass component defaults to field overrides; needs a config lookup) → Phase 6b; axe audit in CI → Phase 7 (keyboard/ARIA covered by unit + E2E tests); `@pagekit/editor/fonts.css` → not shipped (hosts load Inter/JetBrains Mono; stacks fall back); per-state baselines for the pagekit custom fields (color, image, link, icon, spacing) → Phase 6b with the advanced fields; `drawerItem`/`outline`/`componentOverlay` overrides beyond CSS (our Insert panel renders its own rows; outline + overlay are restyled via tokens/CSS) → Phase 8 if needed.
 
-### Phase 4: Discovery tooling (1.5 weeks)
+### Phase 4: Discovery tooling (1.5 weeks) — status: done (PR #6)
 - **Deliverables:**
   - `@pagekit/cli`: `generate [--watch]`, `validate` (CI), `new block|field`, and the programmatic API (`@pagekit/cli/api`).
   - Split editor and render registries plus generated types.
   - `registryFromGlob` (host passes `import.meta.glob`) and `registryFromContext`.
   - **Recipes only** for Vite/Next wiring (Appendix D.4); no bundler plugins are published.
 - **Exit criteria:** adding `src/pagekit/blocks/pricing/{index.tsx,component.yaml}` makes the block appear in the running example apps **without editing any file** (codegen watch). A bad manifest fails `pagekit validate` with a file:line message.
+- **Phase 4 notes (as built):**
+  - `@pagekit/cli`: `generate [--watch] [--check]`, `validate`, `new block <Name> [--format yaml|json|ts]`, `new field <type>`; config `pagekit.config.{ts,mts,mjs,js,json}` (`dirs`, `out`, `renderOut`, `knownFieldTypes`, `knownComponents`, `importExtension`); programmatic API `@pagekit/cli/api` (`generate`, `validate`, `check`, `watch`, `loadConfig`, `defineConfig`, `newBlock`, `newField`). `fast-glob` dropped (plain `readdir`).
+  - Discovery: `blocks/<folder>/index.{tsx,ts,jsx,js}` + one of `component.{yaml,yml,json,ts,mts,js}` (+ `hooks.ts`), code-first folders (no manifest: default-export `defineComponent`), `fields/<type>/index.tsx` (folder name = field type). `_folders` ignored.
+  - Validation with `file:line:col` (YAML/JSON via the `yaml` CST): schema, parse errors, unknown field types, `hooks#name` without a matching export (static export scan), duplicate names, missing default export, field folder/type mismatch, `slot.allow/disallow` names (warning, error once `knownComponents` is set). `component.ts` manifests are imported and validated when the runtime can load TS (Bun, Node ≥ 22.18); otherwise a warning and `createPagekit` validates at runtime.
+  - Output: `pagekit.generated.ts` (editor: blocks + hooks + fields, `manifests`, `registry`, `PagekitProps` with literal unions for select/radio, `Slot`, arrays/objects, and `FieldValue<typeof F>` for discovered fields) and `pagekit.generated.render.ts` (no field UIs; use with `unknownFieldTypes: "ignore"`). Deterministic; files are rewritten only on change. `--watch` keeps the last good output while a manifest is broken.
+  - Core: `PagekitRegistry.manifests` (`ManifestSource[]`, compiled by `createPagekit` after all field types are known), `CompileContext.unknownFieldTypes`, and `@pagekit/core/glob` (`registryFromGlob`, `registryFromContext`, `GlobRegistryError`).
+  - Recipes: `docs/recipes/` (any stack, Vite, Next, Bun, glob/require.context). The Vite recipe is live in `apps/playground` (host block `feature-list` + host field `rating`); `codegen.spec.ts` adds a block folder to the running dev server and sees it in the Insert panel (exit criterion). `bun run check:codegen` (CI) validates under Node and checks freshness under Bun.
+- **Deferred from 4:** `declare module "@pagekit/core" { interface Register }` augmentation for typed `Data` (core has no `Register` yet) → Phase 6 with versioning; Next recipe exercised end-to-end in `example-next` → Phase 5; better messages for zod union failures (currently "Invalid input" at the field path, with the right line) → Phase 7 docs/DX.
 
 ### Phase 5: Persistence contracts and reference adapters (1.5 weeks)
 - **Deliverables:**

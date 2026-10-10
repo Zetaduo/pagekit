@@ -7,5 +7,5 @@ export default defineConfig({
   sourcemap: true,
   platform: "neutral",
   unbundle: true,
-  deps: { neverBundle: ["react", "react-dom", "react/jsx-runtime", "@puckeditor/core", /^@pagekit\//] },
+  deps: { neverBundle: ["react", "react-dom", "react/jsx-runtime", "@puckeditor/core", /^@pagekitjs\//] },
 });

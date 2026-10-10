@@ -1,5 +1,5 @@
 "use client";
-import { PAGEKIT_PORTAL_CLASS, PAGEKIT_SCOPE_CLASS } from "@pagekit/core";
+import { PAGEKIT_PORTAL_CLASS, PAGEKIT_SCOPE_CLASS } from "@pagekitjs/core";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 const PortalContext = createContext<HTMLElement | null>(null);

@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { DEFAULT_THEME, THEME_PRESETS } from "@pagekit/core";
-import { memoryTransport } from "@pagekit/persistence";
+import { DEFAULT_THEME, THEME_PRESETS } from "@pagekitjs/core";
+import { memoryTransport } from "@pagekitjs/persistence";
 import { describe, expect, it } from "vitest";
 import { useSiteThemeState } from "../src/theme/state";
 

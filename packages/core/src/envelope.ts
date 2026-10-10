@@ -28,7 +28,7 @@ export const ENVELOPE_SCHEMA_VERSION = 1 as const;
 export const PUCK_DATA_VERSION = "0.23.0";
 
 /**
- * Typed pages: `pagekit generate` augments this with `declare module "@pagekit/core" { interface Register { props: PagekitProps } }`.
+ * Typed pages: `pagekit generate` augments this with `declare module "@pagekitjs/core" { interface Register { props: PagekitProps } }`.
  * Without augmentation everything stays loosely typed.
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type

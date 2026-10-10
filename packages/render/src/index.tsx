@@ -1,10 +1,10 @@
 /**
- * `@pagekit/render` public API.
+ * `@pagekitjs/render` public API.
  * @packageDocumentation
- * @module @pagekit/render
+ * @module @pagekitjs/render
  */
 import { Render, resolveAllData, transformProps, type Data } from "@puckeditor/core";
-import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, rootRendersScope, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekit/core";
+import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, rootRendersScope, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekitjs/core";
 import type { CSSProperties, ReactElement } from "react";
 
 export interface ResolvePageOptions {

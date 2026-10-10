@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { runStorageContract } from "@pagekit/persistence/testing";
+import { runStorageContract } from "@pagekitjs/persistence/testing";
 import { describe, expect, it } from "vitest";
 import { fileStorage } from "../lib/file-storage";
 

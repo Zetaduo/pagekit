@@ -1,13 +1,13 @@
 "use client";
 import "@puckeditor/core/puck.css";
-import "@pagekit/editor/styles.css";
-import "@pagekit/fields/styles.css";
-import "@pagekit/blocks/styles.css";
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { createPagekit } from "@pagekit/core";
-import { PageEditor } from "@pagekit/editor";
-import { defaultFields } from "@pagekit/fields";
-import { fetchTransport } from "@pagekit/persistence";
+import "@pagekitjs/editor/styles.css";
+import "@pagekitjs/fields/styles.css";
+import "@pagekitjs/blocks/styles.css";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { createPagekit } from "@pagekitjs/core";
+import { PageEditor } from "@pagekitjs/editor";
+import { defaultFields } from "@pagekitjs/fields";
+import { fetchTransport } from "@pagekitjs/persistence";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 

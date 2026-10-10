@@ -1,5 +1,5 @@
-import "pagekit/styles.css";
-import { PageRender } from "pagekit/render";
+import "@pagekitjs/kit/styles.css";
+import { PageRender } from "@pagekitjs/kit/render";
 import { createRoot } from "react-dom/client";
 import { kit, transport } from "./kit";
 

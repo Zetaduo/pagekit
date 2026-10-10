@@ -4,13 +4,13 @@
   "commit": false,
   "linked": [
     [
-      "@pagekit/core",
-      "@pagekit/editor",
-      "@pagekit/render",
-      "@pagekit/blocks",
-      "@pagekit/fields",
-      "@pagekit/persistence",
-      "pagekit"
+      "@pagekitjs/core",
+      "@pagekitjs/editor",
+      "@pagekitjs/render",
+      "@pagekitjs/blocks",
+      "@pagekitjs/fields",
+      "@pagekitjs/persistence",
+      "@pagekitjs/kit"
     ]
   ],
   "fixed": [],
@@ -18,10 +18,10 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [
-    "@pagekit/tsconfig",
-    "@pagekit/vite-config",
-    "@pagekit/tokens",
-    "@pagekit/scripts"
+    "@pagekitjs/tsconfig",
+    "@pagekitjs/vite-config",
+    "@pagekitjs/tokens",
+    "@pagekitjs/scripts"
   ],
   "privatePackages": {
     "version": false,

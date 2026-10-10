@@ -1,5 +1,5 @@
 "use client";
-import { fetchTransport } from "@pagekit/persistence";
+import { fetchTransport } from "@pagekitjs/persistence";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 

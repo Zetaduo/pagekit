@@ -1,5 +1,5 @@
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { createPagekit, importLegacyPage, migratePage, type LegacyImportOptions, type PageEnvelope } from "@pagekit/core";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { createPagekit, importLegacyPage, migratePage, type LegacyImportOptions, type PageEnvelope } from "@pagekitjs/core";
 import { importer as legacyImporter } from "../../../fixtures/legacy/importer.mjs";
 import marketingHome from "../../../fixtures/legacy/marketing-home.json";
 import aboutBare from "../../../fixtures/legacy/about-bare.json";

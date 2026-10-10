@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { check, exportedNames, generate, ManifestError, newBlock, newField, validate, watch } from "../src/api";
 
-// Fixtures live inside the package so generated modules can resolve @pagekit/core and react.
+// Fixtures live inside the package so generated modules can resolve @pagekitjs/core and react.
 const TMP = path.join(import.meta.dirname, ".tmp");
 afterAll(() => rm(TMP, { recursive: true, force: true }));
 async function fixture(files: Record<string, string>): Promise<string> {
@@ -25,9 +25,9 @@ const base = {
   "src/pagekit/blocks/call-to-action/component.json": JSON.stringify({ name: "Cta", fields: { on: { type: "toggle" } } }),
   "src/pagekit/blocks/pricing/index.tsx": COMP,
   "src/pagekit/blocks/pricing/component.ts": 'export default { name: "Pricing", fields: { plans: { type: "number" } } };\n',
-  "src/pagekit/blocks/note/index.tsx": 'import { defineComponent } from "@pagekit/core";\nexport default defineComponent({ name: "Note", render: () => null });\n',
+  "src/pagekit/blocks/note/index.tsx": 'import { defineComponent } from "@pagekitjs/core";\nexport default defineComponent({ name: "Note", render: () => null });\n',
   "src/pagekit/blocks/_wip/index.tsx": COMP,
-  "src/pagekit/fields/swatch/index.tsx": 'import { defineField } from "@pagekit/core";\nexport default defineField<string>({ type: "swatch", render: () => null });\n',
+  "src/pagekit/fields/swatch/index.tsx": 'import { defineField } from "@pagekitjs/core";\nexport default defineField<string>({ type: "swatch", render: () => null });\n',
 };
 
 describe("pagekit generate", () => {
@@ -49,7 +49,7 @@ describe("pagekit generate", () => {
     expect(render).not.toContain("fields/swatch");
     expect(render).toContain("fields: [],");
 
-    const { createPagekit } = await import("@pagekit/core");
+    const { createPagekit } = await import("@pagekitjs/core");
     const ed = await import(r.config.out);
     const kit = createPagekit({ registry: ed.registry });
     expect(Object.keys(kit.editorConfig.components).sort()).toEqual(["Cta", "Hero", "Note", "Pricing"]);

@@ -1,5 +1,5 @@
 "use client";
-import { defineField, isSafeHref, linkProps, type FieldRenderProps, type LinkValue } from "@pagekit/core";
+import { defineField, isSafeHref, linkProps, type FieldRenderProps, type LinkValue } from "@pagekitjs/core";
 import { useEffect, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { cx, helperClass, iconButtonClass, inputClass, PillToggle, Popover } from "./ui";

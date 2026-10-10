@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import ts from "typescript";
 import { afterAll, describe, expect, it } from "vitest";
-import { createPagekit, defineComponent } from "@pagekit/core";
-import { memoryStorage } from "@pagekit/persistence";
+import { createPagekit, defineComponent } from "@pagekitjs/core";
+import { memoryStorage } from "@pagekitjs/persistence";
 import { describeReport, generate, importLegacy, loadExport, migrateAll } from "../src/api";
 
 const TMP = path.join(import.meta.dirname, ".tmp-v");
@@ -29,12 +29,12 @@ function typecheck(dir: string, files: string[]): string[] {
 describe("typed Register", () => {
   it("generated registry augments Register; PagekitData/PagekitNode are typed (incl. extended preset props)", async () => {
     const cwd = await fixture({
-      "pagekit.config.json": JSON.stringify({ register: { extend: ["@pagekit/blocks#BasicBlocksProps"] } }),
+      "pagekit.config.json": JSON.stringify({ register: { extend: ["@pagekitjs/blocks#BasicBlocksProps"] } }),
       "src/pagekit/blocks/promo/index.tsx": "export default function Promo(p: { title: string; count?: number }) { return null; }\n",
       "src/pagekit/blocks/promo/component.yaml": "fields:\n  title: { type: text }\n  count: { type: number }\n",
       "src/use.ts": [
         'import "./pagekit/pagekit.generated";',
-        'import type { PagekitData, PagekitNode } from "@pagekit/core";',
+        'import type { PagekitData, PagekitNode } from "@pagekitjs/core";',
         'const ok: PagekitData = { root: { props: {} }, content: [{ type: "Promo", props: { id: "h", title: "x", count: 1 } }, { type: "Heading", props: { id: "g", text: "t", level: "h2", size: "md", align: "left" } }] };',
         "export function title(n: PagekitNode) { if (n.type === \"Promo\") { const t: string | undefined = n.props.title; return t; } return null; }",
         "// @ts-expect-error unknown component type",
@@ -86,7 +86,7 @@ describe("pagekit migrate (migrateAll)", () => {
 
   it("loadExport reads default/named exports and calls factories", async () => {
     const cwd = await fixture({
-      "s.mjs": 'import { memoryStorage } from "@pagekit/persistence"; export default () => memoryStorage();\n',
+      "s.mjs": 'import { memoryStorage } from "@pagekitjs/persistence"; export default () => memoryStorage();\n',
       "k.mjs": "export const kit = { versions: {} };\n",
       "e.mjs": "throw new Error('boom');\n",
     });

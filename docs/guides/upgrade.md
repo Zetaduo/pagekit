@@ -10,7 +10,7 @@ calls them out. Data compatibility is designed in, so most upgrades need **no da
 
 ## Checklist for a release upgrade
 1. Read the changesets in each package's `CHANGELOG.md`.
-2. Update every `@pagekit/*` package together (they are versioned as a linked group), or just update `pagekit`.
+2. Update every `@pagekitjs/*` package together (they are versioned as a linked group), or just update `@pagekitjs/kit`.
 3. Run `pagekit generate` if you use codegen, then typecheck.
 4. Run your `runStorageContract` / `runTransportContract` tests. New optional contract methods (for example `getTheme`) are feature-detected, so existing adapters keep working.
 5. Run `pagekit migrate --dry-run` against a copy of production data.

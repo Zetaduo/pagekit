@@ -1,6 +1,6 @@
 import type { Client } from "@libsql/client";
-import type { PageEnvelope, Theme } from "@pagekit/core";
-import { clock, ConflictError, newEnvelope, NotFoundError, type PageSummary, type RevisionInfo, type RevisionSnapshot, type SiteTheme, type Storage } from "@pagekit/persistence";
+import type { PageEnvelope, Theme } from "@pagekitjs/core";
+import { clock, ConflictError, newEnvelope, NotFoundError, type PageSummary, type RevisionInfo, type RevisionSnapshot, type SiteTheme, type Storage } from "@pagekitjs/persistence";
 import { and, asc, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { DDL, pages, revisions, siteTheme } from "./schema";

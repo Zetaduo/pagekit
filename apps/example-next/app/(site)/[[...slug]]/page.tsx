@@ -1,4 +1,4 @@
-import { PageRender, resolvePage } from "@pagekit/render";
+import { PageRender, resolvePage } from "@pagekitjs/render";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { renderKit } from "@/lib/render-kit";

@@ -2,15 +2,15 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { createRequestHandler, inlineAssetStore, type Storage } from "@pagekit/persistence";
-import { PageRender, resolvePage } from "@pagekit/render";
+import { createRequestHandler, inlineAssetStore, type Storage } from "@pagekitjs/persistence";
+import { PageRender, resolvePage } from "@pagekitjs/render";
 import { Hono } from "hono";
 import { renderToString } from "react-dom/server";
 import { renderKit } from "../src/kit.render";
 import { diskAssetStore } from "./assets";
 
 const require = createRequire(import.meta.url);
-const BLOCKS_CSS = require.resolve("@pagekit/blocks/styles.css");
+const BLOCKS_CSS = require.resolve("@pagekitjs/blocks/styles.css");
 const MIME: Record<string, string> = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2", ".avif": "image/avif" };
 
 async function file(p: string, cache = "public, max-age=31536000, immutable"): Promise<Response | null> {

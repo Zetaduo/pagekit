@@ -21,7 +21,7 @@ function srcFiles(dir: string): string[] {
 
 describe("Vite library build preserves per-module directives", () => {
   for (const pkg of ["editor", "blocks", "fields"]) {
-    it(`@pagekit/${pkg}`, () => {
+    it(`@pagekitjs/${pkg}`, () => {
       const pkgDir = path.join(root, "packages", pkg);
       for (const file of srcFiles(path.join(pkgDir, "src"))) {
         const rel = path.relative(path.join(pkgDir, "src"), file).replace(/\.tsx?$/, ".js");

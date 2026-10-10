@@ -1,4 +1,4 @@
-import type { Storage } from "@pagekit/persistence";
+import type { Storage } from "@pagekitjs/persistence";
 
 /** First run: a home page (draft only, so the public site 404s until it is published). */
 export async function seedIfEmpty(storage: Storage) {

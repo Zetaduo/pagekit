@@ -1,5 +1,5 @@
 "use client";
-import { COLOR_TOKENS, colorCss, defineField, type FieldRenderProps } from "@pagekit/core";
+import { COLOR_TOKENS, colorCss, defineField, type FieldRenderProps } from "@pagekitjs/core";
 import { useId, useRef, useState } from "react";
 import { z } from "zod";
 import { cx, helperClass, iconButtonClass, monoInputClass, Popover } from "./ui";

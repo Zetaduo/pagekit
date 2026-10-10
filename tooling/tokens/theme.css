@@ -1,9 +1,9 @@
 /*
- * @pagekit/blocks/theme.css: the `pk-*` utility map for a HOST's Tailwind v4 (roadmap §13.8).
+ * @pagekitjs/blocks/theme.css: the `pk-*` utility map for a HOST's Tailwind v4 (roadmap §13.8).
  * Holds ONLY the @theme inline map. Values come from the --pagekit-* variables that our scoped
  * CSS defines on .pagekit__root (or that the theme builder overrides at runtime).
  * Breakpoints can't be variables in media queries: hosts generate them with `themeToTailwind(theme)`
- * (@pagekit/core), which emits `--breakpoint-pk-sm|md|lg` for a static @theme block.
+ * (@pagekitjs/core), which emits `--breakpoint-pk-sm|md|lg` for a static @theme block.
  */
 @theme inline {
   --color-pk-bg: var(--pagekit-color-bg);

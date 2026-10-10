@@ -19,7 +19,7 @@ manifests. Bun has no `import.meta.glob`, so codegen is the discovery path.
 
 ```ts
 // src/server.ts
-import { watch } from "@pagekit/cli/api";
+import { watch } from "@pagekitjs/cli/api";
 import editor from "./editor.html";
 
 if (process.env.NODE_ENV !== "production") {

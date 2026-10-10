@@ -1,4 +1,4 @@
-import type { Data, PageEnvelope, PageMeta, Theme } from "@pagekit/core";
+import type { Data, PageEnvelope, PageMeta, Theme } from "@pagekitjs/core";
 
 /** The site theme (theme builder) with optimistic-concurrency revision (0 = never saved). */
 export interface SiteTheme { theme: Theme; revision: number; updatedAt: string; updatedBy?: string }

@@ -52,7 +52,7 @@ try {
 
   const before = await publicPackages(tmp);
   const oldVersions = Object.fromEntries(before.map((p) => [p.pkg.name, p.pkg.version]));
-  await Bun.write(path.join(tmp, ".changeset/zz-pack-check.md"), `---\n"@pagekit/core": minor\n---\n\npack check\n`);
+  await Bun.write(path.join(tmp, ".changeset/zz-pack-check.md"), `---\n"@pagekitjs/core": minor\n---\n\npack check\n`);
   await $`bun --bun x changeset version`.cwd(tmp).quiet();
   const after = await publicPackages(tmp);
   const newVersions = Object.fromEntries(after.map((p) => [p.pkg.name, p.pkg.version]));
@@ -61,8 +61,8 @@ try {
   // Caveat demo: pack the editor BEFORE refreshing the lockfile.
   const staleDir = path.join(tmp, ".stale"); await $`mkdir -p ${staleDir}`;
   const stale = await packAndRead(path.join(tmp, "packages/editor"), staleDir);
-  const staleCore = stale.dependencies?.["@pagekit/core"];
-  console.log(`stale-lock caveat: editor → @pagekit/core ${staleCore} (old ${oldVersions["@pagekit/core"]}, new ${newVersions["@pagekit/core"]})`);
+  const staleCore = stale.dependencies?.["@pagekitjs/core"];
+  console.log(`stale-lock caveat: editor → @pagekitjs/core ${staleCore} (old ${oldVersions["@pagekitjs/core"]}, new ${newVersions["@pagekitjs/core"]})`);
 
   await $`bun install`.cwd(tmp).quiet();
   const dest = path.join(tmp, ".release"); await $`mkdir -p ${dest}`;
@@ -102,7 +102,7 @@ try {
     await $`mkdir -p ${dir}`;
     // npm resolves sibling tarballs passed together on the command line (file: deps + overrides trip
     // "Invalid comparator" in npm 10). Bun resolves each tarball's deps against the registry unless every
-    // @pagekit/* name is mapped to its tarball in dependencies + overrides.
+    // @pagekitjs/* name is mapped to its tarball in dependencies + overrides.
     const local: Record<string, string> = {};
     for (const t of tarballs) {
       const name = JSON.parse(await $`tar -xOzf ${t} package/package.json`.text()).name as string;
@@ -122,11 +122,11 @@ try {
     else ok(`canary (${pm}): ${run.stdout.toString().trim()}`);
   }
 
-  const prune = await $`bunx turbo prune @pagekit/editor --out-dir ${path.join(tmp, ".pruned")}`.cwd(tmp).nothrow().quiet();
+  const prune = await $`bunx turbo prune @pagekitjs/editor --out-dir ${path.join(tmp, ".pruned")}`.cwd(tmp).nothrow().quiet();
   if (prune.exitCode !== 0) fail(`turbo prune failed: ${prune.stderr}`);
   else {
     const hasLock = await Bun.file(path.join(tmp, ".pruned/bun.lock")).exists();
-    hasLock ? ok("turbo prune @pagekit/editor produced a pruned bun.lock") : fail("turbo prune produced no bun.lock");
+    hasLock ? ok("turbo prune @pagekitjs/editor produced a pruned bun.lock") : fail("turbo prune produced no bun.lock");
   }
 } finally {
   if (!keep) rmSync(tmp, { recursive: true, force: true });

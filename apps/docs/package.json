@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/docs",
+  "name": "@pagekitjs/docs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "test": "bun build.ts && vitest run"
   },
   "devDependencies": {
-    "@pagekit/tsconfig": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "marked": "^16.0.0",
     "typedoc": "^0.28.0",

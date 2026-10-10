@@ -1,6 +1,6 @@
 // One-off legacyImporter options for fixtures/legacy (roadmap §12): component renames, prop rewrites, zones → slots.
 // Used by `pagekit import --legacy fixtures/legacy --importer fixtures/legacy/importer.mjs …` and the catalogue tests.
-/** @type {import("@pagekit/core").LegacyImportOptions} */
+/** @type {import("@pagekitjs/core").LegacyImportOptions} */
 export const importer = {
   components: { HeroSection: "Section", HeadingBlock: "Heading", TextBlock: "Text", CtaButton: "Button", CardRow: "Multicolumn" },
   props: {

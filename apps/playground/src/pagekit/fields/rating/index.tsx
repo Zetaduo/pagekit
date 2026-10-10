@@ -1,5 +1,5 @@
 "use client";
-import { defineField } from "@pagekit/core";
+import { defineField } from "@pagekitjs/core";
 
 /** Host field discovered from fields/rating: 0–5 stars. */
 export default defineField<number>({

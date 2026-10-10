@@ -1,5 +1,5 @@
 "use client";
-import { defineField, focalPosition, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekit/core";
+import { defineField, focalPosition, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekitjs/core";
 import { useId, useRef, useState } from "react";
 import { z } from "zod";
 import { cx, helperClass, inputClass, Labeled, monoInputClass } from "./ui";

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build", "preview": "vite preview" },
   "dependencies": {
-    "pagekit": "{{pagekitVersion}}",
+    "@pagekitjs/kit": "{{pagekitVersion}}",
     "@puckeditor/core": "^0.23.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

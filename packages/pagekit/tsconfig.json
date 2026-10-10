@@ -1,1 +1,0 @@
-{ "extends": "@pagekit/tsconfig/node.json", "compilerOptions": { "noEmit": true, "allowJs": false }, "include": ["*.d.ts", "test"] }

@@ -1,4 +1,4 @@
-import { createPagekit, defineComponent } from "@pagekit/core";
+import { createPagekit, defineComponent } from "@pagekitjs/core";
 import { describe, expect, it } from "vitest";
 import { createRequestHandler, fetchPublished, fetchTransport, memoryStorage, ValidationError } from "../src";
 

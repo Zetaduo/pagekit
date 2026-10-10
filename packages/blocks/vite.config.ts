@@ -1,4 +1,4 @@
-import { pagekitLibrary } from "@pagekit/vite-config";
+import { pagekitLibrary } from "@pagekitjs/vite-config";
 import { mergeConfig } from "vite";
 
 export default mergeConfig(

@@ -25,12 +25,12 @@ async function graph(conditions: string[]): Promise<string[]> {
   return [...ids].map((id) => id.split(path.sep).join("/"));
 }
 
-describe("RSC import graph of @pagekit/render", () => {
+describe("RSC import graph of @pagekitjs/render", () => {
   it("resolves Puck's rsc build and never touches editor code under react-server", async () => {
     const ids = await graph(["react-server", "import", "module", "default"]);
     expect(ids.some((id) => id.includes("@puckeditor/core/dist/rsc.mjs"))).toBe(true);
     expect(ids.filter((id) => id.includes("@puckeditor/core/dist/index.mjs"))).toEqual([]);
-    expect(ids.filter((id) => /packages\/editor|@pagekit\/editor/.test(id))).toEqual([]);
+    expect(ids.filter((id) => /packages\/editor|@pagekitjs\/editor/.test(id))).toEqual([]);
     expect(ids.filter((id) => /\.css($|\?)/.test(id))).toEqual([]);
   });
 

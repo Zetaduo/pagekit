@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Puck } from "@puckeditor/core";
-import { compileManifest, createPagekit, defineField, type Data, type FieldRenderProps } from "@pagekit/core";
+import { compileManifest, createPagekit, defineField, type Data, type FieldRenderProps } from "@pagekitjs/core";
 import { parse as parseYaml } from "yaml";
 import { PageEditor } from "../src/PageEditor";
 
-// Phase 1 exit criterion: a YAML component compiles to a Config that <Puck> accepts (and <Render>: see @pagekit/render).
+// Phase 1 exit criterion: a YAML component compiles to a Config that <Puck> accepts (and <Render>: see @pagekitjs/render).
 const Hero = ({ title }: { title: string }) => <h1 data-testid="hero">{title}</h1>;
 const Swatch = ({ name, value }: FieldRenderProps<string>) => <output aria-label={`swatch:${name}`}>{value}</output>;
 const swatch = defineField<string>({ type: "swatch", render: Swatch });

@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/core",
+  "name": "@pagekitjs/core",
   "version": "0.0.0",
   "description": "Isomorphic core for pagekit: component/field definitions, manifest schema and compiler, kit factory.",
   "license": "MIT",
@@ -60,7 +60,7 @@
     "react": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@pagekit/tsconfig": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
     "@puckeditor/core": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",

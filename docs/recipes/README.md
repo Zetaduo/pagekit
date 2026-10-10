@@ -1,15 +1,15 @@
 # Discovery recipes (host code, not package code)
 
-pagekit ships **no bundler or framework plugins**. Discovery is either the CLI (`@pagekit/cli`, recommended) or a
-plain function fed by the host's own glob (`@pagekit/core/glob`). These recipes are copy-paste host code.
+pagekit ships **no bundler or framework plugins**. Discovery is either the CLI (`@pagekitjs/cli`, recommended) or a
+plain function fed by the host's own glob (`@pagekitjs/core/glob`). These recipes are copy-paste host code.
 
 | Recipe | Mechanism | Typed props | Build-time validation | Tested in this repo |
 |---|---|---|---|---|
 | [Any stack: npm scripts](#any-stack) | `pagekit generate [--watch]` | ✓ | ✓ | CLI tests |
-| [Vite](vite.md) | inline plugin calling `@pagekit/cli/api` | ✓ | ✓ | `apps/playground` (E2E: new folder → editor) |
+| [Vite](vite.md) | inline plugin calling `@pagekitjs/cli/api` | ✓ | ✓ | `apps/playground` (E2E: new folder → editor) |
 | [Next.js](next.md) | `next.config.ts` calling the API + `prebuild` | ✓ | ✓ | not yet (example-next lands in Phase 5) |
 | [Bun](bun.md) | `bun --hot` + `watch()` | ✓ | ✓ | CLI runs under Bun in CI (`check:pack` canary, `generate --check`) |
-| [Glob (no CLI)](glob.md) | `registryFromGlob(import.meta.glob(…))` / `registryFromContext(require.context(…))` | ✗ | runtime | `@pagekit/core` unit tests |
+| [Glob (no CLI)](glob.md) | `registryFromGlob(import.meta.glob(…))` / `registryFromContext(require.context(…))` | ✗ | runtime | `@pagekitjs/core` unit tests |
 
 ## Folder layout
 
@@ -45,11 +45,11 @@ export const renderKit = createPagekit({ presets: [basicBlocks], registry, unkno
 `pagekit.config.{ts,mts,mjs,js,json}` next to `package.json` (every key optional):
 
 ```ts
-import { defineConfig } from "@pagekit/cli/api";
+import { defineConfig } from "@pagekitjs/cli/api";
 export default defineConfig({
   dirs: { blocks: "src/pagekit/blocks", fields: "src/pagekit/fields" },
   out: "src/pagekit/pagekit.generated.ts",         // renderOut defaults to *.generated.render.ts; false to skip
-  knownFieldTypes: ["color", "image", "link", "icon", "spacing"], // preset field types (default: @pagekit/fields)
+  knownFieldTypes: ["color", "image", "link", "icon", "spacing"], // preset field types (default: @pagekitjs/fields)
   knownComponents: ["Heading", "Text"],             // preset blocks referenced by slot allow/disallow
   importExtension: "",                              // ".js" for runtimes that need explicit extensions
 });

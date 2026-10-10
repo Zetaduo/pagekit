@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/catalogue",
+  "name": "@pagekitjs/catalogue",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,18 +13,18 @@
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
-    "@pagekit/blocks": "workspace:*",
-    "@pagekit/core": "workspace:*",
-    "@pagekit/editor": "workspace:*",
-    "@pagekit/fields": "workspace:*",
-    "@pagekit/render": "workspace:*",
+    "@pagekitjs/blocks": "workspace:*",
+    "@pagekitjs/core": "workspace:*",
+    "@pagekitjs/editor": "workspace:*",
+    "@pagekitjs/fields": "workspace:*",
+    "@pagekitjs/render": "workspace:*",
     "@puckeditor/core": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@pagekit/tsconfig": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
     "@playwright/test": "catalog:testing",
     "@storybook/react-vite": "^10.6.1",
     "@tailwindcss/postcss": "catalog:",

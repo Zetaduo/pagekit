@@ -1,4 +1,4 @@
-import { defineComponent, isSafeHref, linkProps, type Slot } from "@pagekit/core";
+import { defineComponent, isSafeHref, linkProps, type Slot } from "@pagekitjs/core";
 import { IconGlyph } from "./IconGlyph";
 import { cn, gapClass, injected, opts, sizeOptions, toggle, type LinkValue, type Size } from "./util";
 

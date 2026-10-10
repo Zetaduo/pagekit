@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { colorField, ColorInput, normalizeHex } from "../src/color";
-import { parseStandard } from "@pagekit/core";
+import { parseStandard } from "@pagekitjs/core";
 
 describe("colorField", () => {
   it("commits valid hex on blur/Enter and flags invalid input", () => {

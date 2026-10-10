@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Data } from "@puckeditor/core";
-import { memoryStorage, transportFromStorage, type Transport } from "@pagekit/persistence";
+import { memoryStorage, transportFromStorage, type Transport } from "@pagekitjs/persistence";
 import { createPersistenceController } from "../src/persistence/controller";
 
 const data = (text: string): Data => ({ root: { props: {} }, content: [{ type: "Heading", props: { id: "h", text } }] });

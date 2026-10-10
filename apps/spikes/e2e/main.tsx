@@ -1,17 +1,17 @@
 import "./host.css";
 import "@puckeditor/core/puck.css";
-import "@pagekit/editor/styles.css";
-import "@pagekit/blocks/styles.css";
-import { createPagekit, type Data } from "@pagekit/core";
-import { basicBlocks, pageRoot } from "@pagekit/blocks";
-import { defaultFields } from "@pagekit/fields";
-import { PageEditor, PagekitPortalProvider, usePortalContainer } from "@pagekit/editor";
+import "@pagekitjs/editor/styles.css";
+import "@pagekitjs/blocks/styles.css";
+import { createPagekit, type Data } from "@pagekitjs/core";
+import { basicBlocks, pageRoot } from "@pagekitjs/blocks";
+import { defaultFields } from "@pagekitjs/fields";
+import { PageEditor, PagekitPortalProvider, usePortalContainer } from "@pagekitjs/editor";
 import * as Dialog from "@radix-ui/react-dialog";
 import { createRoot } from "react-dom/client";
 
 const kit = createPagekit({ presets: [defaultFields, basicBlocks], root: pageRoot as never });
 
-// Classes below exist in @pagekit/editor/styles.css (they are used by the editor's own source).
+// Classes below exist in @pagekitjs/editor/styles.css (they are used by the editor's own source).
 const CONTENT = "flex flex-col bg-ui-canvas text-ui-text font-ui-sans";
 
 function ScopedDialog() {

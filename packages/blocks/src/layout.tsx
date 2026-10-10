@@ -1,4 +1,4 @@
-import { defineComponent, type Slot } from "@pagekit/core";
+import { defineComponent, type Slot } from "@pagekitjs/core";
 import type { CSSProperties } from "react";
 import { cn, gapClass, opts, sizeOptions, toggle, toneClass, toneOptions, type Size, type Tone } from "./util";
 

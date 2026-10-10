@@ -1,5 +1,5 @@
 "use client";
-import { defineField, gradientCss, type FieldRenderProps, type GradientValue } from "@pagekit/core";
+import { defineField, gradientCss, type FieldRenderProps, type GradientValue } from "@pagekitjs/core";
 import { useState } from "react";
 import { z } from "zod";
 import { ColorInput, colorValue } from "./color";

@@ -1,10 +1,10 @@
 /**
- * `@pagekit/persistence/testing` public API.
+ * `@pagekitjs/persistence/testing` public API.
  * @packageDocumentation
- * @module @pagekit/persistence/testing
+ * @module @pagekitjs/persistence/testing
  */
 import { describe, expect, it } from "vitest";
-import { THEME_PRESETS, type Data, type Theme } from "@pagekit/core";
+import { THEME_PRESETS, type Data, type Theme } from "@pagekitjs/core";
 import type { Storage, Transport } from "../contracts";
 import { ConflictError, NotFoundError, PersistenceError } from "../errors";
 

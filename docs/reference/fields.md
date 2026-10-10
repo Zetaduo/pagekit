@@ -1,11 +1,11 @@
-# Field types (`@pagekit/fields`)
+# Field types (`@pagekitjs/fields`)
 
 All types ship in the `defaultFields` preset (`createPagekit({ presets: [defaultFields, basicBlocks] })`). Each has a
 manifest `type`, an options schema (`field.options`), a value schema (`field.value`, used by `validatePage` and the
 HTTP handler's `kit` option) and an editor UI built from the DESIGN.md §6 primitives. Pure value helpers (no React)
-live in `@pagekit/core` so blocks can render values on the server.
+live in `@pagekitjs/core` so blocks can render values on the server.
 
-| type | options | value | render helper (`@pagekit/core`) |
+| type | options | value | render helper (`@pagekitjs/core`) |
 |---|---|---|---|
 | `color` | `swatches?: string[]`, `tokens?: boolean \| string[]` (default: all site colour tokens), `alpha?: boolean` | `"#rgb[a]"`, `"#rrggbb[aa]"`, `"token:<name>"` or `""` | `colorCss(v)` → hex or `var(--pagekit-color-<name>)` |
 | `spacing` | `rings?: ("margin"\|"padding")[]`, `steps?: string[]`, `auto?: boolean` (margins, default true) | `{ margin?, padding? }`, each `{ top, right, bottom, left }` of token steps (`0 1 2 3 4 6 8 12 16 24`) or `auto` | `spacingStyle(v)` → inline style with `var(--pagekit-space-N)` |

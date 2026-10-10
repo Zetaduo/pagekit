@@ -28,10 +28,10 @@ export async function newBlock(name: string, opts: RunOptions & { format?: Manif
     await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`);
   } else if (format === "ts") {
     file = path.join(dir, "component.ts");
-    await writeFile(file, `import { defineManifest } from "@pagekit/core/manifest";\n\nexport default defineManifest(${JSON.stringify(manifest, null, 2)});\n`);
+    await writeFile(file, `import { defineManifest } from "@pagekitjs/core/manifest";\n\nexport default defineManifest(${JSON.stringify(manifest, null, 2)});\n`);
   } else {
     file = path.join(dir, "component.yaml");
-    await writeFile(file, `# yaml-language-server: $schema=https://unpkg.com/@pagekit/core/schema/component.schema.json\nschemaVersion: 1\nname: ${Name}\nlabel: ${manifest.label}\ncategory: other\nicon: square\nfields:\n  title:\n    type: text\n    label: Title\n    default: ${Name}\n`);
+    await writeFile(file, `# yaml-language-server: $schema=https://unpkg.com/@pagekitjs/core/schema/component.schema.json\nschemaVersion: 1\nname: ${Name}\nlabel: ${manifest.label}\ncategory: other\nicon: square\nfields:\n  title:\n    type: text\n    label: Title\n    default: ${Name}\n`);
   }
   return [index, file];
 }
@@ -44,6 +44,6 @@ export async function newField(type: string, opts: RunOptions = {}): Promise<str
   if (existsSync(dir)) throw new Error(`pagekit: ${path.relative(cfg.cwd, dir)} already exists`);
   await mkdir(dir, { recursive: true });
   const index = path.join(dir, "index.tsx");
-  await writeFile(index, `"use client";\nimport { defineField } from "@pagekit/core";\n\nexport default defineField<string>({\n  type: "${t}",\n  defaultValue: "",\n  render: ({ name, value, onChange, readOnly }) => (\n    <input id={name} value={value ?? ""} readOnly={readOnly} onChange={(e) => onChange(e.currentTarget.value)} />\n  ),\n});\n`);
+  await writeFile(index, `"use client";\nimport { defineField } from "@pagekitjs/core";\n\nexport default defineField<string>({\n  type: "${t}",\n  defaultValue: "",\n  render: ({ name, value, onChange, readOnly }) => (\n    <input id={name} value={value ?? ""} readOnly={readOnly} onChange={(e) => onChange(e.currentTarget.value)} />\n  ),\n});\n`);
   return [index];
 }

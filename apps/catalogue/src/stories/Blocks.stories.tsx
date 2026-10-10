@@ -1,7 +1,7 @@
-import type { Data } from "@pagekit/core";
-import { PageRender } from "@pagekit/render";
+import type { Data } from "@pagekitjs/core";
+import { PageRender } from "@pagekitjs/render";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { pageRoot } from "@pagekit/blocks";
+import { pageRoot } from "@pagekitjs/blocks";
 import { BLOCK_NAMES, catalogueData, FONT_TOKENS, IMAGES, kit, node } from "../fixture";
 
 /** Every story renders through <PageRender> inside the pageRoot `.pagekit__root` wrapper (roadmap §16). */

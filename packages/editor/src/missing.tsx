@@ -1,6 +1,6 @@
 "use client";
 import type { ComponentConfig, Config, Data } from "@puckeditor/core";
-import { findMissingComponents } from "@pagekit/core";
+import { findMissingComponents } from "@pagekitjs/core";
 import type { ComponentType } from "react";
 
 export interface MissingComponentProps {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { compileManifest, createFieldRegistry, createPagekit, defineComponent, defineField, type PageEnvelope } from "@pagekit/core";
+import { compileManifest, createFieldRegistry, createPagekit, defineComponent, defineField, type PageEnvelope } from "@pagekitjs/core";
 import { PageRender, resolvePage } from "../src";
 
 const Heading = defineComponent<{ text: string }>({

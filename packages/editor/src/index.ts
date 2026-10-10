@@ -1,7 +1,7 @@
 /**
- * `@pagekit/editor` public API.
+ * `@pagekitjs/editor` public API.
  * @packageDocumentation
- * @module @pagekit/editor
+ * @module @pagekitjs/editor
  */
 export { PageEditor, DEFAULT_VIEWPORTS, type PageEditorProps } from "./PageEditor";
 export { PagekitPortalProvider, usePortalContainer } from "./portal";

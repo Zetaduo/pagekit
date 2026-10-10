@@ -1,4 +1,4 @@
-# Blocks (`@pagekit/blocks`)
+# Blocks (`@pagekitjs/blocks`)
 
 `basicBlocks` = layout + typography + actions + media + **marketing** (`marketingPreset` alone). All blocks are
 token-driven (`pk-*` utilities over `--pagekit-*` variables, no hard-coded colours), render as React Server Components

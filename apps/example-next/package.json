@@ -1,5 +1,5 @@
 {
-  "name": "@pagekit/example-next",
+  "name": "@pagekitjs/example-next",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,12 +13,12 @@
     "test:e2e": "next build && playwright test -c e2e/playwright.config.ts"
   },
   "dependencies": {
-    "@pagekit/blocks": "workspace:*",
-    "@pagekit/core": "workspace:*",
-    "@pagekit/editor": "workspace:*",
-    "@pagekit/fields": "workspace:*",
-    "@pagekit/persistence": "workspace:*",
-    "@pagekit/render": "workspace:*",
+    "@pagekitjs/blocks": "workspace:*",
+    "@pagekitjs/core": "workspace:*",
+    "@pagekitjs/editor": "workspace:*",
+    "@pagekitjs/fields": "workspace:*",
+    "@pagekitjs/persistence": "workspace:*",
+    "@pagekitjs/render": "workspace:*",
     "@puckeditor/core": "catalog:",
     "next": "^16.4.0",
     "react": "catalog:",
@@ -26,7 +26,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@pagekit/tsconfig": "workspace:*",
+    "@pagekitjs/tsconfig": "workspace:*",
     "@playwright/test": "catalog:testing",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

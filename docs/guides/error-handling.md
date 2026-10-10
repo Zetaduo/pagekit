@@ -44,7 +44,7 @@ committing the status if you need to switch to a 500.
 
 ## 4. Per-block isolation on the client
 If a page renders on the client (SPA), or you hydrate interactive blocks, you can wrap blocks yourself. Pass
-`withErrorBoundaries(kit.renderConfig)` from `@pagekit/editor` to Puck's `<Render>`, or put an error boundary around
+`withErrorBoundaries(kit.renderConfig)` from `@pagekitjs/editor` to Puck's `<Render>`, or put an error boundary around
 `<PageRender>`. For server-rendered pages, the guards above are the supported path.
 
 ## 5. Monitor

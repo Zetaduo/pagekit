@@ -110,3 +110,52 @@ export function PillToggle({ checked, onChange, label, disabled }: { checked: bo
     </button>
   );
 }
+
+/**
+ * Modal dialog in the scoped portal container (DESIGN.md: raised, radius xl, backdrop). Focus moves into the
+ * dialog, Tab is trapped, Escape/backdrop close and focus returns to the opener.
+ */
+export function Modal({ open, onClose, title, container, children, footer, width = 560 }: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  container: HTMLElement | null;
+  children: ReactNode;
+  footer?: ReactNode;
+  width?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const t = setTimeout(() => ref.current?.querySelector<HTMLElement>("input, button:not([data-pk-modal-close]), [tabindex='0']")?.focus(), 0);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); onClose(); }
+      if (e.key === "Tab" && ref.current) {
+        const f = Array.from(ref.current.querySelectorAll<HTMLElement>("button:not(:disabled), input, [tabindex='0']"));
+        if (!f.length) return;
+        const first = f[0]!, last = f[f.length - 1]!;
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => { clearTimeout(t); document.removeEventListener("keydown", onKey, true); opener?.focus?.(); };
+  }, [open, onClose]);
+  if (!open) return null;
+  const body = (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--pagekit-ui-backdrop) p-6" onPointerDown={(e) => e.target === e.currentTarget && onClose()} data-pk-modal-backdrop="">
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="flex max-h-[80vh] w-full flex-col overflow-hidden rounded-ui-xl border border-ui-divider bg-ui-raised font-ui-sans text-ui-body text-ui-text shadow-ui-popover" style={{ maxWidth: width }}>
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-ui-divider px-4">
+          <h2 className="text-ui-modal font-semibold">{title}</h2>
+          <button type="button" data-pk-modal-close="" aria-label="Close" onClick={onClose} className={iconButtonClass}>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        {footer ? <div className="flex shrink-0 justify-end gap-2 border-t border-ui-divider px-4 py-3">{footer}</div> : null}
+      </div>
+    </div>
+  );
+  return container ? createPortal(body, container) : body;
+}

@@ -14,3 +14,6 @@ export { Popover, PillToggle } from "./ui";
 
 /** Default field preset for `createPagekit({ presets: [defaultFields, basicBlocks] })`. */
 export const defaultFields: PagekitRegistry = { fields: [colorField, imageField, linkField, iconField, spacingField] };
+export { Modal, cx } from "./ui";
+export { FieldShell, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
+export * from "./builtin";

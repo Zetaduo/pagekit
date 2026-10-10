@@ -9,16 +9,25 @@ import { gzipSync } from "node:zlib";
 const root = path.join(import.meta.dirname, "../..");
 const gz = (f: string) => gzipSync(readFileSync(f)).length;
 const dist = (pkg: string) => path.join(root, "packages", pkg, "dist");
+const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? files(path.join(dir, d.name)).map((f) => path.join(d.name, f)) : [d.name]));
 const js = (pkg: string, exclude: string[] = []) =>
-  readdirSync(dist(pkg)).filter((f) => f.endsWith(".js") && !exclude.includes(f)).reduce((n, f) => n + gz(path.join(dist(pkg), f)), 0);
+  files(dist(pkg)).filter((f) => f.endsWith(".js") && !exclude.includes(f)).reduce((n, f) => n + gz(path.join(dist(pkg), f)), 0);
 
 const KB = 1024;
 const budgets: Array<[string, number, number]> = [
   ["@pagekit/blocks styles.css", gz(path.join(dist("blocks"), "styles.css")), 12 * KB],
   ["@pagekit/fields styles.css", gz(path.join(dist("fields"), "styles.css")), 12 * KB],
   ["@pagekit/blocks JS (all modules)", js("blocks"), 32 * KB],
-  ["@pagekit/fields JS (eager)", js("fields", ["code-editor.js"]), 32 * KB],
+  // Counted recursively since Phase 7 (builtin/ was previously skipped); per-file gzip overstates a bundled total.
+  ["@pagekit/fields JS (eager)", js("fields", ["code-editor.js"]), 40 * KB],
   ["@pagekit/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
+  // Phase 7: every shipped stylesheet and the editor have budgets too.
+  ["@pagekit/blocks styles.important.css", gz(path.join(dist("blocks"), "styles.important.css")), 12 * KB],
+  ["@pagekit/blocks styles.no-preflight.css", gz(path.join(dist("blocks"), "styles.no-preflight.css")), 11 * KB],
+  ["@pagekit/editor styles.css", gz(path.join(dist("editor"), "styles.css")), 10 * KB],
+  ["@pagekit/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 40 * KB],
+  ["@pagekit/editor theme/ThemePanel.js (lazy)", gz(path.join(dist("editor"), "theme/ThemePanel.js")), 6 * KB],
+  ["@pagekit/render JS", js("render"), 3 * KB],
 ];
 let bad = 0;
 for (const [name, size, max] of budgets) {

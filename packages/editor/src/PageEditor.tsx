@@ -23,7 +23,7 @@ export function PageEditor({ kit, initialData, theme = "light" }: PageEditorProp
   return (
     <div className={PAGEKIT_SCOPE_CLASS} data-theme={theme}>
       <PagekitPortalProvider theme={theme}>
-        <div className="flex h-full min-h-0 flex-col bg-pk-bg text-pk-fg font-pk-sans">
+        <div className="flex h-full min-h-0 flex-col bg-ui-canvas text-ui-text font-ui-sans text-ui-body">
           <Puck config={kit.editorConfig} data={initialData ?? EMPTY} plugins={kit.plugins} />
         </div>
       </PagekitPortalProvider>

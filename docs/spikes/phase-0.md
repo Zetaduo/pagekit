@@ -83,6 +83,7 @@ The six original files compile **unchanged** against the real Puck 0.23 types (`
 | Astryx skin | Reference only. v3 replaces it with the custom design (Phase 3b); `@pagekit/editor-astryx` is dropped unless Steve asks for it |
 | Page meta location | Envelope `meta` (unchanged) |
 | Publish flow | changeset version → bun install → bun pm pack → npm publish <tgz> |
+| Editor design | `docs/design/DESIGN.md`; editor UI tokens `--pagekit-ui-*` (`tooling/tokens/editor-ui.css`, editor/fields only), separate from site theme tokens |
 | Runtime for tools | Bun runs tsdown/changesets locally; CI Node 22 |
 
 ## Deferred

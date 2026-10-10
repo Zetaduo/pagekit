@@ -1,0 +1,144 @@
+/*
+ * Editor UI tokens (--pagekit-ui-*): the editor's OWN chrome. Spec: docs/design/DESIGN.md.
+ * Kept separate from the SITE theme tokens (--pagekit-color-* etc. in tokens.css), which style rendered
+ * pages and are edited by the theme builder. Never use --pagekit-ui-* in blocks.
+ * Source CSS: `:root` becomes `.pagekit__root` via postcss-prefixwrap. Never write .pagekit__root here.
+ */
+:root {
+  /* surfaces */
+  --pagekit-ui-canvas: #f4f6f8;
+  --pagekit-ui-panel: #ffffff;
+  --pagekit-ui-subtle: #f2f5f7;
+  --pagekit-ui-sunken: #e9edf1;
+  --pagekit-ui-raised: #ffffff;
+  /* borders */
+  --pagekit-ui-divider: #d8dde3;
+  --pagekit-ui-border-input: #b9c1ca;
+  /* text */
+  --pagekit-ui-text: #161b22;
+  --pagekit-ui-text-secondary: #4a5563;
+  --pagekit-ui-text-tertiary: #8a94a1;
+  /* accent = selection/focus/toggles/drop zones; primary = main action buttons */
+  --pagekit-ui-accent: #646bf0;
+  --pagekit-ui-accent-soft: #eef0fe;
+  --pagekit-ui-on-accent: #ffffff;
+  --pagekit-ui-primary: #111318;
+  --pagekit-ui-on-primary: #ffffff;
+  --pagekit-ui-warning: #c2661f;
+  --pagekit-ui-danger: #d92d20;
+  --pagekit-ui-success: #12805c;
+  --pagekit-ui-backdrop: rgb(17 19 24 / 0.4);
+  --pagekit-ui-shadow-popover: 0 8px 24px rgb(17 19 24 / 0.12), 0 2px 6px rgb(17 19 24 / 0.08);
+
+  /* typography */
+  --pagekit-ui-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pagekit-ui-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pagekit-ui-text-helper: 11px;   --pagekit-ui-leading-helper: 16px;
+  --pagekit-ui-text-label: 12px;    --pagekit-ui-leading-label: 16px;
+  --pagekit-ui-text-body: 13px;     --pagekit-ui-leading-body: 18px;
+  --pagekit-ui-text-title: 14px;    --pagekit-ui-leading-title: 20px;
+  --pagekit-ui-text-modal: 16px;    --pagekit-ui-leading-modal: 24px;
+  --pagekit-ui-text-screen: 20px;   --pagekit-ui-leading-screen: 28px;
+  --pagekit-ui-tracking-section: 0.04em;
+
+  /* spacing (4px base) */
+  --pagekit-ui-space-1: 4px;
+  --pagekit-ui-space-2: 8px;
+  --pagekit-ui-space-3: 12px;
+  --pagekit-ui-space-4: 16px;
+  --pagekit-ui-space-5: 20px;
+  --pagekit-ui-space-6: 24px;
+  --pagekit-ui-space-8: 32px;
+  --pagekit-ui-label-gap: 6px;
+
+  /* radius */
+  --pagekit-ui-radius-xs: 4px;
+  --pagekit-ui-radius-sm: 6px;
+  --pagekit-ui-radius-md: 8px;
+  --pagekit-ui-radius-lg: 12px;
+  --pagekit-ui-radius-xl: 16px;
+  --pagekit-ui-radius-full: 9999px;
+
+  /* layout + control sizes */
+  --pagekit-ui-toolbar-h: 48px;
+  --pagekit-ui-tabbar-h: 40px;
+  --pagekit-ui-left-w: 260px;
+  --pagekit-ui-rail-w: 56px;
+  --pagekit-ui-right-w: 296px;
+  --pagekit-ui-canvas-min-w: 640px;
+  --pagekit-ui-control-h: 32px;
+  --pagekit-ui-control-h-lg: 36px;
+  --pagekit-ui-segmented-h: 28px;
+  --pagekit-ui-insert-row-h: 36px;
+  --pagekit-ui-checkbox: 16px;
+  --pagekit-ui-swatch: 18px;
+  --pagekit-ui-slider-track: 4px;
+  --pagekit-ui-slider-thumb: 14px;
+  --pagekit-ui-toggle-w: 28px;
+  --pagekit-ui-toggle-h: 16px;
+  --pagekit-ui-icon: 16px;
+  --pagekit-ui-icon-stroke: 1.5px;
+  --pagekit-ui-focus-ring: 0 0 0 2px var(--pagekit-ui-accent);
+}
+
+:root[data-theme="dark"] {
+  --pagekit-ui-canvas: #0a0a0a;
+  --pagekit-ui-panel: #141414;
+  --pagekit-ui-subtle: #1b1a17;
+  --pagekit-ui-sunken: #0f0f0e;
+  --pagekit-ui-raised: #1b1a17;
+  --pagekit-ui-divider: #2a2a28;
+  --pagekit-ui-border-input: #3a3a37;
+  --pagekit-ui-text: #f1e2d4;
+  --pagekit-ui-text-secondary: #c4b8ac;
+  --pagekit-ui-text-tertiary: #8c847b;
+  --pagekit-ui-accent: #8b92ff;
+  --pagekit-ui-accent-soft: #23253f;
+  --pagekit-ui-on-accent: #0a0a0a;
+  --pagekit-ui-primary: #f1e2d4;
+  --pagekit-ui-on-primary: #141414;
+  --pagekit-ui-backdrop: rgb(0 0 0 / 0.6);
+  --pagekit-ui-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+/* Tailwind utilities for the editor chrome: bg-ui-panel, text-ui-secondary, border-ui-divider, rounded-ui-sm, font-ui-mono … */
+@theme inline {
+  --color-ui-canvas: var(--pagekit-ui-canvas);
+  --color-ui-panel: var(--pagekit-ui-panel);
+  --color-ui-subtle: var(--pagekit-ui-subtle);
+  --color-ui-sunken: var(--pagekit-ui-sunken);
+  --color-ui-raised: var(--pagekit-ui-raised);
+  --color-ui-divider: var(--pagekit-ui-divider);
+  --color-ui-border-input: var(--pagekit-ui-border-input);
+  --color-ui-text: var(--pagekit-ui-text);
+  --color-ui-secondary: var(--pagekit-ui-text-secondary);
+  --color-ui-tertiary: var(--pagekit-ui-text-tertiary);
+  --color-ui-accent: var(--pagekit-ui-accent);
+  --color-ui-accent-soft: var(--pagekit-ui-accent-soft);
+  --color-ui-on-accent: var(--pagekit-ui-on-accent);
+  --color-ui-primary: var(--pagekit-ui-primary);
+  --color-ui-on-primary: var(--pagekit-ui-on-primary);
+  --color-ui-warning: var(--pagekit-ui-warning);
+  --color-ui-danger: var(--pagekit-ui-danger);
+  --color-ui-success: var(--pagekit-ui-success);
+  --font-ui-sans: var(--pagekit-ui-font-sans);
+  --font-ui-mono: var(--pagekit-ui-font-mono);
+  --text-ui-helper: var(--pagekit-ui-text-helper);
+  --text-ui-helper--line-height: var(--pagekit-ui-leading-helper);
+  --text-ui-label: var(--pagekit-ui-text-label);
+  --text-ui-label--line-height: var(--pagekit-ui-leading-label);
+  --text-ui-body: var(--pagekit-ui-text-body);
+  --text-ui-body--line-height: var(--pagekit-ui-leading-body);
+  --text-ui-title: var(--pagekit-ui-text-title);
+  --text-ui-title--line-height: var(--pagekit-ui-leading-title);
+  --text-ui-modal: var(--pagekit-ui-text-modal);
+  --text-ui-modal--line-height: var(--pagekit-ui-leading-modal);
+  --text-ui-screen: var(--pagekit-ui-text-screen);
+  --text-ui-screen--line-height: var(--pagekit-ui-leading-screen);
+  --radius-ui-xs: var(--pagekit-ui-radius-xs);
+  --radius-ui-sm: var(--pagekit-ui-radius-sm);
+  --radius-ui-md: var(--pagekit-ui-radius-md);
+  --radius-ui-lg: var(--pagekit-ui-radius-lg);
+  --radius-ui-xl: var(--pagekit-ui-radius-xl);
+  --shadow-ui-popover: var(--pagekit-ui-shadow-popover);
+}

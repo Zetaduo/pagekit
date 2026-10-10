@@ -49,7 +49,7 @@ Puck is always a **peer dependency** (single instance: its store/context are sha
 | `packages/cli` | `@pagekit/cli` | tsdown (ESM, node) | yes | `pagekit generate` / `pagekit validate`: folder discovery + Zod validation + registry codegen. |
 | `tooling/tsconfig` | `@pagekit/tsconfig` | – | private | `base.json`, `library.json`, `react.json`, `node.json`. |
 | `tooling/vite-config` | `@pagekit/vite-config` | – | private | `pagekitLibrary()` preset: Tailwind → prefixwrap PostCSS chain, preserveModules, directive preservation, externals. |
-| `tooling/tokens` | `@pagekit/tokens` | – | private | `tokens.css`: `--pagekit-*` defaults and the `@theme inline` map (`pk-*` utilities). |
+| `tooling/tokens` | `@pagekit/tokens` | – | private | `tokens.css`: SITE theme tokens (`--pagekit-color-*` …, `pk-*` utilities). `editor-ui.css`: EDITOR UI tokens (`--pagekit-ui-*`, `ui-*` utilities) from `docs/design/DESIGN.md`; imported by editor/fields only. |
 | `tooling/scripts` | `@pagekit/scripts` | – | private | `check-css-scope.ts`, `emit-schema.ts`, `release.ts`. |
 | `apps/spikes` | `@pagekit/spikes` | – | private | Phase 0 spikes kept as regression tests: CSS-scoping E2E (Playwright), directive and RSC-graph checks, legacy shell compile. |
 | `apps/` (others) | – | – | private | Example apps, docs site, Storybook (later phases). The ONLY place Hono/Next code may live. |
@@ -129,7 +129,9 @@ blocks/<kebab-folder>/
 
 ## 5b. Editor UI and fields (v3 requirements)
 
-- The editor UI is a **custom, pixel-perfect design** specified in `docs/design/`. Match it exactly (spacing, type, color, radius, states, motion) using `--pagekit-*` tokens. Never hard-code colors or sizes that a token covers. Until the brief lands, keep UI token-driven so the reskin stays cheap.
+- Two token sets, never mixed: `--pagekit-ui-*` (editor chrome and field UIs, fixed by design) and the site theme tokens `--pagekit-color-*` etc. (blocks and rendered pages, editable by the theme builder). Blocks never use `ui-*` utilities; `check-css-scope` fails if UI tokens leak into block CSS.
+- Tailwind only generates utilities it finds in the package's own `src`, so a class used only in tests or apps won't exist in the compiled CSS.
+- The editor UI is a **custom, pixel-perfect design** specified in `docs/design/DESIGN.md` (inspiration in `docs/design/inspiration/`). Match it exactly (spacing, type, color, radius, states, motion) using `--pagekit-*` tokens. Never hard-code colors or sizes that a token covers. Until the brief lands, keep UI token-driven so the reskin stays cheap.
 - **Every Puck default field UI is replaced** (`text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external`, `custom`) by our own components registered through one `overrides.fieldTypes` plugin (`createFieldTypesPlugin`). Don't render Puck's `children` default UI. Wrap every field in our `FieldShell` (label, description, error, reset).
 - Custom field types: `defineField({ type, render, options? })`, rendered natively via `overrides.fieldTypes`. The renderer receives `ctx.portalContainer` and must use it for overlays. Puck renders each field twice (desktop + mobile layouts), so never use fixed DOM `id`s in field components.
 - Advanced fields (color, spacing, typography, media, link, icon, responsive, code, date), extended blocks and the **theme builder** (tokens as CSS variables, editable, JSON import/export) are planned phases (roadmap Phases 3b, 6b, 6c). Blocks must read styling from tokens so themes apply.

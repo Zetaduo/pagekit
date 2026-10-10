@@ -5,6 +5,8 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 /* tokens: defaults + @theme inline map. All @import rules MUST precede @source/@custom-variant or they are dropped. */
 @import "@pagekit/tokens";
+/* editor UI tokens (--pagekit-ui-*), chrome + field UIs only; never in blocks */
+@import "@pagekit/tokens/editor-ui.css";
 
 @source not "../node_modules";
 @source "./";

@@ -54,7 +54,8 @@ test("editor chrome is styled from the scoped bundle; Puck CSS stays unwrapped a
   await expect(chrome).toBeAttached();
   expect(await chrome.evaluate((el) => getComputedStyle(el).display)).toBe("flex");
   const bg = await chrome.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe(await tokenColor(page.locator(".pagekit__root"), "--pagekit-color-bg"));
+  expect(bg).toBe(await tokenColor(page.locator(".pagekit__root"), "--pagekit-ui-canvas"));
+  expect(bg).toBe("rgb(244, 246, 248)"); // DESIGN.md light canvas #F4F6F8
   expect(bg).not.toBe("rgba(0, 0, 0, 0)");
   // Puck's own (hashed CSS-module) classes still get Puck's styles.
   const puckEl = page.locator('[class*="_Puck_"]').first();
@@ -96,7 +97,8 @@ test("dialogs portalled into the scoped portal root are styled; body portals are
   // Portal root mirrors the provider's theme (dark).
   const portalRoot = page.locator(".pagekit__portal-root", { has: scoped });
   expect(await portalRoot.getAttribute("data-theme")).toBe("dark");
-  expect(await scoped.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(portalRoot, "--pagekit-color-bg"));
+  expect(await scoped.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await tokenColor(portalRoot, "--pagekit-ui-canvas"));
+  expect(await scoped.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(10, 10, 10)"); // dark canvas #0A0A0A
   // KNOWN LIMITATION: unlayered host `button { background: red }` beats our layered utility.
   expect(await style(page, "#scoped-close", "background-color")).toBe("rgb(255, 0, 0)");
   await page.keyboard.press("Escape");

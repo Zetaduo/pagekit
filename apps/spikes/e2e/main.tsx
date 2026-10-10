@@ -11,7 +11,7 @@ import { createRoot } from "react-dom/client";
 const kit = createPagekit({ components: basicBlocks, root: pageRoot as never });
 
 // Classes below exist in @pagekit/editor/styles.css (they are used by the editor's own source).
-const CONTENT = "flex flex-col bg-pk-bg text-pk-fg font-pk-sans";
+const CONTENT = "flex flex-col bg-ui-canvas text-ui-text font-ui-sans";
 
 function ScopedDialog() {
   const container = usePortalContainer();
@@ -21,7 +21,7 @@ function ScopedDialog() {
       <Dialog.Portal container={container}>
         <Dialog.Content id="scoped-dialog" className={CONTENT} aria-describedby={undefined}>
           <Dialog.Title>Scoped</Dialog.Title>
-          <Dialog.Close id="scoped-close" className="bg-pk-bg">Close</Dialog.Close>
+          <Dialog.Close id="scoped-close" className="bg-ui-canvas">Close</Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

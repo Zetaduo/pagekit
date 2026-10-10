@@ -1,3 +1,5 @@
 # Design
 
-The editor design brief (Dribbble/Behance/Pinterest research → tokens, layouts, component specs, states, motion) lands here. It is the source of truth for the pixel-perfect editor UI and the UI-first field kit (roadmap Phase 3b). Until it arrives, editor UI work uses placeholder styling and must stay token-driven so the reskin is cheap.
+- [`DESIGN.md`](DESIGN.md): the editor design spec (palette, type, spacing, radius, layout, controls). Source of truth for Phase 3b.
+- [`inspiration/`](inspiration/): research report and the 12 reference shots it is based on.
+- Implementation tokens: `tooling/tokens/editor-ui.css` (`--pagekit-ui-*`, editor only), kept separate from the site theme tokens in `tooling/tokens/tokens.css`.

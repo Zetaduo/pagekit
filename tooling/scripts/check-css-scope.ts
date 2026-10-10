@@ -14,6 +14,11 @@ for await (const file of new Glob("packages/*/dist/**/*.css").scan()) {
   if (file.endsWith("styles.css") && !/\.pagekit__root\s*\{[^}]*--pagekit-color-bg/.test(css)) {
     errors.push(`${file}: token defaults (--pagekit-*) missing on .pagekit__root`);
   }
+  // Editor UI tokens must ship with the editor chrome, and never with blocks (site CSS).
+  const isEditorUi = /packages\/(editor|fields)\//.test(file);
+  const hasUi = /--pagekit-ui-panel/.test(css);
+  if (file.endsWith("styles.css") && isEditorUi && !hasUi) errors.push(`${file}: editor UI tokens (--pagekit-ui-*) missing`);
+  if (!isEditorUi && hasUi) errors.push(`${file}: editor UI tokens leaked into site CSS`);
   const root = postcss.parse(css, { from: file });
   root.walkRules((rule: Rule) => {
     let p = rule.parent;

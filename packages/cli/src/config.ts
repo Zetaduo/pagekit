@@ -15,6 +15,11 @@ export interface PagekitConfig {
   knownFieldTypes?: string[];
   /** Components provided by presets, so `slot.allow`/`disallow` can reference them without a warning. */
   knownComponents?: string[];
+  /**
+   * Augment `@pagekit/core`'s `Register` with the generated `PagekitProps` (typed `PagekitData`). `extend` adds prop maps
+   * of preset blocks: `["@pagekit/blocks#BasicBlocksProps"]`. Default `true` (no extends); `false` to skip.
+   */
+  register?: boolean | { extend?: string[] };
   /** Extension appended to generated import paths: "" (bundlers, default) or ".js"/".tsx" for runtimes that need it. */
   importExtension?: "" | ".js" | ".ts" | ".tsx";
 }
@@ -29,6 +34,7 @@ export interface ResolvedConfig {
   knownFieldTypes: string[];
   knownComponents: string[] | null;
   importExtension: string;
+  register: { extend: string[] } | null;
 }
 
 export const defineConfig = (c: PagekitConfig): PagekitConfig => c;
@@ -66,5 +72,6 @@ export async function loadConfig(opts: { cwd?: string; config?: string; override
     knownFieldTypes: c.knownFieldTypes ?? DEFAULT_FIELD_TYPES,
     knownComponents: c.knownComponents ?? null,
     importExtension: c.importExtension ?? "",
+    register: c.register === false ? null : { extend: typeof c.register === "object" ? (c.register.extend ?? []) : [] },
   };
 }

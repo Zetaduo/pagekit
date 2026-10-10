@@ -2,7 +2,10 @@
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { check, formatProblem, generate, ManifestError, validate, watch, type RunOptions } from "./generate";
+import { describeReport, importLegacy, loadExport, migrateAll } from "./migrate";
 import { newBlock, newField, type ManifestFormat } from "./scaffold";
+import type { Pagekit } from "@pagekit/core";
+import type { Storage } from "@pagekit/persistence";
 
 const HELP = `pagekit <command> [options]
 
@@ -11,6 +14,10 @@ Commands:
   validate                       Validate manifests and cross-references (CI); writes nothing
   new block <Name> [--format yaml|json|ts]
   new field <type>
+  migrate --storage <module> --kit <module> [--dry-run] [--check]
+                                 Migrate every page through any Storage (prints per-page changes)
+  import --legacy <dir> --storage <module> --kit <module> [--importer <module>] [--dry-run]
+                                 Import legacy page payloads (importLegacyPage → migratePage → Storage)
 
 Options:
   --config <file>   Config file (default: pagekit.config.{ts,mts,mjs,js,json})
@@ -32,6 +39,11 @@ async function main(): Promise<void> {
       format: { type: "string" },
       watch: { type: "boolean", short: "w" },
       check: { type: "boolean" },
+      storage: { type: "string" },
+      kit: { type: "string" },
+      legacy: { type: "string" },
+      importer: { type: "string" },
+      "dry-run": { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -81,6 +93,30 @@ async function main(): Promise<void> {
     const r = await validate(opts);
     warn(r.warnings);
     console.log(`pagekit: ${r.blocks.length} block(s), ${r.fields.length} field(s) valid`);
+    return;
+  }
+  if (cmd === "migrate" || cmd === "import") {
+    if (!values.storage || !values.kit) throw new Error(`pagekit ${cmd}: --storage <module> and --kit <module> are required`);
+    const storage = await loadExport<Storage>(values.storage, ["storage", "createStorage"]);
+    const kit = await loadExport<Pagekit>(values.kit, ["kit", "renderKit"]);
+    const dryRun = !!values["dry-run"] || !!values.check;
+    if (cmd === "migrate") {
+      const r = await migrateAll({
+        storage, kit, dryRun,
+        onPage: (p) => console.log(`${p.report.changed ? (p.written ? "migrated" : dryRun ? "would migrate" : "unchanged ") : "ok        "} ${p.id} /${p.slug}: ${describeReport(p.report)}`),
+      });
+      for (const f of r.failed) console.error(`failed ${f.id}: ${f.error}`);
+      console.log(`pagekit: ${r.pages.length} page(s), ${r.changed} ${dryRun ? "need migration" : "migrated"}${r.failed.length ? `, ${r.failed.length} failed` : ""}`);
+      if (r.failed.length || (values.check && r.changed)) process.exitCode = 1;
+      return;
+    }
+    if (!values.legacy) throw new Error("pagekit import: --legacy <dir> is required");
+    const importer = values.importer ? await loadExport<Record<string, unknown>>(values.importer, ["importer", "options"]) : undefined;
+    const r = await importLegacy({
+      storage, kit, dir: values.legacy, dryRun, ...(importer ? { importer } : {}),
+      onPage: (p) => console.log(`${dryRun ? "would import" : "imported"} ${p.file} → ${p.id ?? "(dry run)"} /${p.page.meta.slug}: ${describeReport(p.report)}${p.notes.length ? `\n    ${p.notes.join("\n    ")}` : ""}`),
+    });
+    console.log(`pagekit: ${r.length} legacy page(s) ${dryRun ? "checked" : "imported"}`);
     return;
   }
   if (cmd === "new" && (sub === "block" || sub === "field") && arg) {

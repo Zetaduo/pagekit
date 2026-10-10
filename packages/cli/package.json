@@ -30,14 +30,16 @@
   },
   "dependencies": {
     "@pagekit/core": "workspace:^",
-    "yaml": "catalog:"
+    "yaml": "catalog:",
+    "@pagekit/persistence": "workspace:^"
   },
   "devDependencies": {
     "@pagekit/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:testing"
+    "vitest": "catalog:testing",
+    "@pagekit/blocks": "workspace:*"
   },
   "engines": {
     "node": ">=20.19"

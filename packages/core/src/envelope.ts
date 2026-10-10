@@ -35,8 +35,10 @@ export const PUCK_DATA_VERSION = "0.23.0";
 export interface Register {}
 
 type AnyProps = Record<string, unknown>;
+/** Mapped copy: turns interfaces into type literals (assignable to index signatures). */
+type Loose<T> = { [K in keyof T]: T[K] };
 /** `{ Hero: { title: string }, … }` from the Register, or a loose map. */
-export type RegisteredProps = Register extends { props: infer P extends Record<string, AnyProps> } ? P : Record<string, AnyProps>;
+export type RegisteredProps = Register extends { props: infer P extends object } ? { [K in keyof P]: Loose<P[K]> } : Record<string, AnyProps>;
 export type RegisteredComponentName = Extract<keyof RegisteredProps, string>;
 /** A node of the page tree, discriminated by `type` when registered. */
 export type PagekitNode = {

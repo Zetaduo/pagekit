@@ -95,6 +95,22 @@ export function renderModules(cfg: ResolvedConfig, d: Discovery): Generated {
     `export type PagekitProps = {\n${typed.map((b) => `  ${literal(b.name)}: ${objectType(b.manifest!.fields as Record<string, F>, "  ", false)};`).join("\n")}${typed.length ? "\n" : ""}};`,
     "export type PagekitComponentName = keyof PagekitProps;",
     "",
+    ...(cfg.register
+      ? [
+          ...cfg.register.extend.map((spec, i) => {
+            const [mod, name] = spec.split("#");
+            if (!mod || !name) throw new Error(`pagekit: register.extend entries look like "module#TypeName", got "${spec}"`);
+            return `import type { ${name} as RegisterExtend${i} } from ${literal(mod)};`;
+          }),
+          "/** Typed pages: `PagekitData`, `PagekitNode`, `TypedPageEnvelope` from @pagekit/core use these props. */",
+          'declare module "@pagekit/core" {',
+          `  interface Register {
+    props: PagekitProps${cfg.register.extend.map((_, i) => ` & RegisterExtend${i}`).join("")};
+  }`,
+          "}",
+          "",
+        ]
+      : []),
   ];
   const editor = [HEADER, "", ...ed.imports, ...(needsSlot ? [`import type { Slot } from "@puckeditor/core";`] : []), "", ...ed.lines, ...types].join("\n");
   let render: string | null = null;

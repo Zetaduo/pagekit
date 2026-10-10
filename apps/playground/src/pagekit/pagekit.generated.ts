@@ -29,3 +29,11 @@ export type PagekitProps = {
   };
 };
 export type PagekitComponentName = keyof PagekitProps;
+
+import type { BasicBlocksProps as RegisterExtend0 } from "@pagekit/blocks";
+/** Typed pages: `PagekitData`, `PagekitNode`, `TypedPageEnvelope` from @pagekit/core use these props. */
+declare module "@pagekit/core" {
+  interface Register {
+    props: PagekitProps & RegisterExtend0;
+  }
+}

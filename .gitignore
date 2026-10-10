@@ -14,7 +14,8 @@ packages/core/schema/
 storybook-static/
 test-results/
 playwright-report/
-test/.tmp/
+**/test/.tmp/
+**/test/.tmp-v/
 .e2e/
 apps/example-vite-hono/data/
 apps/example-next/.data/

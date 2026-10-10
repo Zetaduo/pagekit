@@ -28,3 +28,19 @@ export const layoutPreset = reg(layoutBlocks);
 export const typographyPreset = reg(typographyBlocks);
 export const actionsPreset = reg(actionBlocks);
 export const mediaPreset = reg(mediaBlocks);
+
+import type { ButtonGroupProps, ButtonProps } from "./actions";
+import type { BoxProps, DividerProps, FlexProps, GridProps, MulticolumnProps, SectionProps, SpacerProps } from "./layout";
+import type { GalleryProps, IconProps, ImageProps, VideoProps } from "./media";
+import type { HeadingProps, ListProps, ParagraphProps, QuoteProps, TextProps } from "./typography";
+
+/**
+ * Props of every `basicBlocks` component, for the typed Register:
+ * `pagekit.config` → `register: { extend: ["@pagekit/blocks#BasicBlocksProps"] }`.
+ */
+export interface BasicBlocksProps {
+  Section: SectionProps; Box: BoxProps; Flex: FlexProps; Grid: GridProps; Multicolumn: MulticolumnProps; Spacer: SpacerProps; Divider: DividerProps;
+  Heading: HeadingProps; Text: TextProps; Paragraph: ParagraphProps; Quote: QuoteProps; List: ListProps;
+  Button: ButtonProps; ButtonGroup: ButtonGroupProps;
+  Image: ImageProps; Video: VideoProps; Gallery: GalleryProps; Icon: IconProps;
+}

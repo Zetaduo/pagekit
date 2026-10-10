@@ -194,9 +194,11 @@
       },
       "dependencies": {
         "@pagekit/core": "workspace:^",
+        "@pagekit/persistence": "workspace:^",
         "yaml": "catalog:",
       },
       "devDependencies": {
+        "@pagekit/blocks": "workspace:*",
         "@pagekit/tsconfig": "workspace:*",
         "@types/node": "catalog:",
         "tsdown": "catalog:",

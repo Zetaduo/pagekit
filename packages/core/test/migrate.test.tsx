@@ -76,14 +76,14 @@ describe("migratePage", () => {
   });
 
   it("createPagekit rejects migrations outside 2..version", () => {
-    expect(() => createPagekit({ components: [defineComponent({ name: "X", version: 2, migrations: { 3: (p) => p }, render: () => null })] })).toThrow(/between 2 and 2/);
+    expect(() => createPagekit({ components: [defineComponent({ name: "X", version: 2, migrations: { 3: (p) => p }, render: () => <div /> })] })).toThrow(/between 2 and 2/);
   });
 });
 
 describe("validatePage", () => {
   const hex = defineField<string>({
     type: "hex",
-    render: () => null,
+    render: () => <div />,
     value: { "~standard": { version: 1, vendor: "test", validate: (v: unknown) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? { value: v } : { issues: [{ message: "Expected #rrggbb" }] }) } },
   });
   const Card = defineComponent({
@@ -96,7 +96,7 @@ describe("validatePage", () => {
       items: { type: "array", max: 1, arrayFields: { color: { type: "hex" } as never } },
       kids: { type: "slot" },
     },
-    render: () => null,
+    render: () => <div />,
   });
   for (const mode of ["native", "fallback"] as const) {
     it(`checks rules, options, numbers, custom value schemas (nested) and walks slots [${mode}]`, async () => {
@@ -130,11 +130,11 @@ describe("validatePage", () => {
 
 describe("nested serverTransforms", () => {
   it("kit collects paths through arrays/objects and root; transformAtPath applies them", () => {
-    const up = defineField<string>({ type: "up", render: () => null, serverTransform: (v) => String(v).toUpperCase() });
+    const up = defineField<string>({ type: "up", render: () => <div />, serverTransform: (v) => String(v).toUpperCase() });
     const C = defineComponent({
       name: "C",
       fields: { a: { type: "up" } as never, list: { type: "array", arrayFields: { b: { type: "up" } as never, deep: { type: "object", objectFields: { c: { type: "up" } as never } } } }, obj: { type: "object", objectFields: { d: { type: "up" } as never } } },
-      render: () => null,
+      render: () => <div />,
     });
     const k = createPagekit({ components: [C], fields: [up], root: { fields: { r: { type: "up" } as never } } as never });
     expect(Object.keys(k.serverTransforms.C!).sort()).toEqual(["a", "list[].b", "list[].deep.c", "obj.d"]);

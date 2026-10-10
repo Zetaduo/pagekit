@@ -1,5 +1,32 @@
 {
-  "dirs": { "blocks": "src/pagekit/blocks", "fields": "src/pagekit/fields" },
+  "dirs": {
+    "blocks": "src/pagekit/blocks",
+    "fields": "src/pagekit/fields"
+  },
   "out": "src/pagekit/pagekit.generated.ts",
-  "knownComponents": ["Section", "Box", "Flex", "Grid", "Multicolumn", "Spacer", "Divider", "Heading", "Text", "Paragraph", "Quote", "List", "Button", "ButtonGroup", "Image", "Video", "Icon", "Embed"]
+  "knownComponents": [
+    "Section",
+    "Box",
+    "Flex",
+    "Grid",
+    "Multicolumn",
+    "Spacer",
+    "Divider",
+    "Heading",
+    "Text",
+    "Paragraph",
+    "Quote",
+    "List",
+    "Button",
+    "ButtonGroup",
+    "Image",
+    "Video",
+    "Icon",
+    "Embed"
+  ],
+  "register": {
+    "extend": [
+      "@pagekit/blocks#BasicBlocksProps"
+    ]
+  }
 }

@@ -4,3 +4,4 @@ export { loadConfig, defineConfig, DEFAULT_FIELD_TYPES, type PagekitConfig, type
 export { discover, exportedNames, type Discovery, type DiscoveredBlock, type DiscoveredField, type Problem } from "./discover";
 export { renderModules } from "./codegen";
 export { newBlock, newField, type ManifestFormat } from "./scaffold";
+export { migrateAll, importLegacy, describeReport, loadExport, type MigrateRunOptions, type ImportRunOptions, type PageMigration } from "./migrate";

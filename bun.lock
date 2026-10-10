@@ -296,6 +296,7 @@
       "name": "@pagekitjs/fields",
       "version": "0.1.0",
       "dependencies": {
+        "@floating-ui/react-dom": "^2.1.9",
         "@pagekitjs/core": "workspace:^",
         "lucide-react": "^1.55.0",
         "zod": "catalog:",

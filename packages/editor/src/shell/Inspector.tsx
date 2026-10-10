@@ -1,6 +1,7 @@
 "use client";
 import { createUsePuck, Puck } from "@puckeditor/core";
 import { useState } from "react";
+import { useUiState } from "../ui-state";
 import { useEditor } from "../context";
 import { ComponentIcon } from "./ComponentIcon";
 import { PageSettings } from "./PageSettings";
@@ -17,7 +18,7 @@ type Tab = "properties" | "page";
 export function Inspector() {
   const { kit, strings: t } = useEditor();
   const selected = usePuck((s) => s.selectedItem);
-  const [tab, setTab] = useState<Tab>("properties");
+  const [tab, setTab] = useUiState<Tab>("inspector.tab", "properties");
   const [prevId, setPrevId] = useState<string | null>(null);
   const id = (selected?.props as { id?: string } | undefined)?.id ?? null;
   if (id !== prevId) {

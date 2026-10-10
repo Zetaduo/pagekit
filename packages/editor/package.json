@@ -26,10 +26,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@nanostores/react": "^2.0.1",
     "@pagekitjs/core": "workspace:^",
+    "@pagekitjs/fields": "workspace:^",
     "@pagekitjs/persistence": "workspace:^",
     "lucide-react": "^1.55.0",
-    "@pagekitjs/fields": "workspace:^"
+    "nanostores": "^1.5.5"
   },
   "peerDependencies": {
     "@puckeditor/core": "catalog:",

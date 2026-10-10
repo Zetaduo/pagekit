@@ -6,6 +6,7 @@ import {
 import { helperClass, inputClass, MiniSelect, Modal, monoInputClass, Segmented } from "@pagekitjs/fields";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import { createUsePuck } from "@puckeditor/core";
+import { useUiState } from "../ui-state";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useEditor } from "../context";
 import { usePortalContainer } from "../portal";
@@ -132,7 +133,7 @@ function ColorRow({ mode, token }: { mode: ThemeMode; token: ThemeColorToken }) 
 }
 
 function Section({ title, children, defaultOpen = true }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useUiState(`theme.section.${title}`, defaultOpen);
   return (
     <section className="border-b border-ui-divider pb-1" data-pk-theme-section={title}>
       <SectionHeader open={open} onToggle={() => setOpen(!open)}>{title}</SectionHeader>

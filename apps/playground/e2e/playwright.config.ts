@@ -20,7 +20,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "bunx --bun vite preview --host 127.0.0.1",
+      command: "bunx vite preview --host 127.0.0.1",
       cwd: "..",
       url: "http://127.0.0.1:4190/index.html",
       reuseExistingServer: false,

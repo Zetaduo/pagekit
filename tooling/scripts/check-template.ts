@@ -3,7 +3,6 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { $ } from "bun";
-// @ts-expect-error untyped .mjs
 import { scaffold } from "../../packages/create-pagekit/index.mjs";
 
 const dir = path.join(import.meta.dirname, "../../.template-check");

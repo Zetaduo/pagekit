@@ -1,0 +1,22 @@
+# Releasing
+
+The pipeline lives in `.github/workflows/release.yml` and **currently publishes nothing**: the publish step is
+`release:dry`. CI also runs the dry run on every PR.
+
+## Flow
+1. PRs add changesets (`bun run changeset`).
+2. On `main`, the Release workflow opens or updates a **Version Packages** PR (`changeset version && bun install`, so `bun.lock` matches).
+3. Merging that PR runs the publish step: `turbo build`, then `bun pm pack` for each public package (this rewrites `workspace:`/`catalog:` ranges; the script fails if any remain), then `npm publish <tgz> --access public --tag <latest|beta|…>`. Versions already on npm are skipped. Prerelease versions publish under their preid tag.
+
+Public packages: `@pagekit/core`, `@pagekit/render`, `@pagekit/editor`, `@pagekit/fields`, `@pagekit/blocks`,
+`@pagekit/persistence`, `@pagekit/cli`, `pagekit` (umbrella) and `create-pagekit`. Apps and tooling are private.
+
+## Before the first publish
+1. **npm scope:** create the `pagekit` npm organization (owns `@pagekit/*`) and check that the unscoped names `pagekit` and `create-pagekit` are still free.
+2. **First version of each package:** trusted publishing is configured per package, and npm only lets you configure it on a package that already exists. Publish each package once by hand from a clean checkout (`bun run version-packages`, `npm login`, `bun run release`), or use npm's pending/trusted-publisher setup if it's available for new packages.
+3. **Trusted publisher:** on npmjs.com, for each package go to Settings → Trusted publishing → GitHub Actions and enter: organization `Zetaduo`, repository `pagekit`, workflow `release.yml`, environment `npm`. Then set "Require 2FA and disallow tokens" for publishing.
+4. **GitHub:** create the `npm` environment (optionally with required reviewers). Allow Actions to create PRs (Settings → Actions → Workflow permissions).
+5. **Beta:** run `bun run changeset pre enter beta` and commit, so the first release is `0.1.0-beta.x` on the `beta` tag. Run `changeset pre exit` before 0.1.0.
+6. **Go live:** in `release.yml`, change `publish: bun run release:dry` to `publish: bun run release`.
+
+Provenance is added automatically under trusted publishing (the script also passes `--provenance` in Actions).

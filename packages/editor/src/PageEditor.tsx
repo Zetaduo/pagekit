@@ -1,6 +1,6 @@
 "use client";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
+import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
 import type { Transport } from "@pagekitjs/persistence";
 import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
@@ -13,7 +13,7 @@ import { useControllerState, usePersistenceController } from "./persistence/hook
 import { PagekitPortalProvider } from "./portal";
 import { EditorLayout } from "./shell/EditorLayout";
 import { resolveStrings } from "./strings";
-import { BreakpointsProvider } from "@pagekitjs/fields";
+import { BreakpointsProvider, MediaSourcesProvider, type MediaSource } from "@pagekitjs/fields";
 import { SiteThemeProvider, useSiteThemeState } from "./theme/state";
 
 export const DEFAULT_VIEWPORTS: EditorViewport[] = [
@@ -65,6 +65,10 @@ export interface PageEditorProps {
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
   iframe?: boolean;
   className?: string;
+  /** Media library for image fields (defaults to `transport.media`). Opens the media modal instead of a bare upload. */
+  media?: MediaAdapter;
+  /** Extra media modal tabs (stock photos, a DAM…). */
+  mediaSources?: MediaSource[];
 }
 
 const EMPTY: Data = { root: { props: {} }, content: [] };
@@ -117,12 +121,15 @@ export function PageEditor(props: PageEditorProps) {
     [kit, props.plugins, fieldUI, props.layout, props.canvasStyles?.syncHostStyles, props.canvasStyles?.stylesheets?.join("\n")],
   );
   const fieldTransport = useMemo<FieldTransport | undefined>(() => {
-    if (!transport) return undefined;
+    if (!transport && !props.media) return undefined;
     const t: FieldTransport = {};
+    if (!transport) return { media: props.media! };
     if (transport.listPages) t.listPages = transport.listPages.bind(transport);
     if (transport.uploadAsset) t.uploadAsset = transport.uploadAsset.bind(transport);
+    const media = props.media ?? transport.media;
+    if (media) t.media = media;
     return t;
-  }, [transport]);
+  }, [transport, props.media]);
   const onChangeRef = useRef(props.onChange);
   onChangeRef.current = props.onChange;
 
@@ -184,7 +191,9 @@ export function PageEditor(props: PageEditorProps) {
           <SiteThemeProvider value={site}>
             <BreakpointsProvider value={site.theme.breakpoints}>
               <FieldTransportProvider value={fieldTransport}>
-                <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
+                <MediaSourcesProvider sources={props.mediaSources}>
+                  <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
+                </MediaSourcesProvider>
               </FieldTransportProvider>
             </BreakpointsProvider>
           </SiteThemeProvider>

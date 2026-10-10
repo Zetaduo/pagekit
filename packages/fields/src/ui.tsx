@@ -126,8 +126,13 @@ export function Modal({ open, onClose, title, container, children, footer, width
   width?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Latest onClose without re-running the open effect (an inline onClose would otherwise re-trap focus,
+  // bouncing it to the opener and back on every render).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
+    const onClose = () => closeRef.current();
     const opener = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => ref.current?.querySelector<HTMLElement>("input, button:not([data-pk-modal-close]), [tabindex='0']")?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
@@ -142,7 +147,7 @@ export function Modal({ open, onClose, title, container, children, footer, width
     };
     document.addEventListener("keydown", onKey, true);
     return () => { clearTimeout(t); document.removeEventListener("keydown", onKey, true); opener?.focus?.(); };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   const body = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--pagekit-ui-backdrop) p-6" onPointerDown={(e) => e.target === e.currentTarget && onClose()} data-pk-modal-backdrop="">

@@ -73,3 +73,29 @@ const handler = createRequestHandler({
 // Client
 const media = httpMedia({ baseUrl: "/api", presigned: true });
 ```
+
+## The media modal
+When the editor has a media library, image fields show **Choose image**, which opens the media modal
+instead of the bare upload button:
+
+```tsx
+<PageEditor kit={kit} transport={fetchTransport({ baseUrl: "/api", media: true })} pageId={id} />
+// or pass one directly
+<PageEditor kit={kit} transport={transport} media={httpMedia({ baseUrl: "/api" })} mediaSources={[stockPhotos]} />
+```
+
+- **Library:** search, a thumbnail grid (arrow keys move, Space toggles, Enter selects), *Load more* paging,
+  and a details pane for alt text, the focal point and deletion.
+- **Upload:** drag and drop or a file picker, with per-file progress, cancel and errors (announced in a live region).
+- **From link:** URL, alt text and a preview, added through `addFromUrl`.
+- **Custom tabs:** each `MediaSource` (`{ id, label, icon?, render({ select, add, close, options }) }`)
+  becomes a tab, e.g. a stock-photo search or a DAM.
+
+Tabs only appear when the adapter supports them. Your own fields can open the modal too:
+
+```tsx
+import { useMediaPicker } from "@pagekitjs/fields";
+
+const { pick, modal } = useMediaPicker(ctx.transport?.media, ctx.portalContainer);
+const items = await pick({ accept: ["image/"], multiple: true, requireAlt: true }); // null when cancelled
+```

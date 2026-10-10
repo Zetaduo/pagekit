@@ -31,6 +31,7 @@ jobs:
       - run: bun run check:template
       - run: bun run check:size
       - run: bun run check:pack
+      - run: bun tooling/scripts/release.ts --dry-run # exercises the release path on every PR; publishes nothing
       - run: bunx playwright install --with-deps chromium
       - run: bun run test:e2e
       # Visual baselines: written on CI when missing (download this artifact and commit it), compared otherwise.

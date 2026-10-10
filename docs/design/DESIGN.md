@@ -85,7 +85,7 @@ UI face: **Inter** (fallback: system grotesk). Numbers and hex: **JetBrains Mono
 | Region | Token | Spec |
 |---|---|---|
 | Top toolbar | `--pagekit-ui-toolbar-h` 48px | Panel background, bottom divider. **Left:** breadcrumb (page title / slug, page switcher slot) and save status ("Unsaved changes" in warning colour; Saving… / Saved in tertiary). **Centre:** viewport segmented control (desktop / tablet / mobile icons) plus a mono `W × H` readout. **Right:** Undo / Redo icon buttons, Preview (outline), Save Draft (primary black), Publish (accent). |
-| Left panel | `--pagekit-ui-left-w` 260px, collapses to `--pagekit-ui-rail-w` 56px | 40px underline tabs **Insert \| Layers**. Insert: search, then a single-column list of 36px rows (`--pagekit-ui-insert-row-h`) with icon, label and a grip on hover, grouped by category with uppercase section headers. Layers: collapsible tree with eye and trash on hover, selected row in accent-soft. The collapsed rail shows tab icons; clicking the active tab collapses or expands. |
+| Left panel | `--pagekit-ui-left-w` 260px, collapses to `--pagekit-ui-rail-w` 56px | 40px underline tabs **Insert \| Layers**. Insert: search plus a list/grid segmented toggle (persisted UI state), then either a single-column list of 36px rows (`--pagekit-ui-insert-row-h`) with icon, label and a grip on hover, or a grid of tiles (2 columns at the 260px panel, 3 from a 22rem container; 1.4:1 tiles, `radius-md`, 1px divider border, 20px icon over a 2-line label, hover `subtle` + `border-input`, focus ring accent; arrow keys move in 2D). Both are grouped by category with uppercase section headers. Layers: collapsible tree with eye and trash on hover, selected row in accent-soft. The collapsed rail shows tab icons; clicking the active tab collapses or expands. |
 | Canvas | fluid, min `--pagekit-ui-canvas-min-w` 640px (target 55–60% of 1440) | Canvas-colour surround, device frame sized to the viewport with a size label, dashed accent drop zones ("Drag a block here"), and an accent selection outline. |
 | Right panel | `--pagekit-ui-right-w` 296px | 40px underline tabs **Properties \| Theme**. Properties: panel title, description, then collapsible sections with 1px dividers (Content, Layout, Typography, Colour, Spacing, Visibility). Empty state: "Select a section or block". Theme: the site-token editor (Phase 6c), with colour tokens as swatch + hex, font and weight selects, size and letter-spacing pair, and an "Advanced" modal for CSS upload and Google Fonts (ref 06). |
 
@@ -114,6 +114,8 @@ All controls are `--pagekit-ui-control-h` (32px) unless noted, with text-ui-body
 | **External field** | Readonly summary row with a "Choose…" button that opens a modal picker (search, list, select). |
 
 States for every control: default, hover (border becomes text-tertiary), focus-visible (accent ring), active, disabled, readOnly (no border, subtle bg), error.
+
+- **Scrollbars:** every panel scroll area uses the `pk-scroll` utility: thin (8px in WebKit), transparent track, `border-input` pill thumb that darkens to `text-tertiary` on hover. Light and dark come from the tokens.
 
 ## 7. Motion
 

@@ -29,7 +29,7 @@ export function Inspector() {
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-pk-inspector="">
       <Tabs label="Inspector" value={tab} onChange={setTab} items={[{ value: "properties", label: t["pagekit.tabs.properties"] }, { value: "page", label: t["pagekit.tabs.page"] }]} />
-      <div id="pk-tabpanel-properties" role="tabpanel" aria-labelledby="pk-tab-properties" hidden={tab !== "properties"} className="min-h-0 flex-1 overflow-y-auto">
+      <div id="pk-tabpanel-properties" role="tabpanel" aria-labelledby="pk-tab-properties" hidden={tab !== "properties"} className="pk-scroll min-h-0 flex-1 overflow-y-auto">
         {selected ? (
           <div className="flex items-start gap-2.5 border-b border-ui-divider px-4 py-3">
             <span className="mt-0.5 text-ui-secondary"><ComponentIcon name={meta?.icon} /></span>
@@ -47,7 +47,7 @@ export function Inspector() {
         {/* With nothing selected, Puck.Fields renders the root fields (page style). */}
         <div className="pk-fields"><Puck.Fields /></div>
       </div>
-      <div id="pk-tabpanel-page" role="tabpanel" aria-labelledby="pk-tab-page" hidden={tab !== "page"} className="min-h-0 flex-1 overflow-y-auto">
+      <div id="pk-tabpanel-page" role="tabpanel" aria-labelledby="pk-tab-page" hidden={tab !== "page"} className="pk-scroll min-h-0 flex-1 overflow-y-auto">
         <PageSettings />
       </div>
     </div>

@@ -68,7 +68,7 @@ export function EditorLayout() {
 
   const tabs: Array<{ id: string; label: string; icon: ReactNode; render: () => ReactNode }> = [
     { id: "insert", label: t["pagekit.tabs.insert"], icon: <PlusSquare size={16} strokeWidth={1.5} />, render: () => <InsertPanel /> },
-    { id: "layers", label: t["pagekit.tabs.layers"], icon: <Layers size={16} strokeWidth={1.5} />, render: () => <div className="min-h-0 flex-1 overflow-y-auto p-2" data-pk-panel="layers"><Puck.Outline /></div> },
+    { id: "layers", label: t["pagekit.tabs.layers"], icon: <Layers size={16} strokeWidth={1.5} />, render: () => <div className="pk-scroll min-h-0 flex-1 overflow-y-auto p-2" data-pk-panel="layers"><Puck.Outline /></div> },
     { id: "theme", label: t["pagekit.tabs.theme"], icon: <Palette size={16} strokeWidth={1.5} />, render: () => <Suspense fallback={<div className="p-4 text-ui-helper text-ui-tertiary" role="status">…</div>}><ThemePanel /></Suspense> },
     ...(slots.leftTabs ?? []),
   ];

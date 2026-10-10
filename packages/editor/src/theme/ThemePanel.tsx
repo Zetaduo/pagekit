@@ -252,7 +252,7 @@ export function ThemePanel() {
         />
         <ImportExport />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="pk-scroll min-h-0 flex-1 overflow-y-auto">
         <Section title="Colors">
           <div className="px-4 pb-1"><Segmented size="sm" label="Colour mode" value={mode} onChange={onModeChange} options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} /></div>
           {COLOR_TOKENS.map((k) => <ColorRow key={`${mode}-${k}`} mode={mode} token={k} />)}

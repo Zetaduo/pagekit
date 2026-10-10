@@ -1,4 +1,6 @@
-import { migrate as puckMigrate, type Config, type Data } from "@puckeditor/core";
+import type { Config, Data } from "@puckeditor/core";
+// The RSC entry is the server-safe build (no dnd-kit/DOM globals at import time); `migrate` is pure.
+import { migrate as puckMigrate } from "@puckeditor/core/rsc";
 import { PUCK_DATA_VERSION, type PageEnvelope } from "./envelope";
 import type { Pagekit } from "./kit";
 import { eachNode, mapNodes, type Node } from "./tree";

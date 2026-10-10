@@ -7,7 +7,7 @@ const Hero = defineComponent({
   version: 2,
   migrations: { 2: (p) => ({ ...p, heading: p.title }) },
   fields: { heading: { type: "text", metadata: { pagekit: { required: true, maxLength: 10 } } } },
-  render: () => null,
+  render: () => null as never,
 });
 const kit = createPagekit({ components: [Hero] });
 const v1 = { root: { props: {} }, content: [{ type: "Hero", props: { id: "h", title: "Old" } }] };

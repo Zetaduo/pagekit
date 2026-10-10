@@ -170,7 +170,7 @@ export function runStorageContract(name: string, factory: () => Storage | Promis
       expect(items.map((i) => [i.revision, i.kind])).toEqual([[4, "draft"], [3, "publish"], [2, "draft"], [1, "create"]]);
       expect(items[1]).toMatchObject({ by: "bob", title: "H2", at: expect.any(String) });
       expect(items[2]!.by).toBe("ada");
-      expect((items[0] as Record<string, unknown>).data).toBeUndefined();
+      expect((items[0] as unknown as Record<string, unknown>).data).toBeUndefined();
       expect(await s.getRevision(p.id, 2)).toMatchObject({ revision: 2, data: data("v2"), meta: { title: "H2" } });
       expect(await s.getRevision(p.id, 1)).toMatchObject({ data: data("v1"), meta: { title: "H" } });
       expect((await s.getRevision(p.id, 4)).components).toEqual({ Heading: 2 });

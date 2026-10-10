@@ -44,13 +44,14 @@ Puck is always a **peer dependency** (single instance: its store/context are sha
 | `packages/persistence` | `@pagekit/persistence` | tsdown (ESM+CJS) | yes | `Storage`/`Transport` contracts, errors, `memoryStorage`, `transportFromStorage`, `memoryTransport`, `localStorageTransport`, `fetchTransport`, `createRequestHandler`; `./testing` contract suite. |
 | `packages/render` | `@pagekit/render` | tsdown (ESM+CJS) | yes | `<PageRender>` and `resolvePage`. No editor imports, ever. |
 | `packages/editor` | `@pagekit/editor` | Vite lib (ESM) | yes | `<PageEditor>`, `PagekitPortalProvider`/`usePortalContainer`; later the ported shell and persistence controller. Ships `styles.css`. |
-| `packages/blocks` | `@pagekit/blocks` | Vite lib (ESM) | yes | Default block library (`basicBlocks`). Ships `styles.css`. |
-| `packages/fields` | `@pagekit/fields` | Vite lib (ESM) | yes | Default custom field types (color, image, link…). Ships `styles.css`. |
+| `packages/blocks` | `@pagekit/blocks` | Vite lib (ESM) | yes | Default blocks (Layout, Typography, Actions, Media), `pageRoot`/`PagekitRoot`, presets (`basicBlocks`, `layoutPreset`…), opt-in `createEmbedBlock({ sanitize })`. Ships `styles.css`, `styles.no-preflight.css`, `theme.css` (raw `@theme` map for host Tailwind). |
+| `packages/fields` | `@pagekit/fields` | Vite lib (ESM) | yes | Default field types `color`, `image`, `link`, `icon`, `spacing` (`defaultFields` preset), shared portal-aware `Popover`. Ships `styles.css`. |
 | `packages/cli` | `@pagekit/cli` | tsdown (ESM, node) | yes | `pagekit generate` / `pagekit validate`: folder discovery + Zod validation + registry codegen. |
 | `tooling/tsconfig` | `@pagekit/tsconfig` | – | private | `base.json`, `library.json`, `react.json`, `node.json`. |
 | `tooling/vite-config` | `@pagekit/vite-config` | – | private | `pagekitLibrary()` preset: Tailwind → prefixwrap PostCSS chain, preserveModules, directive preservation, externals. |
 | `tooling/tokens` | `@pagekit/tokens` | – | private | `tokens.css`: SITE theme tokens (`--pagekit-color-*` …, `pk-*` utilities). `editor-ui.css`: EDITOR UI tokens (`--pagekit-ui-*`, `ui-*` utilities) from `docs/design/DESIGN.md`; imported by editor/fields only. |
 | `tooling/scripts` | `@pagekit/scripts` | – | private | `check-css-scope.ts`, `emit-schema.ts`, `release.ts`. |
+| `apps/catalogue` | `@pagekit/catalogue` | – | private | Block/field catalogue: Playwright pages (render + editor at 3 viewports, host isolation, visual baselines) and the Storybook (`bun run --filter @pagekit/catalogue storybook`). |
 | `apps/spikes` | `@pagekit/spikes` | – | private | Phase 0 spikes kept as regression tests: CSS-scoping E2E (Playwright), directive and RSC-graph checks, legacy shell compile. |
 | `apps/` (others) | – | – | private | Example apps, docs site, Storybook (later phases). The ONLY place Hono/Next code may live. |
 | `docs/` | – | – | – | `roadmap.md`, `spikes/` (findings + decision records), `design/` (editor design brief; source of truth for UI), `reference/legacy-shell/*` (Steve's original editor files; compiled only by `apps/spikes` with stubs). |
@@ -137,14 +138,26 @@ blocks/<kebab-folder>/
 - Custom field types: `defineField({ type, render, options? })`, rendered natively via `overrides.fieldTypes`. The renderer receives `ctx.portalContainer` and must use it for overlays. Puck renders each field twice (desktop + mobile layouts), so never use fixed DOM `id`s in field components.
 - Advanced fields (color, spacing, typography, media, link, icon, responsive, code, date), extended blocks and the **theme builder** (tokens as CSS variables, editable, JSON import/export) are planned phases (roadmap Phases 3b, 6b, 6c). Blocks must read styling from tokens so themes apply.
 
+## Blocks and fields notes (Phase 2)
+
+- Follow roadmap §9 block rules: literal class maps only, runtime values via CSS variables + arbitrary-property utilities (`style={{ "--pk-cols": n }}` + `grid-cols-[repeat(var(--pk-cols),minmax(0,1fr))]`), `data-pk="<Name>"` on every block, hook-free render code, interactivity in `"use client"` islands (`IconGlyph`, `VideoEmbed`).
+- **Utilities never style the `.pagekit__root` element itself.** prefixwrap emits `.pagekit__root .x` (descendant), so a class on the scope element doesn't match. `PagekitRoot` puts the page surface on an inner `[data-pk-page]` element. The root only carries the scope class, `data-theme` and token variables.
+- Slot components (`<Content />`) accept only DropZone props (className, style, collisionAxis, …): put `data-pk` on a wrapper element.
+- Puck renders `resolveData` for slot children more than once (see Phase 1). Keep it idempotent.
+- `lucide-react` has no `exports` map, so the bare `lucide-react/dynamic` subpath works in bundlers but fails in Node ESM. Import `lucide-react/dynamic.mjs` (the canary caught this).
+- Editor kits need the field preset: `createPagekit({ presets: [defaultFields, basicBlocks], root: pageRoot })`. Render-only kits can skip the field UIs with `unknownFieldTypes: "ignore"`.
+- Host components are injected through render metadata: `<Render metadata={{ components: { Image, Link } }}>` (e.g. `next/image`, router links). Never import a framework in blocks.
+- Field UIs use only `--pagekit-ui-*` utilities (DESIGN.md §6) and portal popovers into `ctx.portalContainer` via `Popover` (inline fallback when there is no container; never `document.body`).
+
 ## 6. Testing
 
 - Vitest is the only test runner (`vitest run`); do not use `bun test`. UI packages run in `jsdom` (configured in `vite.config.ts`).
 - Put tests in `packages/<pkg>/test/`. Cover: manifest schema valid/invalid fixtures, compiler output, codegen with tmp dirs, server render of blocks (output contains `.pagekit__root`), persistence via `runStorageContract` and the `createRequestHandler` ↔ `fetchTransport` round trip.
 - New `Storage`/`Transport` adapters must pass `@pagekit/persistence/testing`.
-- Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode). Extend it when touching CSS, portals or the root wrapper.
+- Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode) and `apps/catalogue/e2e` (every block on the server and in the editor at mobile/tablet/desktop, host isolation, field popovers). Extend them when touching CSS, portals, blocks or the root wrapper. Locally: `PW_CHROME=/usr/bin/google-chrome bun run test:e2e`.
+- **Visual baselines** (`apps/catalogue/e2e/visual.spec.ts`, `__screenshots__/`) are compared only on CI (ubuntu + Playwright Chromium); locally they're skipped unless `PK_VISUAL=1`. To add/refresh one: delete the PNG, push, download the `visual-baselines` artifact from the CI run (`gh run download <id> -n visual-baselines`), commit it. Never commit baselines rendered on another OS/browser.
+- Every new block needs: a server-render test (`packages/blocks/test/blocks.test.tsx` covers all of `basicBlocks`), an entry in the catalogue fixture, and a story.
 - Puck in jsdom: use `test/setup.ts` (ResizeObserver/matchMedia shims) and `findAll*` queries (each field renders twice).
-- Planned: publint/attw on packed tarballs (hook into `check-pack.ts`), visual baselines.
 
 ## 7. Changesets and releases
 

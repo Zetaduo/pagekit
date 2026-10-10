@@ -1571,6 +1571,15 @@ Estimates assume one senior developer, **about 14–16 weeks**. Phases 3–6 can
   - `@pagekit/fields` (color, image, link, icon, spacing) with portal-aware popovers.
   - Storybook catalogue.
 - **Exit criteria:** every block renders on the server and in the editor at three viewports; the CSS scope check passes; a host page with global CSS is unaffected; visual baselines are captured.
+- **Status: done (PR #3).** Notes that affect later phases:
+  - Blocks: Section, Box, Flex, Grid, Multicolumn, Spacer, Divider, Heading, Text, Paragraph (`.pk-prose`), Quote, List, Button, ButtonGroup, Image, Video (lazy island), Gallery, Icon (lazy lucide island). Embed is opt-in through `createEmbedBlock({ sanitize })`: the host supplies the sanitizer, and no DOMPurify is bundled. The optional `marketingBlocks` preset moves to Phase 6b with the extended library.
+  - Fields: color (swatch + mono hex + picker popover), image (URL/alt/W×H; upload via `Transport.uploadAsset` comes with the Phase 3 persistence controller), link (safe-scheme validation, new-tab toggle, optional `pages` suggestions; the Transport-backed page picker is Phase 3), icon (searchable lucide popover), spacing (DESIGN.md box model over `--pagekit-space-*`). These are the first UI-first fields and are restyled/extended in Phase 3b.
+  - Site tokens grew to colours (bg/fg/muted/surface/border/primary/secondary/accent), fonts (sans/serif/mono/heading), radius, shadow, containers and the spacing scale. This is the token set the Phase 6c theme builder edits.
+  - **The scope element can't be styled by utilities** (prefixwrap emits descendant selectors), so `PagekitRoot` renders an inner `[data-pk-page]` surface.
+  - Scoped base rule `h1…p,li { color: inherit }` beats a Tailwind-v4 host's layered `@layer base` element colours.
+  - `styles.no-preflight.css` is built by the same pipeline (`pagekitLibrary({ extraCss })`). `theme.css` is the raw `@theme inline` map, copied unprocessed and checked by `check-css-scope` to contain only `@theme`.
+  - Visual baselines are generated on CI (ubuntu + bundled Chromium) and committed from the `visual-baselines` artifact. The catalogue uses Inter (`@fontsource/inter`) and data-URL images for determinism.
+  - `createPagekit({ unknownFieldTypes: "ignore" })` for render-only kits that don't import field UIs.
 
 ### Phase 3: Editor package, ported shell (2 weeks)
 - **Deliverables:**

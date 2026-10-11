@@ -54,12 +54,13 @@ function PreviewToggle() {
   const { strings: t } = useEditor();
   const isPreview = usePuck((s) => s.appState.ui.previewMode === "interactive");
   const dispatch = usePuck((s) => s.dispatch);
+  const label = isPreview ? t["pagekit.action.edit"] : t["pagekit.action.preview"];
+  // Icon only (#18): the string stays the accessible name and tooltip (IconButton sets aria-label + title).
   return (
-    <Button variant="outline" aria-pressed={isPreview}
+    <IconButton label={label} active={isPreview} data-pk-preview-toggle=""
       onClick={() => dispatch({ type: "setUi", ui: (ui) => ({ ...ui, previewMode: isPreview ? "edit" : "interactive" }) })}>
-      {isPreview ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
-      {isPreview ? t["pagekit.action.edit"] : t["pagekit.action.preview"]}
-    </Button>
+      {isPreview ? <EyeOff size={16} strokeWidth={1.5} aria-hidden /> : <Eye size={16} strokeWidth={1.5} aria-hidden />}
+    </IconButton>
   );
 }
 

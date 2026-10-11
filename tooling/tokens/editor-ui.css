@@ -101,8 +101,8 @@
   --pagekit-ui-accent-strong: #7c48ff;
   --pagekit-ui-accent-soft: #2a2142;
   --pagekit-ui-on-accent: #ffffff;
-  --pagekit-ui-primary: #f1e2d4;
-  --pagekit-ui-on-primary: #141414;
+  --pagekit-ui-primary: #ececee;
+  --pagekit-ui-on-primary: #131313;
   --pagekit-ui-danger: #f0645a; /* light #d92d20 is 3.8:1 on the dark panel */
   --pagekit-ui-success: #3fbf8a; /* light #12805c is 3.4:1 on the dark panel */
   --pagekit-ui-backdrop: rgb(0 0 0 / 0.6);

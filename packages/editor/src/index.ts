@@ -46,5 +46,6 @@ export {
   type UiStorage,
   type UiStateOptions,
 } from "./ui-state";
-export { CanvasContextMenu, type ContextMenuBuilder, type ContextMenuContext } from "./context-menu/CanvasContextMenu";
+export { withSections, inferSection, sectionOf, SECTION_ORDER, type FieldSectionInfo } from "./sections";
+export { CanvasContextMenu, BLOCK_MENU_EVENT, type ContextMenuBuilder, type ContextMenuContext } from "./context-menu/CanvasContextMenu";
 export { ContextMenu, pointAnchor, type ContextMenuItem, type ContextMenuEntry } from "./context-menu/ContextMenu";

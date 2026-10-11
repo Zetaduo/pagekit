@@ -96,3 +96,26 @@ test("editor canvas: static by default, 'Play animations' toggles, replay plays 
   await expect(load).toHaveAttribute("data-pk-anim", "blur-in");
   await expect.poll(() => load.evaluate((el) => el.hasAttribute("data-pk-anim-play"))).toBe(true);
 });
+
+test("without JS: the rendered HTML is the final state (every animated element visible)", async ({ page, browser }) => {
+  await openView(page);
+  await page.waitForTimeout(500);
+  // Snapshot the markup with styles inlined from the same origin, then load it with JS disabled.
+  const html = await page.evaluate(() => {
+    const css = [...document.styleSheets].map((s) => { try { return [...s.cssRules].map((r) => r.cssText).join("\n"); } catch { return ""; } }).join("\n");
+    const body = document.body.cloneNode(true) as HTMLElement;
+    body.querySelectorAll("script").forEach((s) => s.remove());
+    body.querySelectorAll("[data-pk-pending],[data-pk-seen],[data-pk-spring-ready]").forEach((el) => { el.removeAttribute("data-pk-pending"); el.removeAttribute("data-pk-seen"); el.removeAttribute("data-pk-spring-ready"); });
+    return `<!doctype html><html class="${document.documentElement.className}"><head><style>${css}</style></head><body>${body.innerHTML}</body></html>`;
+  });
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const p = await ctx.newPage();
+  await p.setContent(html);
+  const els = p.locator("[data-pk-anim]");
+  expect(await els.count()).toBeGreaterThan(0);
+  for (const el of await els.all()) {
+    await el.evaluate((n) => n.scrollIntoView({ block: "center" }));
+    await expect.poll(() => el.evaluate((n) => Number(getComputedStyle(n).opacity)), { timeout: 5000 }).toBe(1);
+  }
+  await ctx.close();
+});

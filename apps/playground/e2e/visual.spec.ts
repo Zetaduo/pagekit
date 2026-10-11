@@ -59,3 +59,20 @@ for (const theme of ["light", "dark"] as const) {
     await expect(modal).toHaveScreenshot(`media-modal-upload-${theme}.png`);
   });
 }
+
+// #15: Insert panel grid view and the panel scrollbar, light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`insert grid + scrollbar (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?theme=${theme}`);
+    await expect(page.frameLocator("iframe#preview-frame").locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+    await page.getByRole("radio", { name: "Grid view" }).click();
+    const panel = page.locator("[data-pk-left]");
+    await expect(panel.locator("[data-pk-insert-tile]").first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(panel).toHaveScreenshot(`insert-grid-${theme}.png`);
+    await panel.locator("[data-pk-insert-view]").hover();
+    await expect(panel).toHaveScreenshot(`insert-grid-${theme}-scroll-hover.png`);
+  });
+}

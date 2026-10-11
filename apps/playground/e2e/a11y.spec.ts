@@ -18,6 +18,10 @@ for (const theme of ["light", "dark"] as const) {
   test(`axe: editor shell, selection, layers, theme tab (${theme})`, async ({ page }) => {
     await open(page, theme);
     expect(await audit(page), "shell").toEqual([]);
+    await page.getByRole("radio", { name: "Grid view" }).click();
+    await expect(page.locator("[data-pk-insert-view=grid]")).toBeVisible();
+    expect(await audit(page), "insert grid").toEqual([]);
+    await page.getByRole("radio", { name: "List view" }).click();
     await page.frameLocator("iframe#preview-frame").locator('[data-pk="Button"]').first().click();
     await expect(page.getByRole("tab", { name: "Properties" })).toHaveAttribute("aria-selected", "true");
     expect(await audit(page), "selected").toEqual([]);

@@ -1,8 +1,9 @@
 "use client";
+import { createUiStore, UiStateProvider, type UiStateOptions } from "./ui-state";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
 import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
 import type { Transport } from "@pagekitjs/persistence";
-import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
 import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
@@ -69,6 +70,11 @@ export interface PageEditorProps {
   media?: MediaAdapter;
   /** Extra media modal tabs (stock photos, a DAM…). */
   mediaSources?: MediaSource[];
+  /**
+   * Persisted UI state (open panels, tabs, collapsed categories). Stored per `uiState.id` (default "default")
+   * under `pagekit:ui:<id>` in localStorage; pass `storage` to swap the backend or `storage: null` to disable.
+   */
+  uiState?: UiStateOptions;
 }
 
 const EMPTY: Data = { root: { props: {} }, content: [] };
@@ -85,6 +91,10 @@ function Status({ children }: { children: ReactNode }) {
 export function PageEditor(props: PageEditorProps) {
   const { kit, transport, pageId, theme = "light", className } = props;
   const strings = useMemo(() => resolveStrings(props.dictionary), [props.dictionary]);
+  const uiOpts = props.uiState;
+  // Re-created only when the namespace or backend changes (initial/onChange are read once, at creation).
+  const uiStore = useMemo(() => createUiStore(uiOpts ?? {}), [uiOpts?.id, uiOpts?.storage]);
+  useEffect(() => () => uiStore.destroy(), [uiStore]);
   const site = useSiteThemeState({ transport, initial: props.siteTheme, onChange: props.onThemeChange });
   // Site breakpoints drive the editor viewports (tablet previews exactly at the md breakpoint).
   const md = site.theme.breakpoints.md;
@@ -187,6 +197,7 @@ export function PageEditor(props: PageEditorProps) {
   return (
     <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
+        <UiStateProvider store={uiStore}>
         <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI }}>
           <SiteThemeProvider value={site}>
             <BreakpointsProvider value={site.theme.breakpoints}>
@@ -198,6 +209,7 @@ export function PageEditor(props: PageEditorProps) {
             </BreakpointsProvider>
           </SiteThemeProvider>
         </EditorProvider>
+        </UiStateProvider>
       </PagekitPortalProvider>
     </div>
   );

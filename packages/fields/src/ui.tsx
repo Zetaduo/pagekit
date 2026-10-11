@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { autoUpdate, flip, offset, shift, size, useFloating } from "@floating-ui/react-dom";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
 export const cx = (...p: Array<string | false | null | undefined>) => p.filter(Boolean).join(" ");
@@ -28,23 +29,29 @@ export function Popover({
   width?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  // Collision-aware placement (#24): prefer below, flip above when there's no room, shift along the
+  // viewport edge, and cap the height to the space left so long lists scroll instead of clipping.
+  const { refs, floatingStyles, placement, isPositioned } = useFloating({
+    open,
+    strategy: "fixed",
+    placement: "bottom-start",
+    middleware: [
+      offset(4),
+      flip({ padding: 8, fallbackStrategy: "initialPlacement" }),
+      shift({ padding: 8 }),
+      size({
+        padding: 8,
+        apply({ availableHeight, elements }) {
+          elements.floating.style.maxHeight = `${Math.max(120, Math.floor(availableHeight))}px`;
+        },
+      }),
+    ],
+    whileElementsMounted: autoUpdate,
+  });
 
   useLayoutEffect(() => {
-    if (!open || !container || !anchor.current) return;
-    const place = () => {
-      const r = anchor.current!.getBoundingClientRect();
-      const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
-      setPos({ top: r.bottom + 4, left });
-    };
-    place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-    };
-  }, [open, container, anchor, width]);
+    refs.setReference(open && container ? anchor.current : null);
+  }, [open, container, anchor, refs]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,12 +77,16 @@ export function Popover({
   if (!open) return null;
   const body = (
     <div
-      ref={ref}
+      ref={(el) => {
+        ref.current = el;
+        if (container) refs.setFloating(el);
+      }}
       role="dialog"
       aria-label={label}
       data-pk-popover=""
+      data-placement={container ? placement : undefined}
       className="z-50 rounded-ui-md border border-ui-divider bg-ui-raised p-3 font-ui-sans text-ui-body text-ui-text shadow-ui-popover"
-      style={container ? { position: "fixed", top: pos?.top ?? -9999, left: pos?.left ?? -9999, width } : { position: "absolute", marginTop: 4, width }}
+      style={container ? { ...floatingStyles, width, overflowY: "auto", opacity: isPositioned ? undefined : 0 } : { position: "absolute", marginTop: 4, width }}
     >
       {children}
     </div>

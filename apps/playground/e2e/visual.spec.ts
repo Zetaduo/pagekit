@@ -95,3 +95,21 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByRole("menu")).toHaveScreenshot(`context-menu-picker-${theme}.png`);
   });
 }
+
+// #36: link picker with providers (pages + products, grouped results), light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`link picker (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    await expect(frame.locator('[data-pk="Button"]').first()).toBeVisible({ timeout: 20_000 });
+    await frame.locator('[data-pk="Button"]').first().click();
+    await page.locator("[data-pk-right]").getByRole("button", { name: /choose link/ }).first().click();
+    const dialog = page.getByRole("dialog", { name: /link sources/ });
+    await dialog.getByRole("radio", { name: "Products" }).click();
+    await expect(dialog.getByRole("group", { name: "Socks" })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(dialog).toHaveScreenshot(`link-picker-${theme}.png`);
+  });
+}

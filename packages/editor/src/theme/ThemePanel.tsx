@@ -284,6 +284,10 @@ export function ThemePanel() {
         <Section title="Shadows" defaultOpen={false}>
           {(["sm", "md", "lg"] as const).map((k) => <TokenText key={k} path={["shadows", k]} label={`Shadow ${k.toUpperCase()}`} />)}
         </Section>
+        <Section title="Motion" defaultOpen={false}>
+          {(["fast", "base", "slow"] as const).map((k) => <TokenText key={k} path={["motion", "durations", k]} label={`Duration ${k} (ms)`} type="number" />)}
+          {(["standard", "out", "in-out"] as const).map((k) => <TokenText key={k} path={["motion", "easings", k]} label={`Ease ${k}`} />)}
+        </Section>
         <Section title="Layout" defaultOpen={false}>
           {(["sm", "md", "lg"] as const).map((k) => <TokenText key={k} path={["breakpoints", k]} label={`Breakpoint ${k.toUpperCase()}`} type="number" />)}
           {(["sm", "md", "lg", "xl"] as const).map((k) => <TokenText key={k} path={["containers", k]} label={`Container ${k.toUpperCase()}`} />)}

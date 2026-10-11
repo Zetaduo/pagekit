@@ -3,7 +3,7 @@ import { VIEWPORTS } from "./viewports";
 
 // Phase 6b exit criteria: every extended block renders server-side (render.html) and in the editor at three
 // viewports; responsive props switch at the theme breakpoints; islands work.
-export const MARKETING_BLOCKS = ["Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"];
+export const MARKETING_BLOCKS = ["Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Testimonials", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"];
 const cols = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
 
 for (const vp of VIEWPORTS) {

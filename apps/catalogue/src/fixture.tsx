@@ -77,13 +77,15 @@ export function marketingData(theme: "light" | "dark" = "light"): Data {
       node("Hero", { layout: "split", image: img(0, "Product screenshot", { x: 0.3, y: 0.5 }), gradient: null }),
       node("LogoCloud", {}),
       node("FeatureGrid", {}),
-      node("Hero", { layout: "background", eyebrow: "Showcase", title: "Image background hero", subtitle: "Token scrim keeps text readable in both themes.", image: img(1, ""), minHeight: "md" }),
+      node("Hero", { layout: "background", eyebrow: "Showcase", title: "Image background hero", subtitle: "Token scrim keeps text readable in both themes.", image: img(1, ""), minHeight: "md", animation: { preset: "fade-up", trigger: "in-view", stagger: 90, parallax: 0.3 } }),
       node("Cards", { items: [0, 2, 3].map((i, k) => ({ image: img(i, `Card ${k + 1}`), title: `Card ${k + 1}`, body: "A short description of what this card is about.", link: { href: "#" }, linkLabel: "Read more" })) }),
       node("Steps", { background: "muted" }),
       node("Stats", {}),
+      node("LogoCloud", { layout: "marquee", title: "Also in a marquee" }),
       node("Section", { content: [node("Tabs", {})] }),
       node("Testimonial", { background: "surface" }),
       node("Testimonial", { layout: "card", rating: 4, name: "Grace Hopper", role: "CTO, Compiler Co" }),
+      node("Testimonials", { background: "muted" }),
       node("Pricing", {}),
       node("Section", { content: [node("Accordion", {})] }),
       node("FAQ", { background: "muted" }),
@@ -94,5 +96,5 @@ export function marketingData(theme: "light" | "dark" = "light"): Data {
     ],
   } as unknown as Data;
 }
-export const MARKETING_BLOCKS = ["Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"];
+export const MARKETING_BLOCKS = ["Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Testimonials", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"];
 export const pageData = (page: string | null, theme: "light" | "dark" = "light") => (page === "marketing" ? marketingData(theme) : catalogueData(theme));

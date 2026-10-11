@@ -23,7 +23,7 @@ const html = async (content: unknown[], metadata?: Record<string, unknown>) => {
 describe("basicBlocks", () => {
   it("contains the Phase 2 block set with categories and icons", () => {
     expect(names).toEqual(["Section", "Box", "Flex", "Grid", "Multicolumn", "Spacer", "Divider", "Heading", "Text", "Paragraph", "Quote", "List", "Button", "ButtonGroup", "Image", "Video", "Gallery", "Icon",
-      "Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"]);
+      "Hero", "NavHeader", "Footer", "Banner", "Cards", "FeatureGrid", "Steps", "Stats", "LogoCloud", "Testimonial", "Testimonials", "Pricing", "CTA", "FAQ", "Accordion", "Tabs", "Form"]);
     for (const name of names) {
       const meta = kit.meta(name)!;
       expect(meta.icon, name).toBeTruthy();

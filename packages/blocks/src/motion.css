@@ -85,3 +85,36 @@
 [data-pk-hover="glow"]:hover {
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--pagekit-color-primary) 35%, transparent), 0 12px 32px -10px color-mix(in oklab, var(--pagekit-color-primary) 55%, transparent);
 }
+
+/* ---- #28: block motion ---- */
+/* Logo marquee: a duplicated, inert track scrolls by half its width. */
+[data-pk-marquee] { mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); }
+@keyframes pk-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-pk-marquee-track] { animation: pk-marquee var(--pk-marquee-dur, 32s) linear infinite; }
+  [data-pk-marquee]:hover [data-pk-marquee-track],
+  [data-pk-marquee]:focus-within [data-pk-marquee-track] { animation-play-state: paused; }
+}
+/* Reduced motion: the track wraps and the copy is hidden (motion-reduce: utilities in the block). */
+@media (prefers-reduced-motion: reduce) {
+  [data-pk-marquee] { mask-image: none; }
+}
+
+/* Accordion / FAQ height transitions (native <details>, where `interpolate-size` is supported). */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-pk-disclosures] { interpolate-size: allow-keywords; }
+    [data-pk-disclosures] details::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height var(--pagekit-duration-base, 300ms) var(--pagekit-ease-standard, ease), content-visibility var(--pagekit-duration-base, 300ms) allow-discrete;
+    }
+    [data-pk-disclosures] details[open]::details-content { height: auto; }
+  }
+}
+
+/* Tabs: the newly shown panel fades in. */
+@keyframes pk-panel-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-pk="Tabs"] [role="tabpanel"]:not([hidden]) { animation: pk-panel-in var(--pagekit-duration-base, 300ms) var(--pagekit-ease-out, ease-out); }
+}

@@ -15,6 +15,7 @@ import { codeField } from "./code";
 import { dateField } from "./date";
 import { gradientField } from "./gradient";
 import { shadowField } from "./shadow";
+import { richTextField } from "./rich-text";
 
 export { colorField, ColorInput, normalizeHex, colorValue, type ColorOptions } from "./color";
 export { typographyField, TypographyInput, typographyValue, typographyStyle, TYPE_PRESETS, type TypographyOptions, type TypographyValue } from "./typography";
@@ -25,13 +26,14 @@ export { gradientField, GradientInput, gradientValue, gradientCss, type Gradient
 export { shadowField, ShadowInput, shadowValue, shadowCss, type ShadowOptions, type ShadowValue } from "./shadow";
 export { imageField, ImageInput, imageValue, type ImageValue, type ImageOptions } from "./image";
 export { linkField, LinkInput, linkValue, isSafeHref, linkProps, pagePath, type LinkValue, type LinkOptions } from "./link";
+export { richTextField, RichTextInput, richTextValue, type RichTextOptions, type RichTextValue } from "./rich-text";
 export { iconField, IconInput, type IconOptions } from "./icon";
 export { spacingField, SpacingInput, spacingStyle, spacingValue, SPACE_KEYS, type SpaceKey, type SpaceSide, type SpacingValue, type SpacingSides, type SpacingOptions } from "./spacing";
 export { Popover, type VirtualAnchor, PillToggle, Segmented, MiniSelect, SubRow } from "./ui";
 
 /** Default field preset for `createPagekit({ presets: [defaultFields, basicBlocks] })`. */
 export const defaultFields: PagekitRegistry = {
-  fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField],
+  fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField, richTextField],
 };
 export { Modal, cx, helperClass, inputClass, monoInputClass } from "./ui";
 export { FieldShell, rowLayout, FieldResetProvider, useFieldReset, type FieldReset, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";

@@ -113,3 +113,36 @@ for (const theme of ["light", "dark"] as const) {
     await expect(dialog).toHaveScreenshot(`link-picker-${theme}.png`);
   });
 }
+
+// #29: the rich-text field (toolbar + formatted content), light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`rich-text field (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    await expect(frame.locator('[data-pk="Text"]').first()).toBeVisible({ timeout: 20_000 });
+    await frame.locator('[data-pk="Text"]').first().click();
+    const editor = page.locator("[data-pk-right] [data-pk-rich-editor]");
+    const box = editor.getByRole("textbox");
+    await box.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("Release notes");
+    await editor.getByRole("combobox", { name: "Text style" }).selectOption("3");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Rich text with ");
+    await page.keyboard.press("ControlOrMeta+b");
+    await page.keyboard.type("bold");
+    await page.keyboard.press("ControlOrMeta+b");
+    await page.keyboard.type(" and a list:");
+    await page.keyboard.press("Enter");
+    await editor.getByRole("button", { name: "Bulleted list" }).click();
+    await page.keyboard.type("Headings, lists, quotes");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Links and images");
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(editor).toHaveScreenshot(`rich-text-${theme}.png`, { caret: "hide" });
+  });
+}

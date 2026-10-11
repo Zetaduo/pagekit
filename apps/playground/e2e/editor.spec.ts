@@ -92,9 +92,18 @@ test("viewport switcher resizes the canvas; preview hides panels", async ({ page
   await page.getByRole("radio", { name: "Mobile" }).click();
   await expect(page.locator("[data-pk-viewport-size]")).toContainText("390");
   await expect.poll(() => page.locator("iframe#preview-frame").evaluate((el) => Math.round(el.getBoundingClientRect().width))).toBe(390);
-  await page.getByRole("button", { name: "Preview" }).click();
+  const toggle = page.getByRole("button", { name: "Preview" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveAttribute("title", "Preview");
+  await expect(toggle).toHaveText("");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator("[data-pk-left]")).toHaveCount(0);
   await expect(page.locator("[data-pk-right]")).toHaveCount(0);
+  const back = page.getByRole("button", { name: "Back to editing" });
+  await expect(back).toHaveAttribute("aria-pressed", "true");
+  await back.press("Space");
+  await expect(page.locator("[data-pk-left]")).toBeVisible();
 });
 
 test("publish makes the page public; drafts stay private until the next publish", async ({ page }) => {

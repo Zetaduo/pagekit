@@ -27,6 +27,7 @@ export interface FieldContext {
 
 export interface FieldTransport {
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
+  /** @deprecated since 0.2.0: provide `media` (a MediaAdapter). The editor wraps `uploadAsset` into one for you. */
   uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
   /** Media library (#21/#22). When present, image fields open the media modal. */
   media?: MediaAdapter;

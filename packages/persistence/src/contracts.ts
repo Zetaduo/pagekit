@@ -26,6 +26,10 @@ export interface Transport {
   getRevision?(id: string, revision: number): Promise<RevisionSnapshot>;
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
   create?(input: NewPage): Promise<PageEnvelope>;
+  /**
+   * @deprecated since 0.2.0: implement `media` (a MediaAdapter, e.g. `fetchTransport({ media: true })`). Still works:
+   * the editor wraps it with `mediaFromTransport`, so image fields get the media modal either way.
+   */
   uploadAsset?(file: File): Promise<AssetResult>;
   /** Media library (#21). When present, the editor's media modal uses it; otherwise it falls back to `uploadAsset`. */
   media?: MediaAdapter;

@@ -55,9 +55,10 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
     const [it] = (await pick({ accept: ["image/"], ...(field.focal === false ? { focal: false } : {}) })) ?? [];
     if (!it) return;
     // The library's alt/focal are defaults; keep alt the editor already typed for this placement.
-    onChange({ src: it.src, alt: v.alt || it.alt || "", ...(it.width ? { width: it.width } : {}), ...(it.height ? { height: it.height } : {}), ...(it.focal ? { focal: it.focal } : {}) });
+    onChange({ src: it.src, alt: v.alt || it.alt || "", ...(it.width ? { width: it.width } : {}), ...(it.height ? { height: it.height } : {}), ...(it.focal ? { focal: it.focal } : {}), mediaId: it.id });
   };
-  // With a media library the modal replaces the bare upload button (#22); uploadAsset stays as the fallback.
+  // With a media library the modal replaces the bare upload button (#22/#23). The bare button only remains for
+  // contexts without a library (raw Puck, custom field hosts); the editor always provides one.
   const upload = media ? undefined : ctx.transport?.uploadAsset;
   const onFile = async (file: File | undefined) => {
     if (!file || !upload) return;
@@ -113,7 +114,7 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
         </div>
       ) : null}
       <Labeled label="URL" htmlFor={`${id}-src`}>
-        <input id={`${id}-src`} aria-label={`${field.label ?? name} URL`} className={inputClass} placeholder="https://…" value={v.src} readOnly={readOnly} onChange={(e) => set({ src: e.currentTarget.value.trim() })} />
+        <input id={`${id}-src`} aria-label={`${field.label ?? name} URL`} className={inputClass} placeholder="https://…" value={v.src} readOnly={readOnly} onChange={(e) => { const { mediaId: _m, ...rest } = v; const next = { ...rest, src: e.currentTarget.value.trim() }; onChange(next.src ? next : null); }} />
       </Labeled>
       <Labeled label="Alt text" htmlFor={`${id}-alt`}>
         <input id={`${id}-alt`} className={inputClass} placeholder="Describe the image" value={v.alt ?? ""} readOnly={readOnly} onChange={(e) => set({ alt: e.currentTarget.value })} />
@@ -135,6 +136,7 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
 export const imageValue = z.object({
   src: z.string().min(1), alt: z.string().optional(), width: z.number().int().nonnegative().optional(), height: z.number().int().nonnegative().optional(),
   focal: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
+  mediaId: z.string().optional(),
 }).nullable();
 
 export const imageField = defineField<ImageValue | null, ImageOptions>({

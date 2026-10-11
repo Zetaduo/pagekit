@@ -129,7 +129,8 @@ export function shadowCss(s: ShadowValue | null | undefined): string | undefined
 
 /* ---------- media ---------- */
 export interface FocalPoint { x: number; y: number }
-export interface MediaValue { src: string; alt?: string; width?: number; height?: number; focal?: FocalPoint }
+/** `mediaId`: the library item this came from (optional; set by the media modal, dropped when the URL is edited by hand). */
+export interface MediaValue { src: string; alt?: string; width?: number; height?: number; focal?: FocalPoint; mediaId?: string }
 /** `object-position` for a focal point (percentages, default centre). */
 export const focalPosition = (f: FocalPoint | undefined): string => `${Math.round((f?.x ?? 0.5) * 100)}% ${Math.round((f?.y ?? 0.5) * 100)}%`;
 

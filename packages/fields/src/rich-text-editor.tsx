@@ -59,7 +59,7 @@ function sameDoc(editor: Editor, v: RichTextValue): boolean {
 /** The editor view is attached (Tiptap mounts it in EditorContent). */
 const mounted = (editor: Editor) => { try { return !editor.isDestroyed && !!editor.view.dom; } catch { return false; } };
 
-const btn = "inline-flex size-7 shrink-0 items-center justify-center rounded-ui-sm text-ui-secondary transition-colors duration-120 hover:bg-ui-raised hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-50 aria-pressed:bg-ui-raised aria-pressed:text-ui-text aria-pressed:shadow-[0_1px_2px_rgb(0_0_0/0.14),0_0_0_1px_var(--pagekit-ui-divider)]";
+const btn = "inline-flex size-6.5 shrink-0 items-center justify-center rounded-ui-sm text-ui-secondary transition-colors duration-120 hover:bg-ui-raised hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-50 aria-pressed:bg-ui-raised aria-pressed:text-ui-text aria-pressed:shadow-[0_1px_2px_rgb(0_0_0/0.14),0_0_0_1px_var(--pagekit-ui-divider)]";
 
 function Btn({ label, active, onClick, children, disabled, btnRef, expanded }: {
   label: string; active?: boolean; onClick: () => void; children: ReactNode; disabled?: boolean; btnRef?: React.Ref<HTMLButtonElement>; expanded?: boolean;
@@ -72,7 +72,7 @@ function Btn({ label, active, onClick, children, disabled, btnRef, expanded }: {
   );
 }
 const Sep = () => <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-ui-divider" />;
-const I = { size: 15, strokeWidth: 1.75, "aria-hidden": true } as const;
+const I = { size: 14, strokeWidth: 1.75, "aria-hidden": true } as const;
 
 /** Clicks inside a nested popover (the link field's source picker) don't close the link popover. */
 const insideNested = (e: Event) => {
@@ -166,9 +166,9 @@ export default function RichTextEditor(p: FieldRenderProps<RichTextValue, RichTe
     <div data-pk-rich-editor="" data-disabled={readOnly || undefined}
       className="overflow-hidden rounded-ui-sm border border-transparent bg-ui-sunken hover:border-ui-border-input focus-within:border-ui-accent focus-within:ring-2 focus-within:ring-ui-accent/25">
       {!readOnly ? (
-        <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap items-center gap-0.5 border-b border-ui-divider px-1 py-1">
+        <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap items-center gap-px border-b border-ui-divider px-1 py-1">
           {levels.length ? (
-            <div className="w-[6.5rem]">
+            <div className="w-[6.25rem]">
               <MiniSelect label="Text style" value={s.level} options={[{ value: 0, label: "Paragraph" }, ...levels.map((l) => ({ value: l, label: `Heading ${l}` }))]}
                 onChange={(l) => (l ? c().setHeading({ level: l as Level }).run() : c().setParagraph().run())} />
             </div>

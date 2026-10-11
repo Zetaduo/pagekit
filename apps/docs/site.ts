@@ -17,6 +17,7 @@ export const SECTIONS: Section[] = [
     { src: "docs/guides/editor.md", out: "guides/editor.html", title: "Editor" },
     { src: "docs/guides/permissions.md", out: "guides/permissions.html", title: "Permissions" },
     { src: "docs/guides/media.md", out: "guides/media.html", title: "Media library" },
+    { src: "docs/guides/link-providers.md", out: "guides/link-providers.html", title: "Link providers" },
     { src: "docs/guides/css-hosts.md", out: "guides/css-hosts.html", title: "Hosting CSS" },
     { src: "docs/guides/upgrade.md", out: "guides/upgrade.html", title: "Upgrading" },
   ] },

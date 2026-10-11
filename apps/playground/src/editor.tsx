@@ -20,7 +20,8 @@ createRoot(document.getElementById("root")!).render(
     transport={transport}
     pageId={pageId}
     theme={theme}
-    // ?media=1: image fields open the media modal (#22) instead of the bare uploadAsset button.
+    // ?media=1: a seeded memoryMedia library + a custom tab. Without it, the media modal wraps the
+    // transport's (deprecated) uploadAsset into a session library (#23).
     {...(params.get("media") === "1" ? { media: playgroundMedia, mediaSources: [patternSource] } : {})}
     autosave={{ debounceMs: Number(params.get("debounce") ?? 800) }}
     onExit={() => location.assign(`/view.html?page=${encodeURIComponent(pageId)}`)}

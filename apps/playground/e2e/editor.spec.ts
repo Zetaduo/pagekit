@@ -78,13 +78,24 @@ test("selecting a block flips to Properties; link page picker uses Transport.lis
   await expect(status(page)).toHaveAttribute("data-pk-save-status", "saved", { timeout: 10_000 });
 });
 
-test("image upload goes through Transport.uploadAsset (inline data URL) into the canvas", async ({ page }) => {
+test("image upload goes through Transport.uploadAsset via the media modal (deprecated API, wrapped) into the canvas", async ({ page }) => {
   await open(page);
   await frame(page).locator('[data-pk="Image"]').first().click();
+  // #23: no bare upload button any more; the media modal's Upload tab uses the wrapped uploadAsset.
+  await expect(page.locator("[data-pk-right] input[type=file]")).toHaveCount(0);
+  await page.locator("[data-pk-right] [data-pk-media-open]").first().click();
+  const modal = page.getByRole("dialog", { name: "Media library" });
+  await expect(modal.locator("[data-pk-media-empty]")).toBeVisible();
+  await modal.getByRole("tab", { name: "Upload" }).click();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
-  await page.locator("[data-pk-right] input[type=file]").first().setInputFiles({ name: "tiny-pixel.png", mimeType: "image/png", buffer: png });
+  await modal.locator("input[type=file]").setInputFiles({ name: "tiny-pixel.png", mimeType: "image/png", buffer: png });
+  await expect(modal.getByRole("option", { selected: true })).toBeVisible();
+  await modal.getByRole("button", { name: "Select" }).click();
   await expect(frame(page).locator('[data-pk="Image"] img[src^="data:image/png"]')).toBeAttached({ timeout: 10_000 });
   await expect(page.locator("[data-pk-right]").getByRole("button", { name: "Replace image" })).toBeVisible();
+  // The session library keeps the upload for the next pick.
+  await page.locator("[data-pk-right] [data-pk-media-open]").first().click();
+  await expect(page.getByRole("dialog", { name: "Media library" }).locator("[data-pk-media-item]")).toHaveCount(1);
 });
 
 test("viewport switcher resizes the canvas; preview hides panels", async ({ page }) => {

@@ -26,6 +26,23 @@ describe("image", () => {
     expect(onChange).toHaveBeenLastCalledWith(null);
     expect(() => parseStandard(imageField.value!, { src: "" })).toThrow();
   });
+
+  it("#23: with a media library, Choose image opens the modal and stores mediaId; editing the URL drops it", async () => {
+    const onChange = vi.fn();
+    const item = { id: "m1", src: "https://cdn.test/a.png", type: "image" as const, alt: "A", width: 800, height: 600, createdAt: "2026-01-01T00:00:00Z" };
+    const media = { list: async () => ({ items: [item] }) };
+    const withMedia = { ...ctx, transport: { media } };
+    const { rerender } = render(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={onChange} ctx={withMedia} />);
+    expect(screen.queryByLabelText("Hero file")).toBeNull(); // no bare upload button
+    fireEvent.click(screen.getByRole("button", { name: "Choose image" }));
+    fireEvent.click(await screen.findByRole("option", { name: "A" }, { timeout: 10_000 }));
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ src: item.src, alt: "A", width: 800, height: 600, mediaId: "m1" }));
+    rerender(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={{ src: item.src, alt: "A", mediaId: "m1" }} onChange={onChange} ctx={withMedia} />);
+    fireEvent.change(screen.getByLabelText("Hero URL"), { target: { value: "/other.png" } });
+    expect(onChange).toHaveBeenLastCalledWith({ src: "/other.png", alt: "A" });
+    expect(parseStandard(imageField.value!, { src: "/a", mediaId: "m1" })).toBeTruthy();
+  });
 });
 
 describe("link", () => {

@@ -55,7 +55,7 @@ test("editor chrome is styled from the scoped bundle; Puck CSS stays unwrapped a
   expect(await chrome.evaluate((el) => getComputedStyle(el).display)).toBe("flex");
   const bg = await chrome.evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).toBe(await tokenColor(page.locator(".pagekit__root"), "--pagekit-ui-canvas"));
-  expect(bg).toBe("rgb(244, 246, 248)"); // DESIGN.md light canvas #F4F6F8
+  expect(bg).toBe("rgb(244, 245, 247)"); // DESIGN.md light canvas #F4F5F7
   expect(bg).not.toBe("rgba(0, 0, 0, 0)");
   // Puck's own (hashed CSS-module) classes still get Puck's styles.
   const puckEl = page.locator('[class*="_Puck_"]').first();

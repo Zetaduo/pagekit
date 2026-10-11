@@ -3,6 +3,9 @@
 Guidance for humans and AI coding agents working in this repository. Read it fully before changing code.
 The source of truth for product and architecture decisions is [`docs/roadmap.md`](docs/roadmap.md). If this file and the roadmap disagree, the roadmap wins; update this file in the same PR.
 
+## 0. Branches (until 0.1.0 is published)
+`main` holds the 0.1.0 release. **New work targets the `v0.2.0` integration branch:** branch from `v0.2.0`, open PRs against it, and use merge commits. Release fixes for 0.1.0 still go to `main`. After 0.1.0 is published, `v0.2.0` merges into `main` and this section goes away. Issues don't auto-close from `v0.2.0`; comment "Merged into v0.2.0 via #N" instead.
+
 ## 1. What pagekit is
 
 pagekit is an **npm-installable, backend-agnostic page builder** built on top of [Puck](https://puckeditor.com) (`@puckeditor/core` 0.23.x). It adds:

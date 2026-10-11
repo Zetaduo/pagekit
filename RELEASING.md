@@ -3,6 +3,9 @@
 The pipeline lives in `.github/workflows/release.yml` and **currently publishes nothing**: the publish step is
 `release:dry`. CI also runs the dry run on every PR.
 
+## Branches
+`main` carries 0.1.0 (versioned, not yet published). Only release fixes for 0.1.0 land on `main`; all other work goes to the `v0.2.0` integration branch. After 0.1.0 is published, merge `v0.2.0` into `main` (merge commit) and the next release follows the normal flow below.
+
 ## Flow
 1. PRs add changesets (`bun run changeset`).
 2. On `main`, the Release workflow opens or updates a **Version Packages** PR (`changeset version && bun install`, so `bun.lock` matches).

@@ -46,7 +46,7 @@ export function menuKeyNav(e: KeyboardEvent<HTMLElement>, root: HTMLElement | nu
 }
 
 export const menuItemClass =
-  "flex h-7 w-full cursor-default items-center gap-2 rounded-ui-sm px-2 text-left text-ui-body text-ui-text outline-none select-none hover:bg-ui-subtle focus-visible:bg-ui-subtle aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
+  "flex h-7 w-full cursor-default items-center gap-2 rounded-ui-sm px-2 text-left text-ui-body outline-none select-none hover:bg-ui-subtle focus:bg-ui-accent-soft aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
 
 /**
  * Generic context menu (#17): ARIA `menu`/`menuitem`, rendered by the shared collision-aware Popover into the
@@ -101,7 +101,7 @@ export function ContextMenu({
               tabIndex={-1}
               data-pk-menu-item={it.id}
               aria-disabled={it.disabled || undefined}
-              className={cx(menuItemClass, it.danger && "text-ui-danger")}
+              className={cx(menuItemClass, it.danger ? "text-ui-danger" : "text-ui-text")}
               onClick={() => {
                 if (it.disabled) return;
                 if (!it.keepOpen) onClose();

@@ -115,7 +115,7 @@ function InsertPicker({ names, onPick, onBack }: { names: string[]; onPick: (n: 
       <div className="max-h-64 overflow-y-auto">
         {shown.length === 0 ? <p className="px-2 py-1.5 text-ui-helper text-ui-tertiary">{t["pagekit.insert.empty"]}</p> : null}
         {shown.map((n) => (
-          <button key={n} type="button" role="menuitem" tabIndex={-1} data-pk-menu-item={`insert:${n}`} className={menuItemClass} onClick={() => onPick(n)}>
+          <button key={n} type="button" role="menuitem" tabIndex={-1} data-pk-menu-item={`insert:${n}`} className={`${menuItemClass} text-ui-text`} onClick={() => onPick(n)}>
             <span className="min-w-0 flex-1 truncate">{kit.meta(n)?.label ?? n}</span>
           </button>
         ))}

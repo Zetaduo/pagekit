@@ -33,3 +33,36 @@ function MyPanel() {
   // …
 }
 ```
+
+## Canvas context menu
+
+Right-click a block in the canvas (or select it and press `Shift+F10` or the Menu key) for block actions:
+**Select parent, Duplicate, Copy, Paste after, Paste properties, Insert before…, Insert after…, Move up, Move down, Delete**.
+Right-click an empty drop area (a slot, a column, the page) for **Insert block here…** and **Paste here**.
+The insert entries open a searchable block picker filtered by the slot's `allow`/`disallow`.
+
+- Every action is a Puck dispatch, so undo/redo works and each action is one history entry. Puck `permissions`
+  (and `PageEditor permissions`) disable entries: `duplicate`, `delete`, `insert`, `drag` (move), `edit` (paste properties).
+- Copy uses an in-memory clipboard shared by every editor in the browser tab, so you can copy on one page and paste
+  on another. Pasted blocks (and their nested slot children) get new ids. The JSON is also written to the system
+  clipboard when the browser allows it.
+- The menu works inside the canvas iframe and renders into the scoped portal (`.pagekit__portal-root`) using the
+  shared collision-aware `Popover`. Keyboard: arrows, Home/End, typeahead, Enter, Escape. Puck inline text fields keep
+  the block menu unless text is selected in them; form controls keep the browser menu.
+
+Add, remove or reorder entries with `contextMenu` (it receives the defaults), or turn the menu off with `false`:
+
+```tsx
+<PageEditor
+  kit={kit}
+  contextMenu={(ctx, defaults) =>
+    ctx.kind === "block"
+      ? [...defaults, "separator", { id: "ai-rewrite", label: "Rewrite with AI", onSelect: () => rewrite(ctx.item!) }]
+      : defaults
+  }
+/>
+```
+
+`ctx` has `kind` (`"block"` or `"zone"`), `zone`, `index`, `item` (blocks), `puck` (Puck's API: `dispatch`,
+`getItemById`, …) and `close()`. Entries are `{ id, label, onSelect, disabled?, danger?, shortcut?, icon?, keepOpen? }` or `"separator"`.
+Labels come from the `pagekit.menu.*` dictionary keys.

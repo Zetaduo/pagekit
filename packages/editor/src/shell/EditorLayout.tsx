@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
 import { useUiState } from "../ui-state";
+import { CanvasContextMenu } from "../context-menu/CanvasContextMenu";
 import { Canvas } from "./Canvas";
 import { Header } from "./Header";
 import { InsertPanel } from "./InsertPanel";
@@ -39,7 +40,7 @@ const NARROW = "(max-width: 839.98px)";
 const isNarrow = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(NARROW).matches;
 
 export function EditorLayout() {
-  const { strings: t, slots } = useEditor();
+  const { strings: t, slots, contextMenu } = useEditor();
   const isPreview = usePuck((s) => s.appState.ui.previewMode === "interactive");
   const [leftTab, setLeftTab] = useUiState<string>("left.tab", "insert");
   const [leftOpen, setLeftOpen] = useUiState("left.open", true);
@@ -126,6 +127,7 @@ export function EditorLayout() {
           </>
         )}
         <Canvas />
+        {isPreview || contextMenu === false ? null : <CanvasContextMenu build={contextMenu} />}
         {isPreview ? null : (
           <aside
             aria-label={t["pagekit.tabs.properties"]}

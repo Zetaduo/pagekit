@@ -13,6 +13,7 @@ import { createFieldTypesPlugin } from "./field-types";
 import { useControllerState, usePersistenceController } from "./persistence/hooks";
 import { PagekitPortalProvider } from "./portal";
 import { EditorLayout } from "./shell/EditorLayout";
+import type { ContextMenuBuilder } from "./context-menu/CanvasContextMenu";
 import { resolveStrings } from "./strings";
 import { BreakpointsProvider, MediaSourcesProvider, type MediaSource } from "@pagekitjs/fields";
 import { SiteThemeProvider, useSiteThemeState } from "./theme/state";
@@ -75,6 +76,11 @@ export interface PageEditorProps {
    * under `pagekit:ui:<id>` in localStorage; pass `storage` to swap the backend or `storage: null` to disable.
    */
   uiState?: UiStateOptions;
+  /**
+   * Canvas context menu (right-click, Shift+F10, Menu key on blocks and empty drop areas). Pass a function to
+   * add, remove or reorder entries (it receives the defaults), or `false` to turn the menu off.
+   */
+  contextMenu?: ContextMenuBuilder | false;
 }
 
 const EMPTY: Data = { root: { props: {} }, content: [] };
@@ -200,7 +206,7 @@ export function PageEditor(props: PageEditorProps) {
     <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
         <UiStateProvider store={uiStore}>
-        <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI }}>
+        <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI, contextMenu: props.contextMenu }}>
           <SiteThemeProvider value={site}>
             <BreakpointsProvider value={site.theme.breakpoints}>
               <FieldTransportProvider value={fieldTransport}>

@@ -17,16 +17,29 @@ export const helperClass = "text-ui-helper text-ui-tertiary";
  * Popover rendered INTO the scoped portal container (`ctx.portalContainer`), never document.body.
  * Without a container (tests, raw Puck) it renders inline next to the anchor, which keeps it scoped too.
  */
+/** A positioning reference that isn't a DOM element (e.g. the pointer position of a context menu). */
+export interface VirtualAnchor { getBoundingClientRect: () => DOMRect; contextElement?: Element }
+
+const isElement = (a: unknown): a is HTMLElement => typeof (a as HTMLElement | null)?.contains === "function";
+
 export function Popover({
-  open, onClose, anchor, container, children, label, width = 264,
+  open, onClose, anchor, container, children, label, width = 264, role = "dialog", className, ignore,
 }: {
   open: boolean;
   onClose: () => void;
-  anchor: RefObject<HTMLElement | null>;
+  /** An element, or a virtual anchor (pointer position) for context menus. */
+  anchor: RefObject<HTMLElement | VirtualAnchor | null>;
   container: HTMLElement | null;
   children: ReactNode;
   label: string;
-  width?: number;
+  /** A number, or "auto" to size to the content. */
+  width?: number | "auto";
+  /** "menu" for menus (the children are menuitems). Default "dialog". */
+  role?: "dialog" | "menu";
+  /** Replaces the default padding (`p-3`). */
+  className?: string;
+  /** Called on outside pointerdown/Escape before closing; return true to ignore the event. */
+  ignore?: (e: Event) => boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // Collision-aware placement (#24): prefer below, flip above when there's no room, shift along the
@@ -57,13 +70,16 @@ export function Popover({
     if (!open) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!ref.current?.contains(t) && !anchor.current?.contains(t)) onClose();
+      const a = anchor.current;
+      if (ignore?.(e)) return;
+      if (!ref.current?.contains(t) && !(isElement(a) && a.contains(t))) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
         onClose();
-        anchor.current?.focus();
+        const a = anchor.current;
+        if (isElement(a)) a.focus();
       }
     };
     document.addEventListener("pointerdown", onDown, true);
@@ -72,7 +88,7 @@ export function Popover({
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [open, onClose, anchor]);
+  }, [open, onClose, anchor, ignore]);
 
   if (!open) return null;
   const body = (
@@ -81,12 +97,12 @@ export function Popover({
         ref.current = el;
         if (container) refs.setFloating(el);
       }}
-      role="dialog"
+      role={role}
       aria-label={label}
       data-pk-popover=""
       data-placement={container ? placement : undefined}
-      className="z-50 rounded-ui-md border border-ui-divider bg-ui-raised p-3 font-ui-sans text-ui-body text-ui-text shadow-ui-popover"
-      style={container ? { ...floatingStyles, width, overflowY: "auto", opacity: isPositioned ? undefined : 0 } : { position: "absolute", marginTop: 4, width }}
+      className={cx("z-50 rounded-ui-md border border-ui-divider bg-ui-raised font-ui-sans text-ui-body text-ui-text shadow-ui-popover", className ?? "p-3")}
+      style={container ? { ...floatingStyles, ...(width === "auto" ? {} : { width }), overflowY: "auto", opacity: isPositioned ? undefined : 0 } : { position: "absolute", marginTop: 4, ...(width === "auto" ? {} : { width }) }}
     >
       {children}
     </div>

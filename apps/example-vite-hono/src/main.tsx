@@ -10,6 +10,7 @@ import { fetchTransport } from "@pagekitjs/persistence";
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { kit } from "./kit";
+import { productLinks } from "./links";
 
 // Demo auth: the token comes from ?token= (or localStorage). Real hosts use their session cookie.
 const params = new URLSearchParams(location.search);
@@ -59,6 +60,7 @@ function App() {
       kit={kit}
       transport={transport}
       pageId={id}
+      linkProviders={[productLinks]}
       autosave={{ debounceMs: Number(params.get("debounce") ?? 800) }}
       onExit={() => location.assign("/edit")}
     />

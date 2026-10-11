@@ -56,6 +56,22 @@ export const defaultStrings = {
   "pagekit.viewport": "Viewport",
   "pagekit.field.required": "Required",
   "pagekit.field.pattern": "Invalid format",
+  "pagekit.menu.block": "Block actions",
+  "pagekit.menu.zone": "Drop area actions",
+  "pagekit.menu.selectParent": "Select parent",
+  "pagekit.menu.duplicate": "Duplicate",
+  "pagekit.menu.copy": "Copy",
+  "pagekit.menu.paste": "Paste here",
+  "pagekit.menu.pasteAfter": "Paste after",
+  "pagekit.menu.pasteProps": "Paste properties",
+  "pagekit.menu.insertBefore": "Insert before…",
+  "pagekit.menu.insertAfter": "Insert after…",
+  "pagekit.menu.insertHere": "Insert block here…",
+  "pagekit.menu.insertTitle": "Insert block",
+  "pagekit.menu.search": "Search blocks",
+  "pagekit.menu.moveUp": "Move up",
+  "pagekit.menu.moveDown": "Move down",
+  "pagekit.menu.delete": "Delete",
 } as const;
 
 export type EditorStringKey = keyof typeof defaultStrings;

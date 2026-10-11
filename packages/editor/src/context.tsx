@@ -4,6 +4,7 @@ import type { FieldTransport, Pagekit } from "@pagekitjs/core";
 import { createContext, useContext, type ReactNode } from "react";
 import type { PersistenceController } from "./persistence/controller";
 import type { EditorStrings } from "./strings";
+import type { ContextMenuBuilder } from "./context-menu/CanvasContextMenu";
 
 export interface EditorViewport {
   width: number | "100%";
@@ -41,6 +42,8 @@ export interface EditorContextValue {
   onExit?: (() => void) | undefined;
   theme: "light" | "dark";
   fieldUI: "pagekit" | "puck";
+  /** Canvas context menu customisation; `false` turns the menu off. */
+  contextMenu?: ContextMenuBuilder | false | undefined;
 }
 
 const EditorContext = createContext<EditorContextValue | null>(null);

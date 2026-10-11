@@ -26,14 +26,16 @@ export const ratio = (a: string, b: string) => {
 
 const TEXT: Array<[string, string[]]> = [
   ["text", ["panel", "subtle", "raised", "canvas", "sunken"]],
-  ["text-secondary", ["panel", "subtle", "raised"]],
-  ["text-tertiary", ["panel", "raised"]],
+  ["text-secondary", ["panel", "subtle", "raised", "sunken"]],
+  ["text-tertiary", ["panel", "raised", "sunken"]],
+  ["accent-text", ["panel", "raised"]],
+  ["on-accent", ["accent-strong"]],
   ["on-primary", ["primary"]],
   ["danger", ["panel"]],
 ];
 const UI: Array<[string, string[]]> = [
   ["border-input", ["panel"]],
-  ["accent", ["panel", "subtle"]],
+  ["accent", ["panel", "subtle", "sunken"]],
 ];
 
 let failed = 0;

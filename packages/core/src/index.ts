@@ -7,6 +7,7 @@ export * from "./scope";
 export * from "./define";
 export * from "./envelope";
 export * from "./fields";
+export type * from "./media";
 export * from "./standard";
 export {
   createPagekit,

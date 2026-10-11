@@ -2,6 +2,7 @@
 import { defineField, focalPosition, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekitjs/core";
 import { useId, useRef, useState } from "react";
 import { z } from "zod";
+import { useMediaPicker } from "./media";
 import { cx, helperClass, inputClass, Labeled, monoInputClass } from "./ui";
 
 export type ImageValue = MediaValue;
@@ -15,7 +16,7 @@ export interface ImageOptions {
 const clamp01 = (n: number) => Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
 
 /** Click/drag on the preview to set the focal point; arrow keys nudge it (Shift = 10%). */
-function FocalPicker({ src, alt, focal, onChange, disabled, label }: { src: string; alt: string; focal: FocalPoint | undefined; onChange: (f: FocalPoint) => void; disabled?: boolean; label: string }) {
+export function FocalPicker({ src, alt, focal, onChange, disabled, label }: { src: string; alt: string; focal: FocalPoint | undefined; onChange: (f: FocalPoint) => void; disabled?: boolean; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   const f = focal ?? { x: 0.5, y: 0.5 };
   const at = (e: React.PointerEvent) => {
@@ -48,7 +49,16 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const upload = ctx.transport?.uploadAsset;
+  const media = ctx.transport?.media;
+  const { pick, modal } = useMediaPicker(media, ctx.portalContainer);
+  const choose = async () => {
+    const [it] = (await pick({ accept: ["image/"], ...(field.focal === false ? { focal: false } : {}) })) ?? [];
+    if (!it) return;
+    // The library's alt/focal are defaults; keep alt the editor already typed for this placement.
+    onChange({ src: it.src, alt: v.alt || it.alt || "", ...(it.width ? { width: it.width } : {}), ...(it.height ? { height: it.height } : {}), ...(it.focal ? { focal: it.focal } : {}) });
+  };
+  // With a media library the modal replaces the bare upload button (#22); uploadAsset stays as the fallback.
+  const upload = media ? undefined : ctx.transport?.uploadAsset;
   const onFile = async (file: File | undefined) => {
     if (!file || !upload) return;
     setBusy(true);
@@ -76,7 +86,7 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
         <FocalPicker src={v.src} alt={v.alt ?? ""} focal={v.focal} disabled={readOnly} label={field.label ?? name} onChange={(focal) => set({ focal })} />
       ) : (
         <div className="flex aspect-video items-center justify-center overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle">
-          {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : <span className={helperClass}>No image</span>}
+          {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : <span className="text-ui-helper text-ui-secondary">No image</span>}
         </div>
       )}
       {v.src && field.focal !== false && v.focal ? (
@@ -85,6 +95,13 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
           {!readOnly ? <button type="button" className="text-ui-helper font-medium text-ui-accent-text hover:underline" onClick={() => { const { focal: _f, ...rest } = v; onChange(rest.src ? rest : null); }}>Center</button> : null}
         </div>
       ) : null}
+      {media && !readOnly ? (
+        <button type="button" onClick={() => void choose()} data-pk-media-open=""
+          className="h-8 rounded-ui-sm border border-ui-border-input bg-ui-panel px-3 text-ui-body font-medium text-ui-text hover:border-ui-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">
+          {v.src ? "Replace image" : "Choose image"}
+        </button>
+      ) : null}
+      {modal}
       {upload && !readOnly ? (
         <div className="flex flex-col gap-1">
           <input ref={fileRef} type="file" accept="image/*" hidden aria-label={`${field.label ?? name} file`} onChange={(e) => void onFile(e.currentTarget.files?.[0])} />

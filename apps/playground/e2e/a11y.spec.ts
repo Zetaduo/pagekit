@@ -34,3 +34,23 @@ for (const theme of ["light", "dark"] as const) {
     expect(await audit(page), "page").toEqual([]);
   });
 }
+
+// #22: the media modal (library with a selection + details pane, upload tab), light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`axe: media modal (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?media=1&theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    await expect(frame.locator('[data-pk="Image"]').first()).toBeVisible({ timeout: 20_000 });
+    await frame.locator('[data-pk="Image"]').first().click();
+    await page.locator("[data-pk-right] [data-pk-media-open]").first().click();
+    const modal = page.getByRole("dialog", { name: "Media library" });
+    await modal.getByRole("option").first().click();
+    expect(await audit(page), "library").toEqual([]);
+    await modal.getByRole("tab", { name: "Upload" }).click();
+    expect(await audit(page), "upload").toEqual([]);
+    await modal.getByRole("tab", { name: "From link" }).click();
+    expect(await audit(page), "link").toEqual([]);
+  });
+}

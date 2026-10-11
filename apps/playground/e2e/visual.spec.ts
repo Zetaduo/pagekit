@@ -41,6 +41,25 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+// #22: media modal, library with a selection and the details pane, light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`media modal (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?media=1&theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    await expect(frame.locator('[data-pk="Image"]').first()).toBeVisible({ timeout: 20_000 });
+    await frame.locator('[data-pk="Image"]').first().click();
+    await page.locator("[data-pk-right] [data-pk-media-open]").first().click();
+    const modal = page.getByRole("dialog", { name: "Media library" });
+    await modal.getByRole("option").nth(1).click();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(modal).toHaveScreenshot(`media-modal-${theme}.png`);
+    await modal.getByRole("tab", { name: "Upload" }).click();
+    await expect(modal).toHaveScreenshot(`media-modal-upload-${theme}.png`);
+  });
+}
+
 // #15: Insert panel grid view and the panel scrollbar, light and dark.
 for (const theme of ["light", "dark"] as const) {
   test(`insert grid + scrollbar (${theme})`, async ({ page }) => {

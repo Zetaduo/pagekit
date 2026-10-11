@@ -1,5 +1,6 @@
 import type { FieldTransformFn, UiState } from "@puckeditor/core";
 import type { ComponentType, ReactElement } from "react";
+import type { MediaAdapter } from "./media";
 import { parseStandard, type StandardSchemaV1 } from "./standard";
 
 /** Props every pagekit field UI receives (same in native and fallback mode). */
@@ -27,6 +28,8 @@ export interface FieldContext {
 export interface FieldTransport {
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
   uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
+  /** Media library (#21/#22). When present, image fields open the media modal. */
+  media?: MediaAdapter;
 }
 
 /** Field definition contract (roadmap §8.2). */

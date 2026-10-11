@@ -1,9 +1,5 @@
 "use client";
-import {
-  AlignCenter, AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignJustify, AlignLeft, AlignRight,
-  AlignStartHorizontal, AlignStartVertical, ArrowDown, ArrowRight, ArrowUp, ArrowLeft, Crop, Eye, EyeOff, Square, StretchHorizontal, StretchVertical,
-  Columns2, Rows2, LayoutGrid, Ban, type LucideIcon,
-} from "lucide-react";
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDown, ArrowRight, Crop, Eye, EyeOff, Square, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 /**
@@ -12,11 +8,7 @@ import type { ReactNode } from "react";
  */
 export const SEGMENT_ICONS: Record<string, LucideIcon> = {
   "align-left": AlignLeft, "align-center": AlignCenter, "align-right": AlignRight, "align-justify": AlignJustify,
-  "align-start-vertical": AlignStartVertical, "align-center-vertical": AlignCenterVertical, "align-end-vertical": AlignEndVertical,
-  "align-start-horizontal": AlignStartHorizontal, "align-center-horizontal": AlignCenterHorizontal, "align-end-horizontal": AlignEndHorizontal,
-  "stretch-horizontal": StretchHorizontal, "stretch-vertical": StretchVertical,
-  "arrow-right": ArrowRight, "arrow-down": ArrowDown, "arrow-left": ArrowLeft, "arrow-up": ArrowUp,
-  eye: Eye, "eye-off": EyeOff, crop: Crop, square: Square, columns: Columns2, rows: Rows2, grid: LayoutGrid, ban: Ban,
+  "arrow-right": ArrowRight, "arrow-down": ArrowDown, eye: Eye, "eye-off": EyeOff, crop: Crop, square: Square,
 };
 
 /** Text-alignment style values that read best as icons. */

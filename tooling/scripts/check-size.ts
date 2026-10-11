@@ -19,7 +19,8 @@ const budgets: Array<[string, number, number]> = [
   ["@pagekitjs/fields styles.css", gz(path.join(dist("fields"), "styles.css")), 12 * KB],
   ["@pagekitjs/blocks JS (all modules)", js("blocks"), 32 * KB],
   // Counted recursively since Phase 7 (builtin/ was previously skipped); per-file gzip overstates a bundled total.
-  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js"]), 40 * KB],
+  // 40 → 44 kB for fields v2 (#25): box-model spacing, slider, switch, icon segmented, effect rows (~+4 kB gz).
+  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js"]), 44 * KB],
   ["@pagekitjs/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
   ["@pagekitjs/fields media-modal.js (lazy)", gz(path.join(dist("fields"), "media-modal.js")), 8 * KB],
   // Phase 7: every shipped stylesheet and the editor have budgets too.

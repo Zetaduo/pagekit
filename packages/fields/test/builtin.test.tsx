@@ -156,9 +156,10 @@ describe("external", () => {
 });
 
 describe("fields v2 controls (#25)", () => {
-  function H<V>({ C, field, initial, name = "f" }: { C: (p: never) => ReactNode; field: unknown; initial: V; name?: string }) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function H<V>({ C, field, initial, name = "f" }: { C: (p: any) => ReactNode; field: unknown; initial: V; name?: string }) {
     const [v, setV] = useState<V>(initial);
-    return <><C {...({ field, name, value: v, onChange: setV } as never)} /><output data-testid="v">{JSON.stringify(v)}</output></>;
+    return <><C field={field} name={name} value={v} onChange={setV} /><output data-testid="v">{JSON.stringify(v)}</output></>;
   }
   const out = () => JSON.parse(screen.getByTestId("v").textContent!);
 

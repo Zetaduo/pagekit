@@ -29,8 +29,7 @@
   }
   [data-pk-fields] > [class*="_PuckFields-field_"]:has([data-pk-width="half"]):not(:has([data-pk-section-header])) { grid-column: span 1; }
   /* Rows of a collapsed section keep no height. */
-  [data-pk-fields] > [class*="_PuckFields-field_"]:has(> [data-pk-section-collapsed]),
-  [data-pk-fields] > [class*="_PuckFields-field_"]:has(> * > [data-pk-section-collapsed]) { padding: 0; }
+  [data-pk-fields] > [class*="_PuckFields-field_"]:has([data-pk-section-collapsed]) { padding: 0; }
   [data-pk-fields] > [class*="_PuckFields-field_"]:has([data-pk-section-header]) { padding-top: 0; }
   [data-pk-fields] > [class*="_PuckFields-field_"]:first-child:not(:has([data-pk-section-header])) { padding-top: 12px; }
 

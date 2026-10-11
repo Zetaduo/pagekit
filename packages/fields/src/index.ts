@@ -27,7 +27,7 @@ export { imageField, ImageInput, imageValue, type ImageValue, type ImageOptions 
 export { linkField, LinkInput, linkValue, isSafeHref, linkProps, pagePath, type LinkValue, type LinkOptions } from "./link";
 export { iconField, IconInput, type IconOptions } from "./icon";
 export { spacingField, SpacingInput, spacingStyle, spacingValue, SPACE_KEYS, type SpaceKey, type SpaceSide, type SpacingValue, type SpacingSides, type SpacingOptions } from "./spacing";
-export { Popover, PillToggle, Segmented, MiniSelect, SubRow } from "./ui";
+export { Popover, type VirtualAnchor, PillToggle, Segmented, MiniSelect, SubRow } from "./ui";
 
 /** Default field preset for `createPagekit({ presets: [defaultFields, basicBlocks] })`. */
 export const defaultFields: PagekitRegistry = {

@@ -28,7 +28,7 @@ const fail = (msg: string): never => {
 };
 
 /** Keys that are pagekit-only and must not reach Puck. */
-const PAGEKIT_KEYS = ["default", "required", "visibleWhen", "description", "pattern", "maxLength", "readOnly", "itemSummary", "defaultItem", "fields"];
+const PAGEKIT_KEYS = ["default", "required", "visibleWhen", "description", "pattern", "maxLength", "readOnly", "itemSummary", "defaultItem", "fields", "section", "layout", "width"];
 
 function ref(hooks: HookModule, value: unknown, where: string): ((...a: any[]) => any) | undefined {
   if (value === undefined) return undefined;
@@ -70,7 +70,7 @@ export function compileFields(manifestFields: AnyRecord, ctx: CompileContext, ho
       if (path.includes("[]")) fail(`${at}: visibleWhen is not supported inside array items`);
       conditions[[...path, name].join(".")] = f.visibleWhen as Condition;
     }
-    const meta = compact({ required: f.required, description: f.description, readOnly: f.readOnly, pattern: f.pattern, maxLength: f.maxLength });
+    const meta = compact({ required: f.required, description: f.description, readOnly: f.readOnly, pattern: f.pattern, maxLength: f.maxLength, section: f.section, layout: f.layout, width: f.width });
     const base = compact({
       label: (f.label as string | undefined) ?? titleCase(name),
       ai: f.ai,

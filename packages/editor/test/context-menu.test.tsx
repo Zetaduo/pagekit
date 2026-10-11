@@ -123,3 +123,21 @@ describe("ContextMenu", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("selectorFor (context menu parent lookup)", () => {
+  it("does not crash when a top-level block's parent has no selector", async () => {
+    const { selectorFor } = await import("../src/context-menu/CanvasContextMenu");
+    const puck = {
+      getSelectorForId: (id: string) => {
+        if (id === "s1") return { index: 0, zone: ROOT_ZONE };
+        // Puck reads `contentIds` of an undefined zone index here.
+        throw new TypeError("Cannot read properties of undefined (reading 'contentIds')");
+      },
+    } as unknown as Parameters<typeof selectorFor>[0];
+    expect(() => selectorFor(puck, "page-root")).not.toThrow();
+    expect(selectorFor(puck, "page-root")).toBeUndefined();
+    expect(selectorFor(puck, "root")).toBeUndefined();
+    expect(selectorFor(puck, undefined)).toBeUndefined();
+    expect(selectorFor(puck, "s1")).toEqual({ index: 0, zone: ROOT_ZONE });
+  });
+});

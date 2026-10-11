@@ -11,13 +11,27 @@
 
 /* Unlayered on purpose: Puck's own CSS is unlayered and would beat any @layer rule. */
   /* Inspector: Puck's per-field wrappers → DESIGN.md rows (16px panel padding, 12px between rows, no dividers). */
-  [data-pk-fields] [class*="_PuckFields-field_"] {
-    padding: 6px 16px;
+  /*
+   * Fields v2: a 2-column grid so half-width rows (W/H, Min/Max) pair up; every other row spans both columns.
+   * Section headers live inside the first field of each section and bleed to the panel edge.
+   */
+  [data-pk-fields] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 0 16px 12px;
+  }
+  [data-pk-fields] > [class*="_PuckFields-field_"] {
+    grid-column: 1 / -1;
+    padding: 4px 0;
     border: 0;
     background: transparent;
   }
-  [data-pk-fields] [class*="_PuckFields-field_"]:first-child { padding-top: 16px; }
-  [data-pk-fields] [class*="_PuckFields-field_"]:last-child { padding-bottom: 16px; }
+  [data-pk-fields] > [class*="_PuckFields-field_"]:has([data-pk-width="half"]):not(:has([data-pk-section-header])) { grid-column: span 1; }
+  /* Rows of a collapsed section keep no height. */
+  [data-pk-fields] > [class*="_PuckFields-field_"]:has([data-pk-section-collapsed]) { padding: 0; }
+  [data-pk-fields] > [class*="_PuckFields-field_"]:has([data-pk-section-header]) { padding-top: 0; }
+  [data-pk-fields] > [class*="_PuckFields-field_"]:first-child:not(:has([data-pk-section-header])) { padding-top: 12px; }
 
   /* Action bar actions (Puck buttons) inside our bar. */
   [data-pk-action-bar] [class*="_ActionBarAction_"] {

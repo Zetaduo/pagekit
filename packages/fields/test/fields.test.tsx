@@ -81,7 +81,7 @@ describe("spacing", () => {
     expect(onChange).toHaveBeenLastCalledWith({ padding: { top: "4", right: "0", bottom: "0", left: "0" } });
     const linked = { padding: { top: "2", right: "2", bottom: "2", left: "2" } } as const;
     rerender(<SpacingInput field={{ type: "spacing", label: "Spacing" }} name="sp" value={linked} onChange={onChange} ctx={ctx} />);
-    expect(screen.getByRole("switch", { name: "Link padding" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("button", { name: "Link margin and padding sides" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.change(screen.getByLabelText("padding left"), { target: { value: "8" } });
     expect(onChange).toHaveBeenLastCalledWith({ padding: { top: "8", right: "8", bottom: "8", left: "8" } });
     expect(spacingStyle(linked)).toEqual({ paddingTop: "var(--pagekit-space-2)", paddingRight: "var(--pagekit-space-2)", paddingBottom: "var(--pagekit-space-2)", paddingLeft: "var(--pagekit-space-2)" });

@@ -1,6 +1,6 @@
 # pagekit editor design spec
 
-Status: v1 (Oct 10, 2026). Source: the research in [`inspiration/REPORT.md`](inspiration/REPORT.md) and the 12 reference shots in `inspiration/`. This spec is the source of truth for the editor chrome and the UI-first field kit (roadmap Phase 3b). Implementation tokens: [`tooling/tokens/editor-ui.css`](../../tooling/tokens/editor-ui.css) (`--pagekit-ui-*`).
+Status: v2 (Oct 10, 2026; fields v2 / #25: palette, inspector anatomy and controls updated from [`inspiration/fields-v2/`](inspiration/fields-v2/)). v1: Source: the research in [`inspiration/REPORT.md`](inspiration/REPORT.md) and the 12 reference shots in `inspiration/`. This spec is the source of truth for the editor chrome and the UI-first field kit (roadmap Phase 3b). Implementation tokens: [`tooling/tokens/editor-ui.css`](../../tooling/tokens/editor-ui.css) (`--pagekit-ui-*`).
 
 > **Two token sets, never mixed.**
 > - `--pagekit-ui-*` (this document): the **editor's own UI** (toolbar, panels, fields, popovers). Fixed by design and not user-editable. Tailwind utilities: `bg-ui-*`, `text-ui-*`, `border-ui-*`, `rounded-ui-*`, `font-ui-*`, `text-ui-<size>`, `shadow-ui-popover`.
@@ -10,8 +10,8 @@ Status: v1 (Oct 10, 2026). Source: the research in [`inspiration/REPORT.md`](ins
 
 ## 1. Principles
 
-1. **Dense and calm.** 32px controls, a 4px grid and neutral surfaces, so the canvas carries the colour.
-2. **Accent is for selection, not action.** Indigo `#646BF0` marks selection, focus, active drop zones and toggles. Primary actions (Save Draft, Save Changes) use near-black `#111318`. Publish is the only accent-coloured button.
+1. **Dense and calm.** 28px controls (32px buttons), a 4px grid and neutral surfaces, so the canvas carries the colour.
+2. **Accent is for selection, not action.** Violet `#6E4BF5` (dark `#7C48FF`, sampled from Steve's reference inspector) marks selection, focus, active drop zones, toggles, the padding box and active icon segments. Primary actions (Save Draft, Save Changes) use near-black `#111318`. Publish is the only accent-coloured button.
 3. **Numbers are mono.** Numeric, unit and hex values use JetBrains Mono so columns line up.
 4. **Every panel answers "what is this?"** Each one has a heading, a short description, the fields, helper text and microcopy (ref 08).
 5. **Both themes come from the same tokens.** Dark mode only swaps values (`[data-theme=dark]`), never structure.
@@ -20,24 +20,27 @@ Status: v1 (Oct 10, 2026). Source: the research in [`inspiration/REPORT.md`](ins
 
 | Role | Token | Light | Dark |
 |---|---|---|---|
-| Canvas surround / app background | `--pagekit-ui-canvas` | `#F4F6F8` | `#0A0A0A` |
-| Panel | `--pagekit-ui-panel` | `#FFFFFF` | `#141414` |
-| Subtle / hover | `--pagekit-ui-subtle` | `#F2F5F7` | `#1B1A17` |
-| Sunken / disabled | `--pagekit-ui-sunken` | `#E9EDF1` | `#0F0F0E` |
-| Raised (popover, modal) | `--pagekit-ui-raised` | `#FFFFFF` | `#1B1A17` |
-| Divider | `--pagekit-ui-divider` | `#D8DDE3` | `#2A2A28` |
-| Input border | `--pagekit-ui-border-input` | `#8A94A1` | `#6B665E` |
-| Text primary | `--pagekit-ui-text` | `#161B22` | `#F1E2D4` (warm cream) |
-| Text secondary (labels) | `--pagekit-ui-text-secondary` | `#4A5563` | `#C4B8AC` |
-| Text tertiary (helper, placeholder) | `--pagekit-ui-text-tertiary` | `#6B7480` | `#8C847B` |
-| Accent (selection, focus, toggles, drop zone) | `--pagekit-ui-accent` | `#646BF0` | `#8B92FF` |
-| Accent soft (drop highlight, selected row) | `--pagekit-ui-accent-soft` | `#EEF0FE` | `#23253F` |
-| Primary action bg / fg | `--pagekit-ui-primary` / `--pagekit-ui-on-primary` | `#111318` / `#FFFFFF` | `#F1E2D4` / `#141414` |
+| Canvas surround / app background | `--pagekit-ui-canvas` | `#F4F5F7` | `#0A0A0A` |
+| Panel | `--pagekit-ui-panel` | `#FFFFFF` | `#131313` |
+| Subtle / hover | `--pagekit-ui-subtle` | `#F3F4F6` | `#1C1C1E` |
+| Sunken (input wells, segmented tracks, slider track) | `--pagekit-ui-sunken` | `#ECEEF2` | `#0C0C0C` |
+| Raised (popover, modal, active segment) | `--pagekit-ui-raised` | `#FFFFFF` | `#1C1C1E` |
+| Divider | `--pagekit-ui-divider` | `#E4E6EA` | `#262628` |
+| Input border (hover, off switch track) | `--pagekit-ui-border-input` | `#8A919E` | `#636369` |
+| Text primary | `--pagekit-ui-text` | `#15171C` | `#ECECEE` |
+| Text secondary (labels) | `--pagekit-ui-text-secondary` | `#4B5060` | `#A5A4A7` |
+| Text tertiary (inline labels, helper, placeholder) | `--pagekit-ui-text-tertiary` | `#656A79` | `#8B8A90` |
+| Accent (selection, focus, toggles, drop zone) | `--pagekit-ui-accent` | `#6E4BF5` | `#7C48FF` |
+| Accent as text | `--pagekit-ui-accent-text` | `#5F3CE6` | `#A283FF` |
+| Accent soft (drop highlight, selected row, token chip) | `--pagekit-ui-accent-soft` | `#F0ECFE` | `#2A2142` |
+| Primary action bg / fg | `--pagekit-ui-primary` / `--pagekit-ui-on-primary` | `#111318` / `#FFFFFF` | `#ECECEE` / `#131313` |
 | Warning (unsaved changes) | `--pagekit-ui-warning` | `#C2661F` | same |
-| Danger / success (validation only) | `--pagekit-ui-danger` / `--pagekit-ui-success` | `#D92D20` / `#12805C` | `#F0645A` / same |
+| Danger / success (validation only) | `--pagekit-ui-danger` / `--pagekit-ui-success` | `#D92D20` / `#12805C` | `#F0645A` / `#3FBF8A` |
 | Focus ring | `--pagekit-ui-focus-ring` | `0 0 0 2px accent` | same |
 
-Dark-mode secondary/tertiary/sunken/input-border values are derived (the research gives only canvas, panel, raised, border, text and accent). Phase 3b checked every pair against WCAG AA (4.5:1 for text, 3:1 for control borders and accent) and adjusted light tertiary (`#8A94A1` → `#6B7480`), input borders (light `#B9C1CA` → `#8A94A1`, dark `#3A3A37` → `#6B665E`) and dark danger (`#F0645A`). `bun run check:contrast` enforces this in CI.
+**Fields v2 (#25) palette.** The dark theme moved from warm (cream text on `#141414`) to the neutral greys of Steve's reference (panel `#131313`, wells `#0C0C0C`, active cells `#1C1C1E`); light follows SlothUI (white panel, `#ECEEF2` wells). The violet was sampled from the reference's link button and active alignment icon (`#7C48FF`) and darkened slightly for light (`#6E4BF5`, 5.3:1 with white). Inputs are **filled wells** with a transparent border that shows `border-input` on hover and the accent on focus; they are identified by the well, the label and the value, as in both references. The off switch track uses `border-input`, so it keeps 3:1 against the panel.
+
+Dark-mode secondary/tertiary/sunken/input-border values are derived (the research gives only canvas, panel, raised, border, text and accent). Phase 3b checked every pair against WCAG AA (4.5:1 for text, 3:1 for control borders and accent) and adjusted light tertiary (`#8A94A1` → `#6B7480`), input borders (light `#B9C1CA` → `#8A94A1`, dark `#3A3A37` → `#6B665E`) and dark danger (`#F0645A`). `bun run check:contrast` enforces this in CI. Fields v2 adds pairs: secondary/tertiary text on `sunken` (labels and values inside wells), `accent-text` on panel/raised, `on-accent` on `accent-strong`, and the accent on `sunken`.
 
 ## 3. Typography
 
@@ -46,8 +49,10 @@ UI face: **Inter** (fallback: system grotesk). Numbers and hex: **JetBrains Mono
 | Use | Token | Size / line | Weight | Notes |
 |---|---|---|---|---|
 | Helper, meta | `text-ui-helper` | 11 / 16 | 400 | tertiary colour |
-| Field label | `text-ui-label` | 12 / 16 | 500 | secondary colour |
-| Section header | `text-ui-label` | 12 / 16 | 500 | UPPERCASE, `0.04em` tracking (`--pagekit-ui-tracking-section`) |
+| Field label (stacked) | `text-ui-label` | 12 / 16 | 500 | secondary colour |
+| Field label (inline row, in-input prefix) | `text-ui-label` | 12 / 16 | 400 | tertiary colour |
+| Inspector section header | `text-ui-body` | 13 / 18 | 500 | primary colour, caret left (fields v2) |
+| Panel group header (Insert) | `text-ui-label` | 12 / 16 | 500 | UPPERCASE, `0.04em` tracking (`--pagekit-ui-tracking-section`) |
 | Input text, block labels | `text-ui-body` | 13 / 18 | 400 | |
 | Tabs, segmented labels | `text-ui-body` | 13 / 18 | 500 | |
 | Panel title | `text-ui-title` | 14 / 20 | 600 | |
@@ -87,35 +92,75 @@ UI face: **Inter** (fallback: system grotesk). Numbers and hex: **JetBrains Mono
 | Top toolbar | `--pagekit-ui-toolbar-h` 48px | Panel background, bottom divider. **Left:** breadcrumb (page title / slug, page switcher slot) and save status ("Unsaved changes" in warning colour; Saving… / Saved in tertiary). **Centre:** viewport segmented control (desktop / tablet / mobile icons) plus a mono `W × H` readout. **Right:** Undo / Redo icon buttons, Preview (outline), Save Draft (primary black), Publish (accent). |
 | Left panel | `--pagekit-ui-left-w` 260px, collapses to `--pagekit-ui-rail-w` 56px | 40px underline tabs **Insert \| Layers**. Insert: search plus a list/grid segmented toggle (persisted UI state), then either a single-column list of 36px rows (`--pagekit-ui-insert-row-h`) with icon, label and a grip on hover, or a grid of tiles (2 columns at the 260px panel, 3 from a 22rem container; 1.4:1 tiles, `radius-md`, 1px divider border, 20px icon over a 2-line label, hover `subtle` + `border-input`, focus ring accent; arrow keys move in 2D). Both are grouped by category with uppercase section headers. Layers: collapsible tree with eye and trash on hover, selected row in accent-soft. The collapsed rail shows tab icons; clicking the active tab collapses or expands. |
 | Canvas | fluid, min `--pagekit-ui-canvas-min-w` 640px (target 55–60% of 1440) | Canvas-colour surround, device frame sized to the viewport with a size label, dashed accent drop zones ("Drag a block here"), and an accent selection outline. |
-| Right panel | `--pagekit-ui-right-w` 296px | 40px underline tabs **Properties \| Theme**. Properties: panel title, description, then collapsible sections with 1px dividers (Content, Layout, Typography, Colour, Spacing, Visibility). Empty state: "Select a section or block". Theme: the site-token editor (Phase 6c), with colour tokens as swatch + hex, font and weight selects, size and letter-spacing pair, and an "Advanced" modal for CSS upload and Google Fonts (ref 06). |
+| Right panel | `--pagekit-ui-right-w` 296px | 40px underline tabs **Properties \| Theme**. Properties: the block title row, then collapsible caret sections (see §6.1). Empty state: "Select a section or block". Theme: the site-token editor (Phase 6c), with colour tokens as swatch + hex, font and weight selects, size and letter-spacing pair, and an "Advanced" modal for CSS upload and Google Fonts (ref 06). |
 
 Responsive behaviour: below 1100px the right panel becomes an overlay drawer; below 840px the left panel collapses to the rail (this keeps the fold logic from the legacy shell).
 
-## 6. Controls
+## 6. Controls (fields v2, #25)
 
-All controls are `--pagekit-ui-control-h` (32px) unless noted, with text-ui-body text, a 6px radius, a 1px input border, a focus ring on `:focus-visible`, and the sunken background when disabled. Labels sit above the control (6px gap); helper text sits below in tertiary.
+References: [`01-steve-reference-dark-inspector.png`](inspiration/fields-v2/01-steve-reference-dark-inspector.png) (primary) and [`02-slothui-page-builder.jpg`](inspiration/fields-v2/02-slothui-page-builder.jpg) (light variant). Magicweb is a loose field reference only: no black tab bar, no white sections.
+
+### 6.1 Inspector anatomy
+
+```
+┌ Properties │ Page ─────────────────────────┐  40px tabs
+│ [H] Heading                           ⋯   │  44px block title row: icon, name (description as tooltip), ⋯ = block menu
+├───────────────────────────────────────────┤
+│ ⌄ Content                                 │  36px section header (13/500, caret), 1px divider above
+│   Text      [Build pages, not tickets   ] │  inline row: 76px muted label + 28px control
+│   Level     [H1                       ⌄ ] │
+│ ⌄ Typography                              │
+│   Align     [ ≡ | ≡ | ≡ ]                 │  icon segmented, active cell filled + violet icon
+│ › Spacing                                 │  collapsed (state persisted per section title, #19 UI store)
+└───────────────────────────────────────────┘
+```
+
+- **Sections.** Fields are grouped into collapsible caret sections in the order Content, Layout, Size, Spacing, Typography, Background, Border, Effects, then any custom section in first-seen order. A field picks its section with `section` in a manifest (or `metadata.pagekit.section` in code; blocks use the `section()` helper). Without one, the editor infers it from the prop name and type (`padding*`/`gap`/spacing → Spacing, colour/gradient/`background` → Background, `radius`/`border` → Border, shadow/`opacity` → Effects, `width`/`height`/`min*`/`max*` → Size, `align`/`direction`/`columns` → Layout, everything else → Content). Grouping only reorders the inspector; stored data is untouched.
+- **Collapse state** is UI state (`inspector.section.<Title>`), shared by every block with that section and persisted with the rest of the editor UI state.
+- **Block title row:** the block's icon and label, and a ⋯ button that opens the canvas block menu (duplicate, copy/paste, insert, move, select parent, delete) anchored under it. Hidden when `contextMenu={false}`.
+- **Grid.** The field list is a 2-column grid with an 8px gap; rows span both columns except half-width fields (`width: "half"`), which pair up (W/H, Min/Max, X/Y).
+
+### 6.2 Rows
+
+| Layout | When | Spec |
+|---|---|---|
+| **Inline** (default for text, number, select, segmented radio, switch, colour, icon, date) | single-value controls | `--pagekit-ui-label-w` 76px label (12/400 tertiary, truncates) + control; helper/error under the control column. Reset-to-default sits after the label. |
+| **Stacked** (textarea, rich text, array, object, external, image, link, spacing, typography, gradient, shadow, code, responsive; text with a counter) | composite editors | label above (12/500 secondary), 6px gap. |
+| **Half / bare** (`width: "half"`) | paired values | no outer label: the label is a muted prefix inside the well (`W 462`), still drag-to-scrub; the input carries the label as its accessible name. |
+
+Override per field with `layout: "inline" | "stacked"` (manifest) or `metadata.pagekit.layout`. Custom field types declare a default with `defineField({ layout })`.
+
+### 6.3 Control specs
+
+All controls are `--pagekit-ui-control-h` (28px), 13px text, radius sm, a filled `sunken` well with a transparent 1px border (`border-input` on hover, accent + 25% accent ring on focus-visible, danger when invalid), and 50% opacity when disabled. Read-only drops the well.
 
 | Control | Spec |
 |---|---|
-| **Text input / textarea** | 32px; 1px `border-input`; radius sm; 8px horizontal padding; placeholder tertiary. Textarea min 3 rows. Error: danger border plus an 11px message. |
-| **Number with unit** | Input plus a mono unit suffix (`PX`, `%`, `EM`) inside the right edge. Drag-to-scrub on the label; arrow keys step ±1 (Shift ±10). Paired values (W/H) are joined by a link toggle (tooltip "Lock aspect ratio"). |
-| **Select** | Full width, chevron on the right, popover list in raised + shadow, radius md, using the portal container. |
-| **Segmented control** | `--pagekit-ui-segmented-h` 28px; radius md; subtle track; active segment filled (panel bg + 1px divider, or accent for toggled modes); inactive segments ghost; labels 13/500 or 16px icons. Used for viewport, Flex/Grid, direction, alignment. |
-| **Spacing box** | Box-model diagram: outer margin ring and inner padding ring, with one mono input per side (top/right/bottom/left) on each ring, a centre preview, and a link toggle per ring for equal values. Values accept site spacing tokens. |
-| **Slider** | 4px track (`--pagekit-ui-slider-track`) in sunken, accent fill, 14px round thumb (`--pagekit-ui-slider-thumb`) with a panel-colour border, and a mono value input on the right. |
-| **Pill toggle** | 28×16 (`--pagekit-ui-toggle-w/h`), radius full; off = sunken track, on = accent track; the white knob animates 120ms. |
+| **Text input / textarea** | 28px well, 8px padding, placeholder tertiary. Textarea min 3 rows. |
+| **Number with unit** | Mono value, unit suffix (`PX`, `%`) inside the right edge. Drag-to-scrub on the label (or the in-input prefix for half-width pairs); ↑/↓ ±step (Shift ×10). |
+| **Slider** (`metadata.pagekit.control: "slider"` with min/max) | 4px `sunken` track with an accent fill, 14px panel-coloured thumb with a 2px accent ring, then a 64px mono value input. A native range input keeps keyboard/AT support. Also used for the colour picker's alpha. |
+| **Select** | Well with a 14px chevron; listbox popover in raised + shadow, 28px options, check on the selected one. |
+| **Segmented (text)** | 28px `sunken` track, 2px inset; cells 12/500 tertiary; the active cell is **filled** (`raised` + hairline + soft shadow) with primary text. Used for Display (Block/Flex/Grid/None), viewport, presets. Radio fields with ≤4 short options render this way. |
+| **Segmented (icon)** | Same track; 15px lucide icons; the active icon turns `accent-text`. Options name an icon with `icon` (`align-left`, `eye-off`, `crop`…), or well-known values get one (left/center/right/justify, visible/hidden/clip/scroll). Each cell's label is its accessible name and tooltip. |
+| **Switch** | 30×18, radius full; off = `border-input` track, on = accent; 14px white knob slides 120ms. Boolean radios (the manifest `toggle` sugar) render as a switch in an inline row. |
+| **Spacing box** | Nested box model: an outer **dashed** margin box and an inner **solid accent** padding box (accent-soft tint), a value on every side shown in px (token steps × 4) with **Auto** for margins, 7px square **handles** on each edge that scrub a side by dragging (8px per step, outward = larger), and a centre **link toggle** (filled accent when linked) that makes every side of a ring follow the one you edit. Each value is a native select (keyboard + screen reader). Replaces the v1 ring editor; the value shape is unchanged. |
+| **Colour row** | One well: 20px swatch (opens the picker), `#` + mono hex, and an alpha readout after a hairline. A site token shows as an accent-soft **token chip** with a detach ×. |
+| **Typography row** | Family select (full width), then Weight + Size and Line + Tracking pairs, then a Style row of icon toggles (italic, uppercase). |
+| **Effect rows** (shadow) | Preset segmented (None/SM/MD/LG) beside a mini preview, then a "Box shadows" header with **+** (up to 4 layers). Each layer is a row (caret, colour dot, `x y blur spread` summary, −); expanded it shows paired X/Y and Blur/Spread cells with in-well labels, the colour row and an Inset switch. |
 | **Checkbox** | 16px (`--pagekit-ui-checkbox`), radius xs; on = primary fill with a white check. |
-| **Colour row** | 18px rounded swatch (`--pagekit-ui-swatch`) plus a mono hex input (no `#` typed; shown as a prefix) plus an optional opacity `%` input. Clicking the swatch opens a picker popover (saturation area, hue and alpha sliders, site-token swatches first). |
-| **Tabs** | 40px bar, 13/500 labels, active = text primary with a 2px underline (primary in light, cream in dark), inactive = secondary. |
-| **Buttons** | 32px, radius sm. Primary: `primary` bg. Accent: `accent` bg (Publish only). Outline: 1px `border-input`. Ghost / icon: 32×32, hover subtle. |
-| **Section header** | Uppercase 12/500, tracked, secondary; a chevron to collapse; an optional "+" on the right. |
+| **Tabs** | 40px bar, 13/500 labels, active = text primary with a 2px underline, inactive = secondary. |
+| **Buttons** | 32px, radius sm. Primary: `primary` bg. Accent: `accent` bg (Publish only). Outline: 1px `border-input`. Ghost / icon: 28–32px square, hover subtle. |
 | **Array (list) field** | Rows in a 1px divider container (radius sm), each with grip, summary and kebab menu (duplicate, delete). "Add item" ghost button. Reorder by drag and by keyboard (Alt+↑/↓). |
 | **Object field** | Collapsible group with an indented 1px left rule. |
 | **External field** | Readonly summary row with a "Choose…" button that opens a modal picker (search, list, select). |
 
-States for every control: default, hover (border becomes text-tertiary), focus-visible (accent ring), active, disabled, readOnly (no border, subtle bg), error.
+States for every control: default, hover, focus-visible (accent ring), active, disabled, readOnly, error. Every field state has light and dark visual baselines (`apps/catalogue/e2e/field-states.visual.spec.ts`, including the v2 variants toggle, slider, display, overflow and pair).
 
 - **Scrollbars:** every panel scroll area uses the `pk-scroll` utility: thin (8px in WebKit), transparent track, `border-input` pill thumb that darkens to `text-tertiary` on hover. Light and dark come from the tokens.
+
+### 6.4 Deferred from the references
+
+Selector/class chips with a dropdown (Steve's "Selector" section), Transition / Transforms / Filters / Backdrop-filter effect rows, and Position/X/Y controls need block props that don't exist yet; the row patterns above (token chip, "+" effect rows, half-width pairs) are what they will use.
 
 ## 7. Motion
 
@@ -133,5 +178,6 @@ States for every control: default, hover (border becomes text-tertiary), focus-v
 | Save/publish popover, status | 07 |
 | Colour row, border grid, slider | 10 |
 | Segmented controls, toggles, collapsible inspector sections | 11, 12 |
+| Fields v2: inspector anatomy, box-model spacing, rows, palette | `fields-v2/01` (dark, primary), `fields-v2/02` (light) |
 
 Caveat from the research: 7 of 12 shots come from one designer's series (02–08). The palette has been cross-checked against 01, 09, 10, 11 and 12.

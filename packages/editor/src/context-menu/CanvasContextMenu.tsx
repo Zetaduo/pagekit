@@ -8,11 +8,14 @@ import { matchComponent } from "../shell/InsertPanel";
 import { allowedIn, clipboard, cloneWithNewIds, newId, ROOT_ZONE, zoneItems } from "./actions";
 import { ContextMenu, menuItemClass, menuKeyNav, pointAnchor, type ContextMenuEntry } from "./ContextMenu";
 
+/** Window event that opens the block menu for the selected block at `detail: { x, y }` (the inspector's ⋯). */
+export const BLOCK_MENU_EVENT = "pagekit:block-menu";
+
 /**
  * Puck's getSelectorForId throws (reading `contentIds` of undefined) for ids it has no zone index for,
  * e.g. the root, or the parent Puck reports for a top-level block. Treat those as "no selector".
  */
-function selectorFor(puck: PuckApi, id: string | undefined): { index: number; zone: string } | undefined {
+export function selectorFor(puck: PuckApi, id: string | undefined): { index: number; zone: string } | undefined {
   if (!id || id === "root") return undefined;
   try {
     return puck.getSelectorForId(id) ?? undefined;
@@ -168,6 +171,20 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
     setTarget({ ...hit, at: pointAnchor(p.x, p.y) });
     return true;
   }, [getPuck]);
+
+  // The inspector's ⋯ button opens the block menu for the selected block at the button (BLOCK_MENU_EVENT).
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+      const puck = getPuck();
+      const sel = puck.appState.ui.itemSelector;
+      const item = puck.selectedItem;
+      if (!sel || !item) return;
+      openAt({ kind: "block", id: item.props.id, zone: sel.zone ?? ROOT_ZONE, index: sel.index }, x, y, document);
+    };
+    window.addEventListener(BLOCK_MENU_EVENT, onOpen);
+    return () => window.removeEventListener(BLOCK_MENU_EVENT, onOpen);
+  }, [getPuck, openAt]);
 
   useEffect(() => {
     const offs: Array<() => void> = [];

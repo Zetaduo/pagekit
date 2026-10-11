@@ -1,12 +1,13 @@
 "use client";
 import { Check, ChevronDown } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { FieldShell, useFieldPortal } from "../shell";
-import { cx, Popover } from "../ui";
+import { FieldShell, humanize, rowLayout, useFieldPortal } from "../shell";
+import { allIcons, segmentIcon } from "../segment-icons";
+import { cx, PillToggle, Popover, segCellClass, segTrackClass } from "../ui";
 import { useFieldState, type BuiltinFieldProps } from "./common";
 import { controlClass } from "./text";
 
-type Option = { label: string; value: unknown };
+type Option = { label: string; value: unknown; icon?: string };
 type ChoiceDef = { type: "select" | "radio"; label?: string; options: Option[] };
 
 const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -57,7 +58,7 @@ export function SelectField(p: BuiltinFieldProps<ChoiceDef & { type: "select" }>
   };
 
   return (
-    <FieldShell label={p.field.label} name={p.name} htmlFor={s.id} description={s.rules.description} required={s.rules.required} error={s.error} readOnly={s.readOnly}>
+    <FieldShell label={p.field.label} name={p.name} htmlFor={s.id} description={s.rules.description} required={s.rules.required} error={s.error} readOnly={s.readOnly} layout={rowLayout(s.rules, "inline")} width={s.rules.width}>
       <button
         ref={anchor}
         id={s.id}
@@ -76,12 +77,12 @@ export function SelectField(p: BuiltinFieldProps<ChoiceDef & { type: "select" }>
         data-readonly={s.readOnly || undefined}
         className={cx(
           controlClass,
-          "flex h-(--pagekit-ui-control-h) items-center justify-between gap-2 px-2 text-left data-readonly:border-transparent data-readonly:bg-ui-subtle",
-          open && "border-ui-accent ring-2 ring-ui-accent/30",
+          "flex h-(--pagekit-ui-control-h) items-center justify-between gap-2 px-2 text-left data-readonly:border-transparent data-readonly:bg-transparent",
+          open && "border-ui-accent ring-2 ring-ui-accent/25",
         )}
       >
         <span className={cx("truncate", selected < 0 && "text-ui-tertiary")}>{selected >= 0 ? options[selected]!.label : "Select…"}</span>
-        {s.readOnly ? null : <ChevronDown size={16} strokeWidth={1.5} aria-hidden className={cx("shrink-0 text-ui-tertiary transition-transform duration-120", open && "rotate-180")} />}
+        {s.readOnly ? null : <ChevronDown size={14} strokeWidth={1.5} aria-hidden className={cx("shrink-0 text-ui-tertiary transition-transform duration-120", open && "rotate-180")} />}
       </button>
       <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} container={container} label={`${p.field.label ?? p.name} options`} width={anchor.current?.offsetWidth ?? 264}>
         <ul id={listId} role="listbox" aria-labelledby={s.id} className="-m-2 max-h-64 overflow-y-auto" onKeyDown={onKey}>
@@ -94,7 +95,7 @@ export function SelectField(p: BuiltinFieldProps<ChoiceDef & { type: "select" }>
               data-active={i === active || undefined}
               onPointerMove={() => setActive(i)}
               onClick={() => choose(i)}
-              className="flex h-8 cursor-default items-center justify-between gap-2 rounded-ui-xs px-2 text-ui-body text-ui-text data-active:bg-ui-subtle aria-selected:font-medium"
+              className="flex h-7 cursor-default items-center justify-between gap-2 rounded-ui-xs px-2 text-ui-body text-ui-text data-active:bg-ui-subtle aria-selected:font-medium"
             >
               <span className="truncate">{o.label}</span>
               {i === selected ? <Check size={14} strokeWidth={2} aria-hidden className="text-ui-accent-text" /> : null}
@@ -107,16 +108,32 @@ export function SelectField(p: BuiltinFieldProps<ChoiceDef & { type: "select" }>
 }
 
 /**
- * Radio: a segmented control (28px track, active = panel fill) for up to 4 short options, otherwise a vertical
- * radio list. Arrow keys move and select (roving tabindex), per the WAI-ARIA radio group pattern.
+ * Radio (fields v2):
+ * - exactly two boolean options (the manifest `toggle` sugar compiles to On/Off): a toggle switch in an inline row;
+ * - up to 4 short options: a segmented control (sunken track, filled active cell). Options with an `icon` (or
+ *   well-known values such as left/center/right) render icon-only cells, named by their label;
+ * - otherwise a vertical radio list.
+ * Arrow keys move and select (roving tabindex), per the WAI-ARIA radio group pattern.
  */
 export function RadioField(p: BuiltinFieldProps<ChoiceDef & { type: "radio" }>) {
   const s = useFieldState(p);
   const options = p.field.options ?? [];
   const selected = options.findIndex((o) => same(o.value, p.value));
-  const segmented = options.length <= 4 && options.every((o) => o.label.length <= 12);
   const locked = s.readOnly || s.disabled;
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const isSwitch = options.length === 2 && options.some((o) => o.value === true) && options.some((o) => o.value === false);
+  const icons = !isSwitch && options.length <= 6 && allIcons(options);
+  const segmented = icons || (options.length <= 4 && options.every((o) => o.label.length <= 12));
+  if (isSwitch) {
+    const on = p.value === true;
+    return (
+      <FieldShell label={p.field.label} name={p.name} htmlFor={s.id} description={s.rules.description} required={s.rules.required} error={s.error} readOnly={s.readOnly} layout={rowLayout(s.rules, "inline")}>
+        <span className="flex h-(--pagekit-ui-control-h) items-center">
+          <PillToggle id={s.id} label={p.field.label ?? humanize(p.name)} checked={on} disabled={locked} onChange={(v) => { p.onChange(v); s.onBlur(); }} />
+        </span>
+      </FieldShell>
+    );
+  }
   const move = (e: KeyboardEvent, i: number) => {
     const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
     if (!d || locked) return;
@@ -126,18 +143,15 @@ export function RadioField(p: BuiltinFieldProps<ChoiceDef & { type: "radio" }>) 
     refs.current[n]?.focus();
   };
   return (
-    <FieldShell label={p.field.label} name={p.name} htmlFor={s.id} group description={s.rules.description} required={s.rules.required} error={s.error} readOnly={s.readOnly}>
+    <FieldShell label={p.field.label} name={p.name} htmlFor={s.id} group description={s.rules.description} required={s.rules.required} error={s.error} readOnly={s.readOnly} layout={segmented ? rowLayout(s.rules, "inline") : "stacked"}>
       <div
         role="radiogroup"
         aria-labelledby={`${s.id}-label`}
         aria-invalid={s.error ? true : undefined}
         aria-disabled={s.disabled || undefined}
         data-disabled={s.disabled || undefined}
-        className={
-          segmented
-            ? cx("flex h-(--pagekit-ui-segmented-h) items-stretch gap-0.5 rounded-ui-md bg-ui-subtle p-0.5 data-disabled:bg-ui-sunken data-disabled:opacity-60", s.error && "ring-1 ring-ui-danger")
-            : "flex flex-col gap-1"
-        }
+        data-pk-segmented={segmented ? (icons ? "icon" : "text") : undefined}
+        className={segmented ? cx(segTrackClass, "h-(--pagekit-ui-segmented-h)", s.error && "ring-1 ring-ui-danger") : "flex flex-col gap-1"}
       >
         {options.map((o, i) => {
           const on = i === selected;
@@ -150,6 +164,8 @@ export function RadioField(p: BuiltinFieldProps<ChoiceDef & { type: "radio" }>) 
               type="button"
               role="radio"
               aria-checked={on}
+              aria-label={icons ? o.label : undefined}
+              title={icons ? o.label : undefined}
               tabIndex={on || (selected < 0 && i === 0) ? 0 : -1}
               disabled={s.disabled}
               onClick={() => !locked && p.onChange(o.value)}
@@ -157,12 +173,12 @@ export function RadioField(p: BuiltinFieldProps<ChoiceDef & { type: "radio" }>) 
               onBlur={s.onBlur}
               className={
                 segmented
-                  ? "min-w-0 flex-1 truncate rounded-ui-sm px-2 text-ui-body font-medium text-ui-secondary transition-colors duration-120 hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:cursor-not-allowed disabled:hover:text-ui-secondary aria-checked:bg-ui-panel aria-checked:text-ui-text aria-checked:shadow-[0_0_0_1px_var(--pagekit-ui-divider)]"
+                  ? cx(segCellClass, "text-ui-label", icons && "aria-checked:text-ui-accent-text!")
                   : "group flex h-7 items-center gap-2 rounded-ui-xs px-1 text-left text-ui-body text-ui-text hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:cursor-not-allowed disabled:text-ui-tertiary"
               }
             >
               {segmented ? (
-                o.label
+                icons ? segmentIcon(o, true) : o.label
               ) : (
                 <>
                   <span aria-hidden className="grid size-4 place-items-center rounded-ui-full border border-ui-border-input bg-ui-panel group-hover:border-ui-tertiary group-aria-checked:border-ui-accent">

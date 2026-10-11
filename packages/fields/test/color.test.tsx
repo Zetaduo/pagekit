@@ -13,7 +13,7 @@ describe("colorField", () => {
     fireEvent.blur(input);
     expect(onChange).toHaveBeenLastCalledWith("#00ff00");
     fireEvent.change(input, { target: { value: "zz" } });
-    expect(input.className).toContain("border-ui-danger");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onChange).toHaveBeenCalledTimes(1);
   });

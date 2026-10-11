@@ -5,8 +5,10 @@ import { expect, test, type Locator } from "@playwright/test";
 const TYPES = [
   "text", "textarea", "number", "select", "radio", "array", "object", "external",
   "color", "image", "link", "icon", "spacing", "typography", "responsive", "code", "date", "gradient", "shadow",
+  // fields v2 (#25) control variants
+  "toggle", "slider", "display", "overflow", "pair",
 ] as const;
-const target = (card: Locator) => card.locator("input, textarea, [role=combobox], [role=radio], [data-pk-row-toggle], button").first();
+const target = (card: Locator) => card.locator("input:not([type=range]), textarea, [role=combobox], [role=radio], [role=switch], [data-pk-row-toggle], select, button").first();
 
 for (const theme of ["light", "dark"] as const) {
   test.describe(`field states (${theme})`, () => {

@@ -81,7 +81,10 @@ test("reset to default restores a block prop in the editor", async ({ page }) =>
   await frame.locator('[data-pk="Stats"]').first().click();
   const reset = page.getByRole("button", { name: "Reset Dividers to default" });
   await expect(reset).toHaveCount(0);
-  await page.getByRole("radiogroup", { name: /Dividers/ }).getByRole("radio", { name: "Off" }).click();
+  // Boolean toggles render as a switch (fields v2, #25).
+  const sw = page.getByRole("switch", { name: "Dividers" });
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await sw.click();
   await expect(reset).toBeVisible();
   await expect(frame.locator('[data-pk="Stats"] dl > div').first()).not.toHaveClass(/border-l-2/);
   await reset.click();

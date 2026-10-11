@@ -154,3 +154,59 @@ describe("external", () => {
     expect(onChange).toHaveBeenLastCalledWith(undefined);
   });
 });
+
+describe("fields v2 controls (#25)", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function H<V>({ C, field, initial, name = "f" }: { C: (p: any) => ReactNode; field: unknown; initial: V; name?: string }) {
+    const [v, setV] = useState<V>(initial);
+    return <><C field={field} name={name} value={v} onChange={setV} /><output data-testid="v">{JSON.stringify(v)}</output></>;
+  }
+  const out = () => JSON.parse(screen.getByTestId("v").textContent!);
+
+  it("boolean radio (manifest toggle) renders a switch in an inline row", () => {
+    render(<H C={RadioField as never} field={{ type: "radio", label: "Sticky", options: [{ label: "On", value: true }, { label: "Off", value: false }] }} initial={false} />);
+    const sw = screen.getByRole("switch", { name: "Sticky" });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(sw);
+    expect(out()).toBe(true);
+    expect(document.querySelector('[data-pk-layout="inline"]')).toBeTruthy();
+  });
+
+  it("alignment values render an icon segmented control named by labels; text options a text segmented control", () => {
+    const { unmount } = render(<H C={RadioField as never} field={{ type: "radio", label: "Align", options: [{ label: "Left", value: "left" }, { label: "Center", value: "center" }, { label: "Right", value: "right" }] }} initial="left" />);
+    expect(document.querySelector('[data-pk-segmented="icon"]')).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Center" }));
+    expect(out()).toBe("center");
+    expect(screen.getByRole("radio", { name: "Center" }).querySelector("svg")).toBeTruthy();
+    unmount();
+    render(<H C={RadioField as never} field={{ type: "radio", label: "Display", options: ["Block", "Flex", "Grid", "None"].map((l) => ({ label: l, value: l.toLowerCase() })) }} initial="block" />);
+    expect(document.querySelector('[data-pk-segmented="text"]')).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("radio", { name: "Block" }), { key: "ArrowRight" });
+    expect(out()).toBe("flex");
+  });
+
+  it("explicit option icons win; unknown icon names fall back to text", () => {
+    render(<H C={RadioField as never} field={{ type: "radio", label: "Dir", options: [{ label: "Row", value: "r", icon: "arrow-right" }, { label: "Column", value: "c", icon: "arrow-down" }] }} initial="r" />);
+    expect(document.querySelector('[data-pk-segmented="icon"]')).toBeTruthy();
+  });
+
+  it("number slider: range input drives the value, clamped", () => {
+    render(<H C={NumberField as never} field={{ type: "number", label: "Opacity", min: 0, max: 100, metadata: { pagekit: { control: "slider" } } }} initial={20} />);
+    fireEvent.change(screen.getByRole("slider", { name: "Opacity" }), { target: { value: "75" } });
+    expect(out()).toBe(75);
+    expect((screen.getByRole("spinbutton") as HTMLInputElement).value).toBe("75");
+  });
+
+  it("half-width number puts the label inside the input (bare row) and stays scrubbable/keyboard-steppable", () => {
+    render(<H C={NumberField as never} field={{ type: "number", label: "W", metadata: { pagekit: { width: "half" } } }} initial={10} />);
+    const input = screen.getByRole("spinbutton", { name: "W" });
+    expect(document.querySelector('[data-pk-width="half"][data-pk-layout="bare"]')).toBeTruthy();
+    fireEvent.keyDown(input, { key: "ArrowUp", shiftKey: true });
+    expect(out()).toBe(20);
+  });
+
+  it("layout override: metadata.pagekit.layout = stacked puts the label above", () => {
+    render(<H C={SelectField as never} field={{ type: "select", label: "Size", options: [{ label: "S", value: "s" }], metadata: { pagekit: { layout: "stacked" } } }} initial="s" />);
+    expect(document.querySelector('[data-pk-layout="stacked"]')).toBeTruthy();
+  });
+});

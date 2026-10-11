@@ -1,7 +1,8 @@
 "use client";
 import { defineField, FONT_FAMILIES, FONT_SIZES, FONT_WEIGHTS, LETTER_SPACINGS, LINE_HEIGHTS, TYPE_PRESETS, typographyStyle, type FieldRenderProps, type TypographyValue } from "@pagekitjs/core";
 import { z } from "zod";
-import { cx, MiniSelect, PillToggle, SubRow } from "./ui";
+import { CaseUpper, Italic } from "lucide-react";
+import { MiniSelect, SubRow } from "./ui";
 
 export { typographyStyle, TYPE_PRESETS, type TypographyValue };
 export interface TypographyOptions {
@@ -28,29 +29,32 @@ export function TypographyInput({ field, name, value, onChange, readOnly }: Fiel
   };
   const ph = (k: Key) => (preset && preset[k as keyof typeof preset] !== undefined ? `Preset (${String(preset[k as keyof typeof preset])})` : "Default");
   const label = field.label ?? name;
+  // Fields v2 typography row: family select, then Weight + Size and Line + Tracking pairs, then style toggles.
+  const styleToggle = (key: "italic" | "uppercase", Icon: typeof Italic, title: string) => (
+    <button type="button" role="switch" aria-checked={!!v[key]} aria-label={`${label}: ${key}`} title={title} disabled={readOnly} onClick={() => set({ [key]: !v[key] })}
+      className="grid size-(--pagekit-ui-control-h) place-items-center rounded-ui-sm text-ui-tertiary transition-colors duration-120 hover:bg-ui-sunken hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:cursor-not-allowed disabled:opacity-50 aria-checked:bg-ui-accent-soft aria-checked:text-ui-accent-text">
+      <Icon size={15} strokeWidth={1.75} aria-hidden />
+    </button>
+  );
   return (
-    <div className="flex flex-col gap-2" data-pk-field="typography" role="group" aria-label={label}>
-      <div className="flex h-14 items-center overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle px-3" aria-hidden data-pk-typography-preview="">
-        <span className="truncate text-ui-text" style={{ ...typographyStyle(v), fontSize: undefined, maxHeight: "100%" }}>
-          {field.sample ?? "The quick brown fox"}
-        </span>
-      </div>
+    <div className="flex flex-col gap-2" data-pk-field="typography" data-pk-typography="v2" role="group" aria-label={label}>
       {hide.has("preset") ? null : (
         <SubRow label="Preset"><MiniSelect label={`${label}: preset`} disabled={readOnly} placeholder="None" value={v.preset} options={o(Object.keys(TYPE_PRESETS) as Array<keyof typeof TYPE_PRESETS>, cap)} onChange={(p) => set({ preset: p })} /></SubRow>
       )}
       {hide.has("family") ? null : (
-        <SubRow label="Family"><MiniSelect label={`${label}: family`} disabled={readOnly} placeholder={ph("family")} value={v.family} options={o(FONT_FAMILIES, cap)} onChange={(x) => set({ family: x })} /></SubRow>
+        <MiniSelect label={`${label}: family`} disabled={readOnly} placeholder={ph("family").replace("Preset", "Font")} value={v.family} options={o(FONT_FAMILIES, cap)} onChange={(x) => set({ family: x })} />
       )}
       <div className="grid grid-cols-2 gap-2">
-        {hide.has("size") ? null : <MiniSelect label={`${label}: size`} disabled={readOnly} placeholder={ph("size").replace("Preset", "Size")} value={v.size} options={o(FONT_SIZES)} onChange={(x) => set({ size: x })} />}
         {hide.has("weight") ? null : <MiniSelect label={`${label}: weight`} disabled={readOnly} placeholder={ph("weight").replace("Preset", "Weight")} value={v.weight} options={o(FONT_WEIGHTS, (w) => WEIGHT_NAMES[w]!)} onChange={(x) => set({ weight: x })} />}
+        {hide.has("size") ? null : <MiniSelect label={`${label}: size`} disabled={readOnly} placeholder={ph("size").replace("Preset", "Size")} value={v.size} options={o(FONT_SIZES)} onChange={(x) => set({ size: x })} />}
         {hide.has("lineHeight") ? null : <MiniSelect label={`${label}: line height`} disabled={readOnly} placeholder={ph("lineHeight").replace("Preset", "Line")} value={v.lineHeight} options={o(LINE_HEIGHTS, cap)} onChange={(x) => set({ lineHeight: x })} />}
         {hide.has("letterSpacing") ? null : <MiniSelect label={`${label}: letter spacing`} disabled={readOnly} placeholder={ph("letterSpacing").replace("Preset", "Track")} value={v.letterSpacing} options={o(LETTER_SPACINGS, cap)} onChange={(x) => set({ letterSpacing: x })} />}
       </div>
       {hide.has("style") ? null : (
-        <div className={cx("flex items-center gap-4 text-ui-helper text-ui-secondary")}>
-          <span className="flex items-center gap-2"><PillToggle label={`${label}: italic`} checked={!!v.italic} disabled={readOnly} onChange={(on) => set({ italic: on })} />Italic</span>
-          <span className="flex items-center gap-2"><PillToggle label={`${label}: uppercase`} checked={!!v.uppercase} disabled={readOnly} onChange={(on) => set({ uppercase: on })} />Uppercase</span>
+        <div className="flex items-center gap-1" data-pk-typography-style="">
+          <span className="w-(--pagekit-ui-label-w) shrink-0 text-ui-label text-ui-tertiary">Style</span>
+          {styleToggle("italic", Italic, "Italic")}
+          {styleToggle("uppercase", CaseUpper, "Uppercase")}
         </div>
       )}
     </div>

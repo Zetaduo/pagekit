@@ -29,6 +29,9 @@ export const toneClass: Record<Tone, string> = {
 
 export const gapClass: Record<Size, string> = { none: "gap-0", sm: "gap-2", md: "gap-4", lg: "gap-8", xl: "gap-12" };
 
+/** Inspector section for a field (fields v2): spread into a field definition, e.g. `{ type: "select", ...section("Layout") }`. */
+export const section = (name: string) => ({ metadata: { pagekit: { section: name } } }) as const;
+
 export const toggle = (label: string) =>
   ({ type: "radio" as const, label, options: [{ label: "On", value: true }, { label: "Off", value: false }] });
 

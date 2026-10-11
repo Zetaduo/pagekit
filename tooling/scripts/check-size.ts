@@ -20,9 +20,11 @@ const budgets: Array<[string, number, number]> = [
   ["@pagekitjs/blocks JS (all modules)", js("blocks"), 32 * KB],
   // Counted recursively since Phase 7 (builtin/ was previously skipped); per-file gzip overstates a bundled total.
   // 40 → 44 kB for fields v2 (#25): box-model spacing, slider, switch, icon segmented, effect rows (~+4 kB gz).
-  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js"]), 44 * KB],
+  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js", "rich-text-editor.js"]), 44 * KB],
   ["@pagekitjs/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
   ["@pagekitjs/fields link-picker.js (lazy)", gz(path.join(dist("fields"), "link-picker.js")), 3 * KB],
+  // #29: Tiptap itself is a dependency (shared with Puck's richtext, external); this is our toolbar + config.
+  ["@pagekitjs/fields rich-text-editor.js (lazy)", gz(path.join(dist("fields"), "rich-text-editor.js")), 5 * KB],
   ["@pagekitjs/fields media-modal.js (lazy)", gz(path.join(dist("fields"), "media-modal.js")), 8 * KB],
   // Phase 7: every shipped stylesheet and the editor have budgets too.
   ["@pagekitjs/blocks styles.important.css", gz(path.join(dist("blocks"), "styles.important.css")), 12 * KB],

@@ -96,7 +96,7 @@ export const Hero = defineComponent<HeroProps>({
         {layout === "split" ? (
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
             {copy}
-            <div {...px} className="w-full"><Media puck={puck} image={image} eager className="aspect-[4/3] w-full rounded-pk-xl object-cover shadow-pk-lg" /></div>
+            <div {...px} className="w-full"><Media puck={puck} image={image} eager placeholderAspect="4/3" className="aspect-[4/3] w-full rounded-pk-xl object-cover shadow-pk-lg" /></div>
           </div>
         ) : (
           <>

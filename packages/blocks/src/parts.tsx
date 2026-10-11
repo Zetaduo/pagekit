@@ -1,4 +1,4 @@
-import { focalPosition, linkProps } from "@pagekitjs/core";
+import { focalPosition, placeholderImageSrc, placeholderSize, linkProps } from "@pagekitjs/core";
 import type { CSSProperties, ReactNode } from "react";
 import { IconGlyph } from "./IconGlyph";
 import { cn, injected, type ImageValue, type LinkValue } from "./util";
@@ -43,8 +43,12 @@ export function TextLink({ link, children, className, puck }: { link: LinkValue 
 
 /** Image honouring the focal point (object-position) and host-injected Image components. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function Media({ image, className, style, puck, placeholder = true, eager }: { image: ImageValue | null | undefined; className?: string; style?: CSSProperties; puck: any; placeholder?: boolean; eager?: boolean }) {
-  if (!image?.src) return placeholder ? <div aria-hidden className={cn("bg-pk-muted", className)} style={style} /> : null;
+export function Media({ image, className, style, puck, placeholder = true, placeholderAspect, eager }: { image: ImageValue | null | undefined; className?: string; style?: CSSProperties; puck: any; placeholder?: boolean; /** e.g. "4/3": show a placeholder image (metadata.placeholderImage) sized to it instead of the muted box. */ placeholderAspect?: string; eager?: boolean }) {
+  if (!image?.src) {
+    if (!placeholder) return null;
+    const src = placeholderAspect ? placeholderImageSrc(puck?.metadata?.placeholderImage, { ...placeholderSize(placeholderAspect), text: "Image" }, !!puck?.isEditing) : null;
+    return src ? <img src={src} alt={image?.alt || "Placeholder image"} data-pk-placeholder="" className={cn("bg-pk-muted", className)} style={style} loading={eager ? "eager" : "lazy"} decoding="async" /> : <div aria-hidden className={cn("bg-pk-muted", className)} style={style} />;
+  }
   const { Image } = injected(puck);
   const st: CSSProperties = { objectPosition: focalPosition(image.focal), ...style };
   const p = { src: image.src, alt: image.alt ?? "", className, style: st, ...(image.width ? { width: image.width } : {}), ...(image.height ? { height: image.height } : {}) };

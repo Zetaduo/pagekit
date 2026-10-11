@@ -57,3 +57,16 @@ test("dark theme applies through data-theme on the root", async ({ page }) => {
   expect(dark).not.toBe("rgba(0, 0, 0, 0)");
   expect(dark).not.toBe(light);
 });
+
+test("an empty Image shows the built-in SVG placeholder (no network) instead of 'No image'", async ({ page }) => {
+  const external: string[] = [];
+  page.on("request", (r) => { if (!/^(data:|http:\/\/127\.0\.0\.1)/.test(r.url())) external.push(r.url()); });
+  await page.goto("/render.html");
+  const ph = page.locator('[data-pk="Image"] img[data-pk-placeholder]');
+  await expect(ph).toHaveCount(1);
+  await expect(ph).toHaveAttribute("src", /^data:image\/svg\+xml,/);
+  await expect(ph).toHaveAttribute("alt", "Placeholder image");
+  await expect.poll(() => ph.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByText("No image", { exact: true })).toHaveCount(0);
+  expect(external).toEqual([]);
+});

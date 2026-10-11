@@ -1,7 +1,7 @@
 "use client";
 import { createUiStore, UiStateProvider, type UiStateOptions } from "./ui-state";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
+import { migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
 import { mediaFromTransport, type Transport } from "@pagekitjs/persistence";
 import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
@@ -70,6 +70,11 @@ export interface PageEditorProps {
   className?: string;
   /** Media library for image fields (defaults to `transport.media`). Opens the media modal instead of a bare upload. */
   media?: MediaAdapter;
+  /**
+   * Link providers for the link field picker (#36): categorised sources (posts, products…) with async search.
+   * A "pages" provider over `transport.listPages` is added first unless you pass one with id "pages".
+   */
+  linkProviders?: LinkProvider[];
   /** Extra media modal tabs (stock photos, a DAM…). */
   mediaSources?: MediaSource[];
   /**
@@ -138,9 +143,12 @@ export function PageEditor(props: PageEditorProps) {
     [kit, props.plugins, fieldUI, props.layout, props.canvasStyles?.syncHostStyles, props.canvasStyles?.stylesheets?.join("\n")],
   );
   const fieldTransport = useMemo<FieldTransport | undefined>(() => {
-    if (!transport && !props.media) return undefined;
+    const extra = props.linkProviders ?? [];
+    if (!transport && !props.media && !extra.length) return undefined;
     const t: FieldTransport = {};
-    if (!transport) return { media: props.media! };
+    const pages = transport?.listPages && !extra.some((p) => p.id === "pages") ? [pagesLinkProvider(transport.listPages.bind(transport))] : [];
+    if (pages.length || extra.length) t.links = [...pages, ...extra];
+    if (!transport) return props.media ? { ...t, media: props.media } : t;
     if (transport.listPages) t.listPages = transport.listPages.bind(transport);
     if (transport.uploadAsset) t.uploadAsset = transport.uploadAsset.bind(transport);
     // #23: image fields always use the media modal. An uploadAsset-only transport is wrapped into a
@@ -148,7 +156,7 @@ export function PageEditor(props: PageEditorProps) {
     const media = props.media ?? transport.media ?? (transport.uploadAsset ? mediaFromTransport(transport) : undefined);
     if (media) t.media = media;
     return t;
-  }, [transport, props.media]);
+  }, [transport, props.media, props.linkProviders]);
   const onChangeRef = useRef(props.onChange);
   onChangeRef.current = props.onChange;
 

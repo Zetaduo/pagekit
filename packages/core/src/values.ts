@@ -135,7 +135,13 @@ export interface MediaValue { src: string; alt?: string; width?: number; height?
 export const focalPosition = (f: FocalPoint | undefined): string => `${Math.round((f?.x ?? 0.5) * 100)}% ${Math.round((f?.y ?? 0.5) * 100)}%`;
 
 /* ---------- link ---------- */
-export interface LinkValue { href: string; target?: "_self" | "_blank"; rel?: string; anchor?: string; title?: string }
+/**
+ * `ref` (#36): the provider entity this link was picked from. `href` stays the rendered source of truth;
+ * `resolveLinks` / `resolvePage({ links })` can refresh it from the provider (renamed slugs).
+ */
+export interface LinkValue { href: string; target?: "_self" | "_blank"; rel?: string; anchor?: string; title?: string; ref?: LinkRef }
+/** A provider entity: `{ provider: "products", id: "p_42" }`. */
+export interface LinkRef { provider: string; id: string }
 const SAFE_HREF = /^(https?:|mailto:|tel:|\/|#)/i;
 export const isSafeHref = (href: string) => SAFE_HREF.test(href.trim());
 /** Anchor props for a link value: safe href only, `#anchor` appended, `noopener noreferrer` for new tabs. */

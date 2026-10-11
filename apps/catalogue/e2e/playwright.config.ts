@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Visual baselines are pixel-exact, so they are only compared on the CI image (ubuntu-latest + Playwright's
  * bundled Chromium). Elsewhere (e.g. the dev box with PW_CHROME) the visual project is skipped unless PK_VISUAL=1.
  */
+// Visual baselines are the static final state (#28): reduced motion disables every block animation.
 const visual = process.env.PK_VISUAL === "1" || process.env.CI === "true";
 export default defineConfig({
   testDir: ".",
@@ -20,7 +21,7 @@ export default defineConfig({
   },
   projects: [
     { name: "functional", testIgnore: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
-    ...(visual ? [{ name: "visual", testMatch: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"], deviceScaleFactor: 1 } }] : []),
+    ...(visual ? [{ name: "visual", testMatch: /visual\.spec\.ts/, use: { ...devices["Desktop Chrome"], deviceScaleFactor: 1, reducedMotion: "reduce" as const } }] : []),
   ],
   webServer: {
     command: "bunx vite preview --host 127.0.0.1",

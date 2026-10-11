@@ -8,6 +8,13 @@ const hex = z.string().regex(/^#[0-9a-f]{6}$/i, "expected #rrggbb");
 const cssLen = z.string().regex(/^(0|\d+(\.\d+)?(px|rem|em))$/, "expected a length (px/rem/em)");
 const fontStack = z.string().min(1).max(300).regex(/^[^;{}<>]+$/, "invalid font stack");
 const shadow = z.string().max(200).regex(/^[^;{}<>]*$/, "invalid shadow");
+const ms = z.number().int().min(0).max(5000);
+const easing = z.string().regex(/^(linear|cubic-bezier\(\s*-?[\d.]+\s*,\s*-?[\d.]+\s*,\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\))$/, "expected cubic-bezier(a, b, c, d) or linear");
+/** Motion tokens (#28): `--pagekit-duration-*` (ms) and `--pagekit-ease-*`. */
+const DEFAULT_MOTION = {
+  durations: { fast: 200, base: 300, slow: 600 },
+  easings: { standard: "cubic-bezier(0.2, 0, 0, 1)", out: "cubic-bezier(0.16, 1, 0.3, 1)", "in-out": "cubic-bezier(0.65, 0, 0.35, 1)" },
+};
 
 const colorSet = z.object(Object.fromEntries(COLOR_TOKENS.map((t) => [t, hex])) as Record<(typeof COLOR_TOKENS)[number], typeof hex>);
 export const SPACE_STEPS = ["1", "2", "3", "4", "6", "8", "12", "16", "24"] as const;
@@ -32,6 +39,8 @@ export const ThemeSchema = z.object({
   breakpoints: z.object({ sm: z.number().int().min(320).max(4000), md: z.number().int().min(320).max(4000), lg: z.number().int().min(320).max(4000) })
     .refine((b) => b.sm < b.md && b.md < b.lg, "breakpoints must increase (sm < md < lg)"),
   containers: z.object({ sm: cssLen, md: cssLen, lg: cssLen, xl: cssLen }),
+  /** Optional in stored documents (themes saved before #28 get the defaults). */
+  motion: z.object({ durations: z.object({ fast: ms, base: ms, slow: ms }), easings: z.object({ standard: easing, out: easing, "in-out": easing }) }).default(DEFAULT_MOTION),
 });
 export type Theme = z.infer<typeof ThemeSchema>;
 export type ThemeColorToken = (typeof COLOR_TOKENS)[number];
@@ -54,6 +63,7 @@ export const DEFAULT_THEME: Theme = {
   shadows: { sm: "0 1px 2px rgb(0 0 0 / 0.06)", md: "0 4px 12px rgb(0 0 0 / 0.08)", lg: "0 12px 32px rgb(0 0 0 / 0.12)" },
   breakpoints: { sm: 640, md: 768, lg: 1024 },
   containers: { sm: "40rem", md: "48rem", lg: "64rem", xl: "80rem" },
+  motion: DEFAULT_MOTION,
 };
 
 const withColors = (name: string, light: Partial<Theme["colors"]["light"]>, dark: Partial<Theme["colors"]["dark"]>, rest: Partial<Omit<Theme, "colors">> = {}): Theme => ({
@@ -102,6 +112,9 @@ export function themeVars(t: Theme, mode: ThemeMode = "light"): Record<string, s
   for (const [k, s] of Object.entries(t.shadows)) v[`--pagekit-shadow-${k}`] = s;
   for (const [k, c] of Object.entries(t.containers)) v[`--pagekit-container-${k}`] = c;
   for (const [k, b] of Object.entries(t.breakpoints)) v[`--pagekit-breakpoint-${k}`] = `${b}px`;
+  const motion = t.motion ?? DEFAULT_MOTION;
+  for (const [k, d] of Object.entries(motion.durations)) v[`--pagekit-duration-${k}`] = `${d}ms`;
+  for (const [k, e] of Object.entries(motion.easings)) v[`--pagekit-ease-${k}`] = e;
   return v;
 }
 

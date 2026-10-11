@@ -56,10 +56,10 @@ export function Media({ image, className, style, puck, placeholder = true, place
 }
 
 /** Section heading group (eyebrow, title, intro) used by most marketing blocks. */
-export function Intro({ eyebrow, title, intro, align = "center", as: H = "h2" }: { eyebrow?: string | undefined; title?: string | undefined; intro?: string | undefined; align?: "left" | "center"; as?: "h1" | "h2" }) {
+export function Intro({ eyebrow, title, intro, align = "center", as: H = "h2", item }: { eyebrow?: string | undefined; title?: string | undefined; intro?: string | undefined; align?: "left" | "center"; as?: "h1" | "h2"; item?: object }) {
   if (!eyebrow && !title && !intro) return null;
   return (
-    <div className={cn("mb-10 flex max-w-pk-md flex-col gap-3", align === "center" ? "mx-auto items-center text-center" : "items-start text-left")}>
+    <div {...item} className={cn("mb-10 flex max-w-pk-md flex-col gap-3", align === "center" ? "mx-auto items-center text-center" : "items-start text-left")}>
       {eyebrow ? <p className="text-sm font-semibold tracking-wide text-pk-primary uppercase">{eyebrow}</p> : null}
       {title ? <H className="font-pk-heading text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</H> : null}
       {intro ? <p className="text-lg leading-relaxed text-pk-muted-fg text-pretty">{intro}</p> : null}
@@ -68,10 +68,11 @@ export function Intro({ eyebrow, title, intro, align = "center", as: H = "h2" }:
 }
 
 /** Outer band shared by marketing blocks: tone, vertical padding, container width. */
-export function Band({ name, tone, pad = "md", width = "lg", children, style, id, className }: { name: string; tone: string; pad?: "sm" | "md" | "lg"; width?: "md" | "lg" | "xl"; children: ReactNode; style?: CSSProperties; id?: string | undefined; className?: string }) {
+/** `motion`: `animationAttrs()` output for the band's content (the background stays put). */
+export function Band({ name, tone, pad = "md", width = "lg", children, style, id, className, motion }: { name: string; tone: string; pad?: "sm" | "md" | "lg"; width?: "md" | "lg" | "xl"; children: ReactNode; style?: CSSProperties; id?: string | undefined; className?: string; motion?: { style: object } }) {
   return (
     <section data-pk={name} id={id || undefined} style={style} className={cn("w-full px-4 sm:px-6", pad === "sm" ? "py-8 sm:py-10" : pad === "lg" ? "py-20 sm:py-28" : "py-14 sm:py-20", tone, className)}>
-      <div className={cn("mx-auto w-full", width === "md" ? "max-w-pk-md" : width === "xl" ? "max-w-pk-xl" : "max-w-pk-lg")}>{children}</div>
+      <div {...motion} className={cn("mx-auto w-full", width === "md" ? "max-w-pk-md" : width === "xl" ? "max-w-pk-xl" : "max-w-pk-lg")}>{children}</div>
     </section>
   );
 }

@@ -13,15 +13,31 @@ and keep client code to small islands.
 | `Cards` | image/title/body/link cards, responsive columns, elevated/outline/flat |
 | `FeatureGrid` | icon features, responsive columns, tile/plain icons, left/center |
 | `Steps` | numbered process |
-| `Stats` | metrics (`<dl>`), responsive columns, dividers |
-| `LogoCloud` | logos or wordmarks, grayscale, responsive columns |
+| `Stats` | metrics (`<dl>`), responsive columns, dividers, count-up island (server renders the final number) |
+| `LogoCloud` | logos or wordmarks, grayscale, responsive columns, or a CSS marquee (paused on hover/focus, static under reduced motion) |
 | `Testimonial` | quote, avatar, rating, centered/card |
+| `Testimonials` | several quotes as a grid or a scroll-snap carousel (prev/next, optional autoplay island that pauses on hover/focus/hidden tab, off in the editor and under reduced motion) |
 | `Pricing` | plans with features (one per line), highlighted plan + badge |
 | `CTA` | band or card, centered/inline, gradient |
 | `FAQ` | questions in `<details>`, optional escaped FAQPage JSON-LD |
 | `Accordion` | `<details name>` exclusive groups (native, no JS) |
 | `Tabs` | ARIA tabs island (roving tabindex, arrows/Home/End) |
 | `Form` | fields array (text/email/tel/textarea/select/checkbox, half/full width) + submit contract |
+
+## Motion (#28)
+
+Band blocks (Hero, Cards, FeatureGrid, Steps, Stats, LogoCloud, Testimonial(s), Pricing, CTA, FAQ), `Section`, `Box`
+and `Gallery` have an `animation` field in a "Motion" inspector section (see [fields → Motion](fields.md#motion)).
+
+- Entrances animate the band's content, never its background. Grids stagger their intro and items; hover/tap
+  effects apply per item (Cards default to a hover lift).
+- New blocks get subtle defaults: Hero fades up on load (staggered), grids reveal in view with a 60–100 ms stagger,
+  Testimonial/CTA zoom in. Stored pages without the prop stay static.
+- Hero parallax (field "Parallax") moves the media layer (background or split image) with a scroll timeline.
+- Accordion/FAQ open with a height transition where `interpolate-size` is supported; Tabs fade the new panel in.
+- Every variant renders its final state without JS, under reduced motion and in the editor canvas.
+- Easing/duration tokens: `--pagekit-duration-fast|base|slow` and `--pagekit-ease-standard|out|in-out`, editable in
+  the Theme tab ("Motion"); a block's default duration follows `--pagekit-duration-slow`.
 
 ## Responsive props
 

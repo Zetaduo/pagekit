@@ -92,7 +92,7 @@ export type AnimationAttrs = Record<`data-pk-${string}`, string | undefined> & {
  * children (see {@link animationItemAttrs}) instead of the element itself. Parallax is NOT applied here: put
  * {@link parallaxAttrs} on the layer that should move.
  */
-export function animationAttrs(value: unknown, opts: { stagger?: boolean } = {}): AnimationAttrs {
+export function animationAttrs(value: unknown, opts: { stagger?: boolean; interactions?: boolean } = {}): AnimationAttrs {
   const a = normalizeAnimation(value);
   if (!a) return { style: {} };
   const anim = a.preset !== "none";
@@ -107,15 +107,30 @@ export function animationAttrs(value: unknown, opts: { stagger?: boolean } = {})
     "data-pk-anim": anim ? a.preset : undefined,
     "data-pk-trigger": anim ? a.trigger : undefined,
     "data-pk-stagger": anim && opts.stagger ? "" : undefined,
-    "data-pk-hover": a.hover !== "none" ? a.hover : undefined,
-    "data-pk-tap": a.tap !== "none" ? a.tap : undefined,
-    "data-pk-spring": a.spring && (a.hover !== "none" || a.tap !== "none") ? "" : undefined,
+    ...(opts.interactions === false ? {} : interactionAttrs(a)),
     style,
   };
 }
 
-/** Attributes for the i-th child of a staggering element (`animationAttrs(v, { stagger: true })`). */
-export function animationItemAttrs(index: number): { "data-pk-anim-item": string; style: Record<string, string> } {
+/**
+ * Only the hover/tap micro-interaction attributes of a value, for blocks that apply them per item (cards) while the
+ * entrance goes on the container: `animationAttrs(v, { stagger: true, interactions: false })` + this on each item.
+ */
+export function interactionAttrs(value: unknown): Record<"data-pk-hover" | "data-pk-tap" | "data-pk-spring", string | undefined> {
+  const a = normalizeAnimation(value);
+  return {
+    "data-pk-hover": a && a.hover !== "none" ? a.hover : undefined,
+    "data-pk-tap": a && a.tap !== "none" ? a.tap : undefined,
+    "data-pk-spring": a?.spring && (a.hover !== "none" || a.tap !== "none") ? "" : undefined,
+  };
+}
+
+/**
+ * Attributes for the i-th child of a staggering element (`animationAttrs(v, { stagger: true })`). Pass the value as
+ * the second argument to get nothing when it has no entrance.
+ */
+export function animationItemAttrs(index: number, value?: unknown): { "data-pk-anim-item"?: string; style: Record<string, string> } {
+  if (arguments.length > 1 && (normalizeAnimation(value)?.preset ?? "none") === "none") return { style: {} };
   return { "data-pk-anim-item": "", style: index ? { "--pk-anim-i": String(Math.max(0, Math.min(50, Math.floor(index)))) } : {} };
 }
 

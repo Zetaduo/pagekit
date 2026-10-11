@@ -21,7 +21,7 @@ export const useMotionPreview = () => useSyncExternalStore(motionPreview.subscri
 const REPLAY = "pagekit:motion-replay";
 const PLAY = "data-pk-anim-play";
 const STYLE_ID = "pagekit-motion-paused";
-const ANIMATED = "[data-pk-anim], [data-pk-anim-item], [data-pk-parallax]";
+const ANIMATED = "[data-pk-anim], [data-pk-anim-item], [data-pk-parallax], [data-pk-marquee-track]";
 // Injected into the canvas document only (not compiled by prefixwrap). Elements being replayed are exempt.
 const PAUSED_CSS = `:is(${ANIMATED}):not([${PLAY}], [${PLAY}] *) { animation: none !important; }`;
 

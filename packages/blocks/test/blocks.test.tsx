@@ -31,7 +31,7 @@ describe("basicBlocks", () => {
       expect(["layout", "typography", "actions", "media", "marketing"]).toContain(meta.category);
     }
     expect(Object.keys(kit.categories)).toEqual(["layout", "typography", "actions", "media", "marketing"]);
-    expect(BLOCK_FIELD_TYPES).toEqual(["image", "link", "icon", "responsive", "gradient"]);
+    expect(BLOCK_FIELD_TYPES).toEqual(["image", "link", "icon", "responsive", "gradient", "rich-text"]);
   });
 
   it.each(names)("%s renders on the server with its default props and tags data-pk", async (name) => {
@@ -93,8 +93,29 @@ describe("basicBlocks", () => {
   });
 
   it("an editor kit without defaultFields fails loudly (fields are required in editor kits)", () => {
-    expect(() => createPagekit({ presets: [basicBlocks] })).toThrow(/unknown field type "link" in Button\.href/);
+    expect(() => createPagekit({ presets: [basicBlocks] })).toThrow(/unknown field type "rich-text" in Text\.text/);
   });
+
+describe("Text (#29 rich text)", () => {
+  it("renders legacy plain strings exactly as before", async () => {
+    const out = await html([node("Text", { text: "Line 1\nLine <b>2</b>" })]);
+    expect(out).toContain("whitespace-pre-line");
+    expect(out).toContain("Line 1\nLine &lt;b&gt;2&lt;/b&gt;");
+  });
+  it("renders documents on the server, sanitised, with no editor code", async () => {
+    const text = { type: "doc", content: [
+      { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Hi" }] },
+      { type: "paragraph", content: [{ type: "text", text: "x", marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }, { type: "bold" }] }] },
+      { type: "image", attrs: { src: "/a.png", alt: "A" } },
+    ] };
+    const out = await html([node("Text", { text })]);
+    expect(out).toContain('<div data-pk="Text" class="pk-prose');
+    expect(out).toContain("<h2>Hi</h2><p><strong>x</strong></p>");
+    expect(out).toContain('<img src="/a.png" alt="A"');
+    expect(out).not.toContain("javascript:");
+    expect(out).not.toContain("ProseMirror");
+  });
+});
 });
 
 describe("placeholder images (empty src)", () => {

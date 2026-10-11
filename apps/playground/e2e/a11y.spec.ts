@@ -67,3 +67,18 @@ for (const theme of ["light", "dark"] as const) {
     expect(await audit(page), "link picker").toEqual([]);
   });
 }
+
+// #29: the rich-text field with its toolbar and the link popover, light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`axe: rich-text field (${theme})`, async ({ page }) => {
+    await open(page, theme);
+    await page.frameLocator("iframe#preview-frame").locator('[data-pk="Text"]').first().click();
+    const editor = page.locator("[data-pk-right] [data-pk-rich-editor]");
+    await expect(editor.getByRole("toolbar")).toBeVisible();
+    expect(await audit(page), "rich-text").toEqual([]);
+    await editor.getByRole("textbox").click();
+    await editor.getByRole("button", { name: "Link" }).click();
+    await expect(page.getByRole("dialog", { name: "Text: link" })).toBeVisible();
+    expect(await audit(page), "rich-text link").toEqual([]);
+  });
+}

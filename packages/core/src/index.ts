@@ -47,6 +47,7 @@ export { importLegacyPage, type LegacyImportOptions, type LegacyImportResult } f
 export { mapNodes, eachNode, isNode, transformAtPath } from "./tree";
 export * from "./values";
 export * from "./links";
+export * from "./richtext";
 export * from "./theme";
 export * from "./issues";
 export * from "./diff";

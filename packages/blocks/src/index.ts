@@ -18,13 +18,14 @@ export { Cta, TextLink, Media, type CtaValue, type CtaVariant } from "./parts";
 export { ImageBlock, Video, Gallery, Icon, createEmbedBlock, mediaBlocks, type ImageProps, type VideoProps, type GalleryProps, type IconProps } from "./media";
 export { parseVideoUrl, type VideoSource } from "./VideoEmbed";
 export { pageRoot, PagekitRoot, tokenStyle, type PageRootProps, type PagekitRootProps, type FontPair, type TokenOverride } from "./pageRoot";
+export { MotionRuntime } from "./MotionRuntime";
 export { cn, rvars, rcols, type ImageValue, type LinkValue, type InjectedComponents } from "./util";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const reg = (components: PagekitComponent<any>[]): PagekitRegistry => ({ components });
 
 /** Field types the default blocks use (provided by `@pagekitjs/fields` → `defaultFields`). */
-export const BLOCK_FIELD_TYPES = ["image", "link", "icon", "responsive", "gradient"] as const;
+export const BLOCK_FIELD_TYPES = ["image", "link", "icon", "responsive", "gradient", "animation"] as const;
 
 /**
  * Default block preset: Layout, Typography, Actions, Media, Marketing (Embed is opt-in via `createEmbedBlock`).

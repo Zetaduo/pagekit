@@ -31,7 +31,7 @@ describe("basicBlocks", () => {
       expect(["layout", "typography", "actions", "media", "marketing"]).toContain(meta.category);
     }
     expect(Object.keys(kit.categories)).toEqual(["layout", "typography", "actions", "media", "marketing"]);
-    expect(BLOCK_FIELD_TYPES).toEqual(["image", "link", "icon", "responsive", "gradient"]);
+    expect(BLOCK_FIELD_TYPES).toEqual(["image", "link", "icon", "responsive", "gradient", "animation"]);
   });
 
   it.each(names)("%s renders on the server with its default props and tags data-pk", async (name) => {
@@ -93,6 +93,6 @@ describe("basicBlocks", () => {
   });
 
   it("an editor kit without defaultFields fails loudly (fields are required in editor kits)", () => {
-    expect(() => createPagekit({ presets: [basicBlocks] })).toThrow(/unknown field type "link" in Button\.href/);
+    expect(() => createPagekit({ presets: [basicBlocks] })).toThrow(/unknown field type "animation" in Section\.animation/);
   });
 });

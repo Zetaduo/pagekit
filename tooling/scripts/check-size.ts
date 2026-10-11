@@ -17,18 +17,23 @@ const KB = 1024;
 const budgets: Array<[string, number, number]> = [
   ["@pagekitjs/blocks styles.css", gz(path.join(dist("blocks"), "styles.css")), 12 * KB],
   ["@pagekitjs/fields styles.css", gz(path.join(dist("fields"), "styles.css")), 12 * KB],
-  ["@pagekitjs/blocks JS (all modules)", js("blocks"), 32 * KB],
+  // #27: the motion island is lazy (loaded only without scroll-timeline support or for opt-in springs); the eager
+  // cost of motion is the MotionRuntime detector (~0.6 kB gz). `motion` itself is an external dependency.
+  ["@pagekitjs/blocks JS (eager)", js("blocks", ["motion-runtime.js"]), 32 * KB],
+  ["@pagekitjs/blocks motion-runtime.js (lazy)", gz(path.join(dist("blocks"), "motion-runtime.js")), 2 * KB],
   // Counted recursively since Phase 7 (builtin/ was previously skipped); per-file gzip overstates a bundled total.
   // 40 → 44 kB for fields v2 (#25): box-model spacing, slider, switch, icon segmented, effect rows (~+4 kB gz).
-  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js"]), 44 * KB],
+  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js", "animation-editor.js"]), 44 * KB],
   ["@pagekitjs/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
   ["@pagekitjs/fields link-picker.js (lazy)", gz(path.join(dist("fields"), "link-picker.js")), 3 * KB],
+  ["@pagekitjs/fields animation-editor.js (lazy)", gz(path.join(dist("fields"), "animation-editor.js")), 4 * KB],
   ["@pagekitjs/fields media-modal.js (lazy)", gz(path.join(dist("fields"), "media-modal.js")), 8 * KB],
   // Phase 7: every shipped stylesheet and the editor have budgets too.
   ["@pagekitjs/blocks styles.important.css", gz(path.join(dist("blocks"), "styles.important.css")), 12 * KB],
   ["@pagekitjs/blocks styles.no-preflight.css", gz(path.join(dist("blocks"), "styles.no-preflight.css")), 11 * KB],
   ["@pagekitjs/editor styles.css", gz(path.join(dist("editor"), "styles.css")), 10 * KB],
-  ["@pagekitjs/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 40 * KB],
+  // 40 → 41 kB for #27: canvas motion preview (pause while editing, header toggle, replay of the selected block).
+  ["@pagekitjs/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 41 * KB],
   ["@pagekitjs/editor theme/ThemePanel.js (lazy)", gz(path.join(dist("editor"), "theme/ThemePanel.js")), 6 * KB],
   ["@pagekitjs/render JS", js("render"), 3 * KB],
 ];

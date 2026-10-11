@@ -48,7 +48,7 @@ Puck is always a **peer dependency** (single instance: its store/context are sha
 | `packages/render` | `@pagekitjs/render` | tsdown (ESM+CJS) | yes | `<PageRender>` and `resolvePage`. No editor imports, ever. |
 | `packages/editor` | `@pagekitjs/editor` | Vite lib (ESM) | yes | `<PageEditor>`, `PagekitPortalProvider`/`usePortalContainer`; later the ported shell and persistence controller. Ships `styles.css`. |
 | `packages/blocks` | `@pagekitjs/blocks` | Vite lib (ESM) | yes | Default blocks (Layout, Typography, Actions, Media), `pageRoot`/`PagekitRoot`, presets (`basicBlocks`, `layoutPreset`…), opt-in `createEmbedBlock({ sanitize })`. Ships `styles.css`, `styles.no-preflight.css`, `theme.css` (raw `@theme` map for host Tailwind). |
-| `packages/fields` | `@pagekitjs/fields` | Vite lib (ESM) | yes | Default field types `color`, `image`, `link`, `icon`, `spacing`, `typography`, `responsive`, `code`, `date`, `gradient`, `shadow` (`defaultFields` preset; see docs/reference/fields.md), shared portal-aware `Popover`, `Segmented`, `MiniSelect`. Ships `styles.css`. |
+| `packages/fields` | `@pagekitjs/fields` | Vite lib (ESM) | yes | Default field types `color`, `image`, `link`, `icon`, `spacing`, `typography`, `responsive`, `code`, `date`, `gradient`, `shadow`, `animation` (`defaultFields` preset; see docs/reference/fields.md), shared portal-aware `Popover`, `Segmented`, `MiniSelect`. Ships `styles.css`. |
 | `packages/cli` | `@pagekitjs/cli` | tsdown (ESM, node) | yes | `pagekit generate` / `pagekit validate`: folder discovery + Zod validation + registry codegen. |
 | `tooling/tsconfig` | `@pagekitjs/tsconfig` | – | private | `base.json`, `library.json`, `react.json`, `node.json`. |
 | `tooling/vite-config` | `@pagekitjs/vite-config` | – | private | `pagekitLibrary()` preset: Tailwind → prefixwrap PostCSS chain, preserveModules, directive preservation, externals. |
@@ -143,6 +143,12 @@ blocks/<kebab-folder>/
 - **Every Puck default field UI is replaced** (`text`, `textarea`, `number`, `select`, `radio`, `array`, `object`, `external`, `custom`) by our own components registered through one `overrides.fieldTypes` plugin (`createFieldTypesPlugin`). Don't render Puck's `children` default UI. Wrap every field in our `FieldShell` (label, description, error, reset).
 - Custom field types: `defineField({ type, render, options? })`, rendered natively via `overrides.fieldTypes`. The renderer receives `ctx.portalContainer` and must use it for overlays. Puck renders each field twice (desktop + mobile layouts), so never use fixed DOM `id`s in field components.
 - Advanced fields (color, spacing, typography, media, link, icon, responsive, code, date), extended blocks and the **theme builder** (tokens as CSS variables, editable, JSON import/export) are planned phases (roadmap Phases 3b, 6b, 6c). Blocks must read styling from tokens so themes apply.
+
+## Motion notes (#27)
+
+- Blocks animate only through `animationAttrs()` / `animationItemAttrs()` / `parallaxAttrs()` from `@pagekitjs/core` (data attributes + CSS variables). Never put inline opacity/transform in server HTML: the rendered state must be the final state.
+- Movement lives in `packages/blocks/src/motion.css` under `prefers-reduced-motion: no-preference`; scroll triggers under `@supports (animation-timeline: view())`. Keyframes define only `from`. Entrances use `transform`; hover/tap/parallax use `translate`/`scale`/`rotate`.
+- `motion` is imported only by the lazy `motion-runtime.ts` island (budgeted in `check:size`); never from eager block code.
 
 ## Blocks and fields notes (Phase 6b)
 

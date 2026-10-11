@@ -3,6 +3,7 @@
 @import "@pagekitjs/tokens";
 @import "./base-rules.css" layer(base);
 @import "./prose.css" layer(components);
+@import "./motion.css" layer(components);
 
 @source not "../node_modules";
 @source "./";

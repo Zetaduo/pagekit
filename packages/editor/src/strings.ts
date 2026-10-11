@@ -27,6 +27,7 @@ export const defaultStrings = {
   "pagekit.action.undo": "Undo",
   "pagekit.action.redo": "Redo",
   "pagekit.action.preview": "Preview",
+  "pagekit.action.motion": "Play animations",
   "pagekit.action.edit": "Back to editing",
   "pagekit.action.publish": "Publish",
   "pagekit.action.publishing": "Publishing…",

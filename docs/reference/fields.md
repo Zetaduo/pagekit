@@ -18,6 +18,24 @@ live in `@pagekitjs/core` so blocks can render values on the server.
 | `date` | `time?: boolean`, `min?`, `max?`, `locale?` | `YYYY-MM-DD`, or ISO 8601 with offset when `time` | `formatDate(iso, locale, withTime)` (date-only values are UTC-safe) |
 | `gradient` | `maxStops?` | `{ kind: "linear"\|"radial", angle, stops: [{ color, at }] }` (colours accept tokens) or `null` | `gradientCss(v)` |
 | `shadow` | `custom?: boolean` | `"none"\|"sm"\|"md"\|"lg"` (tokens) or `{ layers: [{ x, y, blur, spread, color, inset? }] }` | `shadowCss(v)` |
+| `animation` | `stagger?`, `parallax?`, `interactions?: boolean` | `{ preset, trigger?: "load"\|"in-view"\|"scroll", duration?, delay?, easing? (preset or `cubic-bezier()`), stagger?, parallax? (-1…1), hover?, tap?, spring? }` or `null`. Controls are a lazy chunk; replay button + live preview in the canvas | `animationAttrs(v)`, `animationItemAttrs(i)`, `parallaxAttrs(v)` (see [Motion](#motion)) |
+
+## Motion
+
+The `animation` field (#27) is applied with helpers from `@pagekitjs/core`; the runtime is CSS in `@pagekitjs/blocks`:
+
+- `animationAttrs(value)` returns `data-pk-anim`, `data-pk-trigger`, `data-pk-hover`/`-tap`/`-spring` and `--pk-anim-*`
+  variables (untrusted values are clamped/allow-listed). It never emits inline opacity or transforms, so server HTML
+  is the final state: content is visible without JS or CSS support.
+- `load` plays a time-based CSS animation; `in-view` and `scroll` use native `animation-timeline: view()` under
+  `@supports` (zero JS). Browsers without scroll timelines get a lazily loaded island (IntersectionObserver reveals,
+  `motion` `scroll()` parallax) through `MotionRuntime`, which `PagekitRoot` renders (custom roots should render it).
+- Everything that moves sits under `@media (prefers-reduced-motion: no-preference)`; the island doesn't load either.
+- Hover/tap use the `translate`/`scale`/`rotate` properties (CSS transitions). `spring: true` opts into a small lazy
+  `motion` island (`hover()`/`press()` with spring physics).
+- Editor canvas: animations are paused (final state) while editing; the header's "Play animations" toggle or
+  Puck's interactive preview plays them. The field's replay button and every change to the entrance replay the
+  selected block.
 
 ## Reset to default
 

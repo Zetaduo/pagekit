@@ -7,7 +7,7 @@ export default mergeConfig(
     css: "src/styles.css",
     extraCss: { "styles.no-preflight.css": "src/styles.no-preflight.css", "styles.important.css": "src/styles.important.css" },
     copy: { "theme.css": "../../tooling/tokens/theme.css" },
-    external: [/^lucide-react($|\/)/, /^tailwind-merge$/],
+    external: [/^lucide-react($|\/)/, /^tailwind-merge$/, /^motion($|\/)/],
   }),
   { test: { environment: "jsdom" } },
 );

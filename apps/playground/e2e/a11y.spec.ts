@@ -67,3 +67,24 @@ for (const theme of ["light", "dark"] as const) {
     expect(await audit(page), "link picker").toEqual([]);
   });
 }
+
+// #27: the animation field (all controls visible) and the "Play animations" toggle.
+for (const theme of ["light", "dark"] as const) {
+  test(`axe: animation field (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?page=motion&theme=${theme}`);
+    const box = page.frameLocator("iframe#preview-frame").locator('[data-pk="Box"]').first();
+    await expect(box).toBeAttached({ timeout: 20_000 });
+    await box.scrollIntoViewIfNeeded();
+    await box.click({ position: { x: 6, y: 6 } });
+    const field = page.locator("[data-pk-right] [data-pk-animation]");
+    await field.getByLabel("Animation: effect").selectOption("fade-up");
+    await field.getByLabel("Animation: easing").selectOption("custom");
+    await expect(field.locator("[data-pk-bezier]")).toBeVisible();
+    await page.getByRole("button", { name: "Play animations" }).click();
+    // The transient "Saving…" status is out of scope here (wait for autosave).
+    await expect(page.locator("[data-pk-save-status]")).toHaveAttribute("data-pk-save-status", "saved", { timeout: 10_000 });
+    expect(await audit(page), "animation field").toEqual([]);
+  });
+}

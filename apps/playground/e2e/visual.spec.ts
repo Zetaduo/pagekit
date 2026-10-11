@@ -113,3 +113,25 @@ for (const theme of ["light", "dark"] as const) {
     await expect(dialog).toHaveScreenshot(`link-picker-${theme}.png`);
   });
 }
+
+// #27: the animation field (effect, trigger, timing, easing, interactions, spring), light and dark. The canvas runs
+// with reduced motion so nothing is mid-animation.
+for (const theme of ["light", "dark"] as const) {
+  test(`animation field (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?page=motion&theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    const box = frame.locator('[data-pk="Box"]').first();
+    await expect(box).toBeAttached({ timeout: 20_000 });
+    await box.scrollIntoViewIfNeeded();
+    await box.click({ position: { x: 6, y: 6 } });
+    const field = page.locator("[data-pk-right] [data-pk-animation]");
+    await field.getByLabel("Animation: effect").selectOption("fade-up");
+    await expect(field.getByRole("radiogroup", { name: "Animation: trigger" })).toBeVisible();
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(field).toHaveScreenshot(`animation-field-${theme}.png`);
+  });
+}

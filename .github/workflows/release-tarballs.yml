@@ -1,0 +1,56 @@
+name: Release tarballs
+# Until npm is available: pack every public package (same workspace:/catalog: guard as release.ts) and attach the
+# .tgz files to the GitHub Release for the tag. Creates the release if it doesn't exist, otherwise re-uploads
+# (--clobber). Publishes nothing to npm.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (default v<version of @pagekitjs/kit>)
+        required: false
+        default: ""
+
+concurrency: release-tarballs-${{ github.ref }}
+
+permissions:
+  contents: write # create the release (and its tag) + upload assets
+
+jobs:
+  tarballs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then tag="$GITHUB_REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then tag="$INPUT_TAG"
+          else tag="v$(jq -r .version packages/kit/package.json)"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      # release:pack builds the packages (turbo) and packs them into .release/ (no npm calls).
+      - run: bun run release:pack
+      - run: bun tooling/scripts/release-notes.ts "$TAG" > .release/NOTES.md
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file .release/NOTES.md
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file .release/NOTES.md
+          fi
+          gh release upload "$TAG" .release/*.tgz --clobber

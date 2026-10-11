@@ -25,7 +25,7 @@ export const Heading = defineComponent<HeadingProps>({
   render: ({ text, level, size, align }) => {
     const Tag = level;
     return (
-      <Tag data-pk="Heading" className={cn("font-pk-heading font-[number:var(--pagekit-heading-weight,600)] tracking-tight text-balance", hSize[size === "auto" ? autoSize[level] : size], textAlign[align])}>
+      <Tag data-pk="Heading" className={cn("font-pk-heading font-[number:var(--pagekit-heading-weight,600)] leading-tight tracking-tight text-balance", hSize[size === "auto" ? autoSize[level] : size], textAlign[align])}>
         {text}
       </Tag>
     );

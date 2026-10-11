@@ -22,6 +22,10 @@ createRoot(document.getElementById("root")!).render(
     theme={theme}
     // ?media=1: image fields open the media modal (#22) instead of the bare uploadAsset button.
     {...(params.get("media") === "1" ? { media: playgroundMedia, mediaSources: [patternSource] } : {})}
+    // ?menu=host: a host context-menu entry (#17), appended to the defaults.
+    {...(params.get("menu") === "host"
+      ? { contextMenu: (ctx, defaults) => [...defaults, "separator", { id: "host-log", label: "Log block id", onSelect: () => { document.title = `menu:${ctx.item?.props.id ?? ctx.zone}`; } }] }
+      : {})}
     autosave={{ debounceMs: Number(params.get("debounce") ?? 800) }}
     onExit={() => location.assign(`/view.html?page=${encodeURIComponent(pageId)}`)}
     slots={{ headerEnd: <a href={`/view.html?page=${encodeURIComponent(pageId)}`} target="_blank" rel="noreferrer" className="px-2 text-ui-label text-ui-accent-text">View</a> }}

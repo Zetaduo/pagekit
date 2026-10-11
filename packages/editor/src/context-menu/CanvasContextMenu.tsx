@@ -29,6 +29,15 @@ export type ContextMenuBuilder = (ctx: ContextMenuContext, defaults: ContextMenu
 interface Target { kind: "block" | "zone"; zone: string; index: number; id?: string; at: VirtualAnchor }
 
 const isEditable = (el: Element | null) => !!el && ((el as HTMLElement).isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+/** Puck's inline text fields (contenteditable inside blocks). They still get the block menu. */
+const isInlineText = (el: Element | null) => !!el?.closest("[data-puck-overlay-portal]") && (el as HTMLElement).isContentEditable;
+/** Native menu for real form controls, and for inline text while the user has text selected in it. */
+function wantsNativeMenu(el: Element | null, doc: Document): boolean {
+  if (!isEditable(el)) return false;
+  if (!isInlineText(el)) return true;
+  const sel = doc.getSelection();
+  return !!sel && !sel.isCollapsed && !!el && el.contains(sel.anchorNode);
+}
 
 /** Converts a rect/point from a canvas iframe's viewport to the parent viewport (Puck may scale the frame). */
 function toParent(doc: Document, x: number, y: number): { x: number; y: number } {
@@ -92,6 +101,8 @@ function InsertPicker({ names, onPick, onBack }: { names: string[]; onPick: (n: 
     }}>
       <input
         type="search"
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- the picker replaces the focused menu; focus must follow
+        autoFocus
         aria-label={t["pagekit.menu.search"]}
         placeholder={t["pagekit.menu.search"]}
         value={q}
@@ -138,7 +149,7 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
     const puck = getPuck();
     if (puck.appState.ui.previewMode === "interactive") return false;
     restore.current = (from.activeElement as HTMLElement | null) ?? null;
-    if (hit.kind === "block") puck.dispatch({ type: "setUi", ui: { itemSelector: { index: hit.index, zone: hit.zone } } });
+    if (hit.kind === "block") puck.dispatch({ type: "setUi", ui: { itemSelector: { index: hit.index, zone: hit.zone } }, recordHistory: false });
     const p = toParent(from, x, y);
     setPicker(null);
     setTarget({ ...hit, at: pointAnchor(p.x, p.y) });
@@ -151,14 +162,14 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
       const inCanvas = (el: Element | null) => doc !== document || !!el?.closest("[data-pk-canvas]");
       const onMenu = (e: MouseEvent) => {
         const el = e.target as Element | null;
-        if (!inCanvas(el) || isEditable(el) || e.defaultPrevented) return;
+        if (!inCanvas(el) || wantsNativeMenu(el, doc) || e.defaultPrevented) return;
         const hit = hitTest(el, getPuck());
         if (hit && openAt(hit, e.clientX, e.clientY, doc)) e.preventDefault();
       };
       const onKey = (e: KeyboardEvent) => {
         if (!((e.key === "F10" && e.shiftKey) || e.key === "ContextMenu")) return;
         const active = doc.activeElement;
-        if (isEditable(active)) return;
+        if (isEditable(active) && !isInlineText(active)) return;
         // In the editor document only from the canvas or the page body (not from panels, which have their own UIs).
         if (doc === document && active && active !== document.body && !active.closest("[data-pk-canvas]")) return;
         const puck = getPuck();
@@ -186,11 +197,12 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
     const { dispatch, getItemById } = puck;
     const clip = clipboard.get();
     const allowed = allowedIn(puck.config, target.zone, getItemById);
-    const select = (index: number, zone: string) => dispatch({ type: "setUi", ui: { itemSelector: { index, zone } } });
+    // Selection changes after an action don't get their own history entry (one undo per action).
+    const select = (index: number, zone: string) => dispatch({ type: "setUi", ui: { itemSelector: { index, zone } }, recordHistory: false });
     const pasteAt = (zone: string, index: number) => {
       if (!clip) return;
       const item = cloneWithNewIds(clip, newId(clip.type));
-      dispatch({ type: "insert", componentType: item.type, destinationIndex: index, destinationZone: zone, id: item.props.id });
+      dispatch({ type: "insert", componentType: item.type, destinationIndex: index, destinationZone: zone, id: item.props.id, recordHistory: false });
       dispatch({ type: "replace", destinationIndex: index, destinationZone: zone, data: item });
       select(index, zone);
     };
@@ -231,7 +243,7 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
       { id: "move-up", label: t["pagekit.menu.moveUp"], disabled: index === 0 || perms.drag === false, onSelect: () => { dispatch({ type: "reorder", sourceIndex: index, destinationIndex: index - 1, destinationZone: zone }); select(index - 1, zone); } },
       { id: "move-down", label: t["pagekit.menu.moveDown"], disabled: index >= count - 1 || perms.drag === false, onSelect: () => { dispatch({ type: "reorder", sourceIndex: index, destinationIndex: index + 1, destinationZone: zone }); select(index + 1, zone); } },
       "separator",
-      { id: "delete", label: t["pagekit.menu.delete"], danger: true, disabled: perms.delete === false, onSelect: () => { dispatch({ type: "remove", index, zone }); dispatch({ type: "setUi", ui: { itemSelector: null } }); } },
+      { id: "delete", label: t["pagekit.menu.delete"], danger: true, disabled: perms.delete === false, onSelect: () => { dispatch({ type: "setUi", ui: { itemSelector: null }, recordHistory: false }); dispatch({ type: "remove", index, zone }); } },
     ];
   }, [target, getPuck, t]);
 
@@ -267,7 +279,7 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
             const p = picker;
             close();
             dispatch({ type: "insert", componentType: name, destinationIndex: p.index, destinationZone: p.zone });
-            dispatch({ type: "setUi", ui: { itemSelector: { index: p.index, zone: p.zone } } });
+            dispatch({ type: "setUi", ui: { itemSelector: { index: p.index, zone: p.zone } }, recordHistory: false });
           }}
         />
       ) : undefined}

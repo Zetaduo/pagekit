@@ -76,3 +76,22 @@ for (const theme of ["light", "dark"] as const) {
     await expect(panel).toHaveScreenshot(`insert-grid-${theme}-scroll-hover.png`);
   });
 }
+
+// #17: the canvas context menu (block) and the insert picker it opens, light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`context menu (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    await expect(frame.locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(() => document.fonts.ready);
+    await frame.locator('[data-pk="Heading"]').first().click({ button: "right", position: { x: 40, y: 20 } });
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem", { name: "Select parent" })).toBeFocused();
+    await expect(menu).toHaveScreenshot(`context-menu-${theme}.png`);
+    await menu.getByRole("menuitem", { name: "Insert after…" }).click();
+    await expect(page.getByRole("searchbox", { name: "Search blocks" }).last()).toBeFocused();
+    await expect(page.getByRole("menu")).toHaveScreenshot(`context-menu-picker-${theme}.png`);
+  });
+}

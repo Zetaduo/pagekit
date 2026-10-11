@@ -101,7 +101,7 @@ function InsertPicker({ names, onPick, onBack }: { names: string[]; onPick: (n: 
     }}>
       <input
         type="search"
-        // eslint-disable-next-line jsx-a11y/no-autofocus -- the picker replaces the focused menu; focus must follow
+        // The picker replaces the focused menu, so focus must follow into it.
         autoFocus
         aria-label={t["pagekit.menu.search"]}
         placeholder={t["pagekit.menu.search"]}

@@ -54,3 +54,16 @@ for (const theme of ["light", "dark"] as const) {
     expect(await audit(page), "link").toEqual([]);
   });
 }
+
+// #36: the link picker with providers (tabs, grouped results), light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`axe: link picker (${theme})`, async ({ page }) => {
+    await open(page, theme);
+    await page.frameLocator("iframe#preview-frame").locator('[data-pk="Button"]').first().click();
+    await page.locator("[data-pk-right]").getByRole("button", { name: /choose link/ }).first().click();
+    const dialog = page.getByRole("dialog", { name: /link sources/ });
+    await dialog.getByRole("radio", { name: "Products" }).click();
+    await expect(dialog.getByRole("group", { name: "Socks" })).toBeVisible();
+    expect(await audit(page), "link picker").toEqual([]);
+  });
+}

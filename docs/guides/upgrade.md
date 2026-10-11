@@ -17,3 +17,23 @@ calls them out. Data compatibility is designed in, so most upgrades need **no da
 
 ## Notable changes
 - **0.1 (Phase 7):** `PageRender` wraps only when the root doesn't render `.pagekit__root` itself (`wrap` is automatic). The new `styles.important.css` is for unlayered host CSS. Light `muted-fg` is darker, for AA contrast.
+
+## 0.1 → 0.2: image uploads go through the media library
+Image fields now always open the **media modal** (Library, Upload, From link). `Transport.uploadAsset` is
+**deprecated** but keeps working: when a transport has only `uploadAsset`, the editor wraps it with
+`mediaFromTransport`, so uploads appear in a session library and nothing breaks.
+
+To get a real library, give the editor a `MediaAdapter`:
+
+```ts
+// Reference server: add media routes, then turn the client on.
+createRequestHandler({ storage, authorize, media: { media: myMediaAdapter } });
+fetchTransport({ baseUrl: "/api", media: true });
+
+// Or pass any adapter directly.
+<PageEditor kit={kit} transport={transport} media={httpMedia({ baseUrl: "/api" })} />
+```
+
+Stored pages don't need a migration: the image value is unchanged (`{ src, alt, width, height, focal }`). Picks
+from the library also store an optional `mediaId`, which is dropped if the URL is edited by hand. See
+[Media library](media.md). `uploadAsset` will be removed in a later major release.

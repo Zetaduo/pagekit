@@ -2,7 +2,7 @@
 import { createUiStore, UiStateProvider, type UiStateOptions } from "./ui-state";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
 import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
-import type { Transport } from "@pagekitjs/persistence";
+import { mediaFromTransport, type Transport } from "@pagekitjs/persistence";
 import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
 import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
@@ -136,7 +136,9 @@ export function PageEditor(props: PageEditorProps) {
     if (!transport) return { media: props.media! };
     if (transport.listPages) t.listPages = transport.listPages.bind(transport);
     if (transport.uploadAsset) t.uploadAsset = transport.uploadAsset.bind(transport);
-    const media = props.media ?? transport.media;
+    // #23: image fields always use the media modal. An uploadAsset-only transport is wrapped into a
+    // session library (uploads + From link) so hosts on the deprecated API keep working unchanged.
+    const media = props.media ?? transport.media ?? (transport.uploadAsset ? mediaFromTransport(transport) : undefined);
     if (media) t.media = media;
     return t;
   }, [transport, props.media]);

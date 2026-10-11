@@ -51,6 +51,7 @@ export function catalogueData(theme: "light" | "dark" = "light"): Data {
           node("Grid", { columns: 3, items: [1, 2, 3].map((i) => node("Box", { content: [node("Icon", { icon: ["star", "zap", "heart"][i - 1] }), node("Heading", { text: `Card ${i}`, level: "h3" }), node("List", { items: [{ text: "Alpha" }, { text: "Beta" }], ordered: i === 2 })] })) }),
           node("Spacer", { size: "8" }),
           node("Image", { image: { src: IMAGES[0], alt: "Sample", width: 800, height: 450 }, caption: "Image with caption" }),
+          node("Image", { image: null, aspect: "4/3", caption: "Empty image (placeholder)" }),
           node("Spacer", { size: "8" }),
           node("Gallery", { images: IMAGES.slice(1).map((src, i) => ({ image: { src, alt: `G${i}` } })), aspect: "4/3" }),
           node("Spacer", { size: "8" }),

@@ -39,3 +39,18 @@ No backend is bundled. Pass a handler as render metadata:
 
 Resolve → the success message replaces the form; throw → the error is shown. Without a handler the form posts natively
 to its `action` (if set). In the editor submits are ignored.
+
+## Placeholder images
+
+When an image is empty, `Image`, `Gallery` and the split `Hero` render a placeholder sized to the block's aspect ratio (e.g. 1200×675 for 16:9) with `alt="Placeholder image"`, instead of a "No image" box. The image field's empty preview uses the same setting. The default is `placeholderSrc({ width, height, text })` from `@pagekitjs/core`: a tiny inline SVG data URI. It needs no network, is safe to render on the server, and always produces the same output. Configure it with `metadata.placeholderImage` on `<PageRender>` and `<PageEditor>`:
+
+```tsx
+<PageRender kit={kit} data={data} metadata={{ placeholderImage: false }} />            // off: "No image" / muted box
+<PageRender metadata={{ placeholderImage: { scope: "editor" } }} … />                  // only while editing
+<PageEditor metadata={{ placeholderImage: ({ width, height, text }) => `/ph/${width}x${height}.svg` }} … />
+// Example only (adds a third-party request per placeholder):
+const placehold = ({ width, height, text = "Image" }) => `https://placehold.co/${width}x${height}/png?text=${encodeURIComponent(text)}`;
+<PageRender metadata={{ placeholderImage: { url: placehold, scope: "all" } }} … />
+```
+
+Default: on, in both the editor and the public render. To turn off the preview for a single image field, use `{ type: "image", placeholder: false }`.

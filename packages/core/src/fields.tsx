@@ -24,6 +24,8 @@ export interface FieldContext {
    * @pagekitjs/persistence). Absent outside `<PageEditor transport>`: fields hide upload / page-picker UI.
    */
   transport?: FieldTransport;
+  /** The editor's `metadata.placeholderImage` (see `placeholderImageSrc`): image previews with no value use it. */
+  placeholderImage?: import("./values").PlaceholderImageSetting;
 }
 
 export interface FieldTransport {

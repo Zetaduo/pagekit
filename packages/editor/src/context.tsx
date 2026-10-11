@@ -1,6 +1,6 @@
 "use client";
 import type { Transport } from "@pagekitjs/persistence";
-import type { FieldTransport, Pagekit } from "@pagekitjs/core";
+import type { FieldTransport, Pagekit, PlaceholderImageSetting } from "@pagekitjs/core";
 import { createContext, useContext, type ReactNode } from "react";
 import type { PersistenceController } from "./persistence/controller";
 import type { EditorStrings } from "./strings";
@@ -62,3 +62,8 @@ export const useEditorTheme = (): "light" | "dark" => useContext(EditorContext)?
 const FieldTransportContext = createContext<FieldTransport | undefined>(undefined);
 export const FieldTransportProvider = FieldTransportContext.Provider;
 export const useFieldTransport = () => useContext(FieldTransportContext);
+
+/** `metadata.placeholderImage` handed to field UIs (`ctx.placeholderImage`). */
+const PlaceholderImageContext = createContext<PlaceholderImageSetting | undefined>(undefined);
+export const PlaceholderImageProvider = PlaceholderImageContext.Provider;
+export const usePlaceholderImage = () => useContext(PlaceholderImageContext);

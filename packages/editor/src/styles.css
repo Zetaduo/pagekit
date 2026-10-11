@@ -16,3 +16,15 @@
 @source "./";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Thin, token-driven scrollbar for every panel scroll area (#15). Firefox/Chromium 121+ use the standard
+   properties; the ::-webkit-* rules cover Safari. Thumb grows darker on hover; the track stays transparent. */
+@utility pk-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pagekit-ui-border-input) transparent;
+  &::-webkit-scrollbar { width: 8px; height: 8px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--pagekit-ui-border-input); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+  &:hover::-webkit-scrollbar-thumb { background-color: var(--pagekit-ui-text-tertiary); }
+  &:hover { scrollbar-color: var(--pagekit-ui-text-tertiary) transparent; }
+}

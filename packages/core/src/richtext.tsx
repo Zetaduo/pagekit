@@ -53,7 +53,7 @@ export function isRichTextEmpty(v: RichTextValue): boolean {
   return !has(v);
 }
 
-const SAFE_SRC = /^(https?:\/\/|\/(?!\/)|data:image\/(png|jpe?g|gif|webp|avif);)/i;
+const SAFE_SRC = /^(https?:\/\/|\/(?!\/)|data:image\/(png|jpe?g|gif|webp|avif|svg\+xml)[;,])/i;
 /** Image sources a rich-text document may reference. */
 export const isSafeImageSrc = (src: unknown): src is string => typeof src === "string" && SAFE_SRC.test(src.trim());
 

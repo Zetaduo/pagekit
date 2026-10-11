@@ -51,6 +51,13 @@ const History = Extension.create({
 });
 
 const toContent = (v: RichTextValue) => (!v ? "" : typeof v === "string" ? plainTextToDoc(v) : v);
+const EMPTY = { type: "doc", content: [{ type: "paragraph" }] };
+/** Structural equality of the editor document and a stored value (key order and default attrs don't matter). */
+function sameDoc(editor: Editor, v: RichTextValue): boolean {
+  try { return editor.schema.nodeFromJSON(toContent(v) || EMPTY).eq(editor.state.doc); } catch { return false; }
+}
+/** The editor view is attached (Tiptap mounts it in EditorContent). */
+const mounted = (editor: Editor) => { try { return !editor.isDestroyed && !!editor.view.dom; } catch { return false; } };
 
 const btn = "inline-flex size-7 shrink-0 items-center justify-center rounded-ui-sm text-ui-secondary transition-colors duration-120 hover:bg-ui-raised hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-50 aria-pressed:bg-ui-raised aria-pressed:text-ui-text aria-pressed:shadow-[0_1px_2px_rgb(0_0_0/0.14),0_0_0_1px_var(--pagekit-ui-divider)]";
 
@@ -66,6 +73,12 @@ function Btn({ label, active, onClick, children, disabled, btnRef, expanded }: {
 }
 const Sep = () => <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-ui-divider" />;
 const I = { size: 15, strokeWidth: 1.75, "aria-hidden": true } as const;
+
+/** Clicks inside a nested popover (the link field's source picker) don't close the link popover. */
+const insideNested = (e: Event) => {
+  const pop = (e.target as Element | null)?.closest?.("[data-pk-popover]");
+  return !!pop && !pop.querySelector("[data-pk-rich-link]");
+};
 
 function LinkButton({ editor, p, active }: { editor: Editor; p: FieldRenderProps<RichTextValue, RichTextOptions>; active: boolean }) {
   const anchor = useRef<HTMLButtonElement>(null);
@@ -86,7 +99,7 @@ function LinkButton({ editor, p, active }: { editor: Editor; p: FieldRenderProps
   return (
     <>
       <Btn btnRef={anchor} label="Link" active={active} expanded={open} onClick={() => (open ? setOpen(false) : openPopover())}><LinkIcon {...I} /></Btn>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} container={p.ctx.portalContainer} label={`${label}: link`} width={300}>
+      <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} container={p.ctx.portalContainer} label={`${label}: link`} width={300} ignore={insideNested}>
         <div className="flex flex-col gap-3" data-pk-rich-link="">
           <LinkInput field={{ type: "link", label: `${label} link`, advanced: false }} name={`${p.name}-link`} value={draft} onChange={setDraft} ctx={p.ctx} />
           <div className="flex justify-end gap-2">
@@ -102,7 +115,8 @@ function LinkButton({ editor, p, active }: { editor: Editor; p: FieldRenderProps
 export default function RichTextEditor(p: FieldRenderProps<RichTextValue, RichTextOptions>) {
   const { field, value, onChange, readOnly, ctx } = p;
   const levels = (field.headings ?? [2, 3, 4]).filter((l) => l >= 1 && l <= 6) as Level[];
-  const last = useRef<string>(JSON.stringify(toContent(value)));
+  const valueRef = useRef(value);
+  valueRef.current = value;
   const label = field.label ?? p.name;
   const editor = useEditor({
     immediatelyRender: true,
@@ -116,20 +130,21 @@ export default function RichTextEditor(p: FieldRenderProps<RichTextValue, RichTe
     ],
     content: toContent(value),
     editorProps: { attributes: { "aria-label": label, role: "textbox", "aria-multiline": "true", class: "pk-rich-content" } },
-    onUpdate: ({ editor: e }) => {
+    onUpdate: ({ editor: e, transaction }) => {
+      // Only real edits are saved: selecting a block must not rewrite a legacy string as a document.
+      if (!transaction.docChanged) return;
+      if (sameDoc(e, valueRef.current)) return;
       const next: RichTextValue = e.isEmpty ? "" : (e.getJSON() as RichTextValue);
-      last.current = JSON.stringify(toContent(next));
       onChange(next);
     },
   });
-  // Outside changes (Puck undo, AI, another inspector) replace the content without echoing an update.
+  // Outside changes (Puck undo, AI, another inspector) replace the content without echoing an update. Our own
+  // edits come back through Puck as equal documents and are ignored, so the selection is kept.
   useEffect(() => {
-    const incoming = JSON.stringify(toContent(value));
-    if (incoming === last.current) return;
-    last.current = incoming;
+    if (!mounted(editor) || sameDoc(editor, value)) return;
     editor.commands.setContent(toContent(value), { emitUpdate: false });
   }, [value, editor]);
-  useEffect(() => { editor.setEditable(!readOnly); }, [readOnly, editor]);
+  useEffect(() => { if (mounted(editor)) editor.setEditable(!readOnly); }, [readOnly, editor]);
 
   const s = useEditorState({
     editor,

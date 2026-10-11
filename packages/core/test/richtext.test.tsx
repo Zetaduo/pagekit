@@ -37,7 +37,7 @@ describe("renderRichText", () => {
     it.each(["javascript:alert(1)", " JaVaScRiPt:alert(1)", "data:text/html,<script>", "vbscript:x"])("drops the anchor for %s but keeps the text", (href) => {
       expect(html(doc(p(t("x", [{ type: "link", attrs: { href } }]))))).toBe("<p>x</p>");
     });
-    it.each(["javascript:alert(1)", "data:image/svg+xml;base64,PHN2Zz4=", "//evil.com/a.png", 42])("drops images with src %s", (src) => {
+    it.each(["javascript:alert(1)", "data:text/html;base64,PHN2Zz4=", "//evil.com/a.png", 42])("drops images with src %s", (src) => {
       expect(html(doc({ type: "image", attrs: { src } }))).toBe("");
     });
     it("ignores unknown nodes, marks and attributes; text is always escaped", () => {

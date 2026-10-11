@@ -1,5 +1,5 @@
 "use client";
-import { defineField, focalPosition, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekitjs/core";
+import { defineField, focalPosition, placeholderImageSrc, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekitjs/core";
 import { useId, useRef, useState } from "react";
 import { z } from "zod";
 import { useMediaPicker } from "./media";
@@ -11,6 +11,8 @@ export interface ImageOptions {
   dimensions?: boolean;
   /** Focal point picker on the preview (default true): blocks crop around it (`object-position`). */
   focal?: boolean;
+  /** Empty preview shows a placeholder image from `ctx.placeholderImage` (default true; false = "No image" text). */
+  placeholder?: boolean;
 }
 
 const clamp01 = (n: number) => Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
@@ -80,6 +82,7 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
     const next = { ...v, ...patch };
     onChange(next.src ? next : null);
   };
+  const emptySrc = field.placeholder === false ? null : placeholderImageSrc(ctx.placeholderImage, { width: 640, height: 360, text: "Image" }, true);
   const num = (s: string) => (s === "" ? undefined : Math.max(0, Math.round(Number(s)) || 0));
   return (
     <div className="flex flex-col gap-3" data-pk-field="image">
@@ -87,7 +90,7 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
         <FocalPicker src={v.src} alt={v.alt ?? ""} focal={v.focal} disabled={readOnly} label={field.label ?? name} onChange={(focal) => set({ focal })} />
       ) : (
         <div className="flex aspect-video items-center justify-center overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle">
-          {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : <span className="text-ui-helper text-ui-secondary">No image</span>}
+          {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : emptySrc ? <img src={emptySrc} alt="Placeholder image" data-pk-placeholder="" className="size-full object-cover" /> : <span className="text-ui-helper text-ui-secondary">No image</span>}
         </div>
       )}
       {v.src && field.focal !== false && v.focal ? (
@@ -143,7 +146,7 @@ export const imageField = defineField<ImageValue | null, ImageOptions>({
   type: "image",
   label: "Image",
   defaultValue: null,
-  options: z.object({ dimensions: z.boolean().optional(), focal: z.boolean().optional() }),
+  options: z.object({ dimensions: z.boolean().optional(), focal: z.boolean().optional(), placeholder: z.boolean().optional() }),
   value: imageValue,
   render: ImageInput,
 });

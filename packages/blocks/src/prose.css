@@ -12,3 +12,10 @@
 .pk-prose h3 { font-size: 1.25em; }
 .pk-prose blockquote { border-left: 3px solid var(--pagekit-color-border); padding-left: 1em; color: var(--pagekit-color-muted-fg); }
 .pk-prose code { font-family: var(--pagekit-font-mono); font-size: 0.9em; background: var(--pagekit-color-muted); padding: 0.1em 0.3em; border-radius: var(--pagekit-radius-sm); }
+.pk-prose h4 { font-size: 1.1em; font-family: var(--pagekit-font-heading); font-weight: 600; }
+.pk-prose u { text-decoration: underline; }
+.pk-prose s { text-decoration: line-through; }
+.pk-prose pre { font-family: var(--pagekit-font-mono); font-size: 0.9em; background: var(--pagekit-color-muted); padding: 0.75em 1em; border-radius: var(--pagekit-radius-md); overflow-x: auto; }
+.pk-prose pre code { background: none; padding: 0; }
+.pk-prose img { max-width: 100%; height: auto; border-radius: var(--pagekit-radius-md); }
+.pk-prose hr { border: 0; border-top: 1px solid var(--pagekit-color-border); }

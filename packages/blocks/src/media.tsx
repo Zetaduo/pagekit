@@ -1,4 +1,4 @@
-import { defineComponent, focalPosition } from "@pagekitjs/core";
+import { defineComponent, focalPosition, placeholderImageSrc, placeholderSize } from "@pagekitjs/core";
 import { IconGlyph } from "./IconGlyph";
 import { VideoEmbed } from "./VideoEmbed";
 import { cn, injected, opts, toggle, type ImageValue } from "./util";
@@ -14,8 +14,10 @@ type Radius = "none" | "md" | "lg" | "xl";
 const radius: Record<Radius, string> = { none: "rounded-none", md: "rounded-pk-md", lg: "rounded-pk-lg", xl: "rounded-pk-xl" };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function Img({ image, className, puck }: { image: ImageValue | null | undefined; className: string; puck: any }) {
+function Img({ image, className, puck, ratio, width = 1200 }: { image: ImageValue | null | undefined; className: string; puck: any; ratio: Aspect; width?: number }) {
   if (!image?.src) {
+    const src = placeholderImageSrc(puck?.metadata?.placeholderImage, { ...placeholderSize(ratio, width), text: "Image" }, !!puck?.isEditing);
+    if (src) return <img src={src} alt={image?.alt || "Placeholder image"} data-pk-placeholder="" className={cn("bg-pk-muted", className)} loading="lazy" decoding="async" />;
     return <div className={cn("flex min-h-40 items-center justify-center bg-pk-muted text-sm text-pk-muted-fg", className)}>No image</div>;
   }
   const { Image } = injected(puck);
@@ -39,7 +41,7 @@ export const ImageBlock = defineComponent<ImageProps>({
   defaultProps: { image: null, aspect: "16/9", fit: "cover", radius: "lg", caption: "" },
   render: ({ image, aspect: a, fit: f, radius: r, caption, puck }) => (
     <figure data-pk="Image" className="w-full">
-      <Img puck={puck} image={image} className={cn("block h-auto w-full", aspect[a], a !== "auto" && "h-full", fit[f], radius[r])} />
+      <Img puck={puck} image={image} ratio={a} className={cn("block h-auto w-full", aspect[a], a !== "auto" && "h-full", fit[f], radius[r])} />
       {caption ? <figcaption className="mt-2 text-sm text-pk-muted-fg">{caption}</figcaption> : null}
     </figure>
   ),
@@ -81,7 +83,7 @@ export const Gallery = defineComponent<GalleryProps>({
   render: ({ images, layout, aspect: a, puck }) => (
     <div data-pk="Gallery" className={cn("grid grid-cols-1 gap-4", cols[layout])}>
       {images.map((it, i) => (
-        <Img key={i} puck={puck} image={it.image} className={cn("h-full w-full rounded-pk-md object-cover", aspect[a])} />
+        <Img key={i} puck={puck} image={it.image} ratio={a} width={800} className={cn("h-full w-full rounded-pk-md object-cover", aspect[a])} />
       ))}
     </div>
   ),

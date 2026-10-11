@@ -1,5 +1,6 @@
 import type { FieldTransformFn, UiState } from "@puckeditor/core";
 import type { ComponentType, ReactElement } from "react";
+import type { LinkProvider } from "./links";
 import type { MediaAdapter } from "./media";
 import { parseStandard, type StandardSchemaV1 } from "./standard";
 
@@ -31,6 +32,8 @@ export interface FieldTransport {
   uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
   /** Media library (#21/#22). When present, image fields open the media modal. */
   media?: MediaAdapter;
+  /** Link providers (#36) for the link field's picker; the editor adds "pages" over `listPages`. */
+  links?: LinkProvider[];
 }
 
 /** Field definition contract (roadmap §8.2). */

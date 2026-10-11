@@ -6,6 +6,7 @@ import "@pagekitjs/editor/styles.css";
 import "@pagekitjs/fields/styles.css";
 import "@pagekitjs/blocks/styles.css";
 import { PageEditor } from "@pagekitjs/editor";
+import { productLinks } from "./links";
 import { createRoot } from "react-dom/client";
 import { kit, transport } from "./kit";
 import { patternSource, playgroundMedia } from "./media";
@@ -20,6 +21,8 @@ createRoot(document.getElementById("root")!).render(
     transport={transport}
     pageId={pageId}
     theme={theme}
+    // #36: pages (from transport.listPages) + a fake products catalogue in the link picker.
+    linkProviders={[productLinks]}
     // ?media=1: a seeded memoryMedia library + a custom tab. Without it, the media modal wraps the
     // transport's (deprecated) uploadAsset into a session library (#23).
     {...(params.get("media") === "1" ? { media: playgroundMedia, mediaSources: [patternSource] } : {})}

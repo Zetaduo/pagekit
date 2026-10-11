@@ -55,20 +55,15 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-// #16: the selected-block chrome inside the canvas (label tab, toolbar, reorder rail), light and dark.
+// #36: the link picker with providers (tabs, grouped results), light and dark.
 for (const theme of ["light", "dark"] as const) {
-  test(`axe: block chrome in the canvas (${theme})`, async ({ page }) => {
+  test(`axe: link picker (${theme})`, async ({ page }) => {
     await open(page, theme);
-    const frame = page.frameLocator("iframe#preview-frame");
-    await frame.locator('[data-pk="Button"]').first().click(); // narrow block: the side rail is shown
-    await expect(frame.getByRole("group", { name: "Reorder" })).toBeVisible();
-    // Only our chrome (Puck's canvas has its own known findings: frame title, draggable nesting).
-    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .include({ fromFrames: ["iframe#preview-frame", "[data-pk-action-bar]"] })
-      .include({ fromFrames: ["iframe#preview-frame", "[data-pk-reorder]"] })
-      .include({ fromFrames: ["iframe#preview-frame", "[data-pk-block-tab]"] })
-      .analyze();
-    expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), "chrome").toEqual([]);
-    expect(r.passes.length).toBeGreaterThan(0); // the chrome was actually audited
+    await page.frameLocator("iframe#preview-frame").locator('[data-pk="Button"]').first().click();
+    await page.locator("[data-pk-right]").getByRole("button", { name: /choose link/ }).first().click();
+    const dialog = page.getByRole("dialog", { name: /link sources/ });
+    await dialog.getByRole("radio", { name: "Products" }).click();
+    await expect(dialog.getByRole("group", { name: "Socks" })).toBeVisible();
+    expect(await audit(page), "link picker").toEqual([]);
   });
 }

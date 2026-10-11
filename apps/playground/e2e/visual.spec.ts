@@ -96,23 +96,20 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-// #16: block chrome states (hover, selected, nested selection, page-top flip), light and dark.
+// #36: link picker with providers (pages + products, grouped results), light and dark.
 for (const theme of ["light", "dark"] as const) {
-  test(`block chrome (${theme})`, async ({ page }) => {
+  test(`link picker (${theme})`, async ({ page }) => {
     await page.goto("/index.html");
     await page.evaluate(() => localStorage.clear());
     await page.goto(`/index.html?theme=${theme}`);
     const frame = page.frameLocator("iframe#preview-frame");
-    await expect(frame.locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+    await expect(frame.locator('[data-pk="Button"]').first()).toBeVisible({ timeout: 20_000 });
+    await frame.locator('[data-pk="Button"]').first().click();
+    await page.locator("[data-pk-right]").getByRole("button", { name: /choose link/ }).first().click();
+    const dialog = page.getByRole("dialog", { name: /link sources/ });
+    await dialog.getByRole("radio", { name: "Products" }).click();
+    await expect(dialog.getByRole("group", { name: "Socks" })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const canvas = page.locator("iframe#preview-frame");
-    await frame.locator('[data-pk="Image"]').first().hover();
-    await expect(canvas).toHaveScreenshot(`chrome-${theme}-hover.png`);
-    await frame.locator('[data-pk="Text"]').first().click();
-    await page.mouse.move(0, 0);
-    await expect(canvas).toHaveScreenshot(`chrome-${theme}-selected-nested.png`);
-    await frame.locator('[data-pk="Section"]').first().click({ position: { x: 300, y: 10 } });
-    await page.mouse.move(0, 0);
-    await expect(canvas).toHaveScreenshot(`chrome-${theme}-selected-top.png`);
+    await expect(dialog).toHaveScreenshot(`link-picker-${theme}.png`);
   });
 }

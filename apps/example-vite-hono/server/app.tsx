@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { renderToString } from "react-dom/server";
 import { renderKit } from "../src/kit.render";
 import { diskAssetStore } from "./assets";
+import { catalogLinkProvider, createCatalog, type Catalog } from "./catalog";
 
 const require = createRequire(import.meta.url);
 const BLOCKS_CSS = require.resolve("@pagekitjs/blocks/styles.css");
@@ -27,6 +28,8 @@ export interface AppOptions {
   uploadsDir: string | null;
   /** Built SPA (vite build), served at /edit. */
   distDir?: string;
+  /** Product catalogue (#36 link provider demo). Default: a small in-memory one. */
+  catalog?: Catalog;
 }
 
 /**
@@ -47,6 +50,11 @@ export function createApp(o: AppOptions) {
   });
   app.all("/api/*", (c) => api(c.req.raw));
 
+  // #36: the editor's "Products" link provider searches this host endpoint; SSR re-resolves refs in-process.
+  const catalog = o.catalog ?? createCatalog();
+  const links = [catalogLinkProvider(catalog)];
+  app.get("/catalog/products", (c) => c.json(catalog.search(c.req.query("q") ?? "", c.req.query("cursor"))));
+
   if (o.uploadsDir) {
     const dir = o.uploadsDir;
     app.get("/uploads/:name", async (c) => (await file(path.join(dir, path.basename(c.req.param("name"))))) ?? c.notFound());
@@ -66,7 +74,7 @@ export function createApp(o: AppOptions) {
     const slug = decodeURIComponent(c.req.path).replace(/^\/+|\/+$/g, "") || "home";
     const page = await o.storage.getBySlug(slug, { published: true });
     if (!page?.published) return c.html(`<!doctype html><title>Not found</title><p>Nothing published at /${escape(slug)}</p>`, 404);
-    const [data, site] = await Promise.all([resolvePage(page, renderKit, { published: true }), o.storage.getTheme?.()]);
+    const [data, site] = await Promise.all([resolvePage(page, renderKit, { published: true, links }), o.storage.getTheme?.()]);
     const body = renderToString(<PageRender kit={renderKit} data={data} siteTheme={site?.theme ?? null} />);
     const meta = page.published.meta;
     const description = typeof meta.description === "string" ? `<meta name="description" content="${escape(meta.description)}">` : "";

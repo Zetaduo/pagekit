@@ -40,9 +40,10 @@ test("selected: solid outline, label tab with name and icon, toolbar and rail wi
   await expect(tab.locator("svg")).toHaveCount(1);
   const bar = f.getByRole("toolbar", { name: "Text actions" });
   for (const name of ["Insert block after", "Select parent", "Duplicate", "Delete"]) await expect(bar.getByRole("button", { name })).toBeVisible();
-  const rail = f.getByRole("group", { name: "Reorder" });
-  await expect(rail.getByRole("button", { name: "Move up" })).toBeEnabled();
-  await expect(rail.getByRole("button", { name: "Move down" })).toBeEnabled();
+  // A full-width block has no room for the side rail: move up / down ride in the toolbar.
+  await expect(f.getByRole("group", { name: "Reorder" })).toHaveCount(0);
+  await expect(bar.getByRole("button", { name: "Move up" })).toBeEnabled();
+  await expect(bar.getByRole("button", { name: "Move down" })).toBeEnabled();
   // The parent (Section) gets the nested-selection context outline.
   expect(await f.locator('[data-pk="Section"]').evaluate((el) => getComputedStyle(el.closest("[data-puck-component]") ?? el).outlineStyle)).toBe("dashed");
   const b = await boxes(f);
@@ -67,13 +68,13 @@ test("reorder rail and insert-after work from the keyboard", async ({ page }) =>
   await f.locator('[data-pk="Text"]').first().click();
   const order = () => f.locator("[data-pk]").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.pk));
   expect(await order()).toEqual(["Section", "Heading", "Text", "Button", "Image"]);
-  await f.getByRole("button", { name: "Move down" }).focus();
+  await f.getByRole("toolbar", { name: "Text actions" }).getByRole("button", { name: "Move down" }).focus();
   await page.keyboard.press("Enter");
   await expect.poll(order).toEqual(["Section", "Heading", "Button", "Text", "Image"]);
   await expect(f.locator('[data-pk-block-overlay="selected"]')).toHaveCount(1); // still selected
-  await f.getByRole("button", { name: "Move up" }).click();
+  await f.getByRole("toolbar", { name: "Text actions" }).getByRole("button", { name: "Move up" }).click();
   await expect.poll(order).toEqual(["Section", "Heading", "Text", "Button", "Image"]);
-  await f.getByRole("button", { name: "Insert block after" }).focus();
+  await f.getByRole("toolbar", { name: "Text actions" }).getByRole("button", { name: "Insert block after" }).focus();
   await page.keyboard.press("Enter");
   const picker = page.locator("[data-pk-insert-picker]");
   await expect(picker).toBeVisible();
@@ -91,10 +92,11 @@ for (const [name, sel, pos] of [
     const f = frame(page);
     await f.locator(sel).first().click(pos ? { position: pos } : {});
     await expect(f.locator("[data-pk-action-bar]")).toBeVisible();
-    await expect.poll(async () => { const b = await boxes(f); return inside(b.bar, b.vw) && inside(b.tab, b.vw) && inside(b.rail, b.vw); }).toBe(true);
+    await expect.poll(async () => { const b = await boxes(f); return inside(b.bar, b.vw) && inside(b.tab, b.vw) && (!b.rail || inside(b.rail, b.vw)); }).toBe(true);
     const b = await boxes(f);
     expect(overlaps(b.bar!, b.tab!)).toBe(false);
-    expect(overlaps(b.rail!, b.tab!)).toBe(false);
+    if (b.rail) expect(overlaps(b.rail, b.tab!)).toBe(false);
+    else await expect(f.locator("[data-pk-action-bar]").getByRole("button", { name: "Move down" })).toBeVisible();
   });
 }
 

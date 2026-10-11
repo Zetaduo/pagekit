@@ -60,7 +60,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`axe: block chrome in the canvas (${theme})`, async ({ page }) => {
     await open(page, theme);
     const frame = page.frameLocator("iframe#preview-frame");
-    await frame.locator('[data-pk="Text"]').first().click();
+    await frame.locator('[data-pk="Button"]').first().click(); // narrow block: the side rail is shown
     await expect(frame.getByRole("group", { name: "Reorder" })).toBeVisible();
     // Only our chrome (Puck's canvas has its own known findings: frame title, draggable nesting).
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

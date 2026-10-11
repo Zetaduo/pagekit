@@ -56,8 +56,8 @@ function useEdges(ref: React.RefObject<HTMLElement | null>, on: boolean) {
     const fit = () => {
       const r = el.getBoundingClientRect();
       const top = r.top + (win?.scrollY ?? 0) < 24; // no room for the tab above the block (page top)
-      const left = r.left < 36; // no room for the rail left of the block
-      const right = r.right > (win?.innerWidth ?? Infinity) - 36; // nor right of it
+      const left = r.left < RAIL_ROOM; // no room for the rail left of the block
+      const right = r.right > (win?.innerWidth ?? Infinity) - RAIL_ROOM; // nor right of it
       setEdges((e) => (e.top === top && e.left === left && e.right === right ? e : { top, left, right }));
     };
     fit();
@@ -69,7 +69,14 @@ function useEdges(ref: React.RefObject<HTMLElement | null>, on: boolean) {
   return edges;
 }
 
-function ReorderRail({ componentId, side, below }: { componentId: string; side: "outside-left" | "outside-right" | "inside"; below: boolean }) {
+/** Room for the reorder rail beside a block (outside left, else outside right), in canvas viewport pixels. */
+export function railSide(r: { left: number; right: number }, vw: number): "outside-left" | "outside-right" | null {
+  return r.left >= RAIL_ROOM ? "outside-left" : r.right <= vw - RAIL_ROOM ? "outside-right" : null;
+}
+const RAIL_ROOM = 36;
+
+/** Move up / down for a block; in the rail (vertical, with a grip) or inline in the toolbar. */
+function MoveButtons({ componentId, vertical, className }: { componentId: string; vertical: boolean; className: string }) {
   const { strings: t } = useEditor();
   const getPuck = useGetPuck();
   const puck = getPuck();
@@ -87,6 +94,21 @@ function ReorderRail({ componentId, side, below }: { componentId: string; side: 
     reselect();
     setTimeout(reselect, 0);
   };
+  return (
+    <>
+      <button type="button" className={className} aria-label={t["pagekit.menu.moveUp"]} title={t["pagekit.menu.moveUp"]} disabled={!canDrag || sel.index === 0} onClick={() => move(sel.index - 1)}>
+        <ArrowUp size={14} strokeWidth={1.75} aria-hidden />
+      </button>
+      {vertical ? <span aria-hidden className="flex h-4 items-center text-ui-tertiary"><GripVertical size={12} strokeWidth={1.75} /></span> : null}
+      <button type="button" className={className} aria-label={t["pagekit.menu.moveDown"]} title={t["pagekit.menu.moveDown"]} disabled={!canDrag || sel.index >= count - 1} onClick={() => move(sel.index + 1)}>
+        <ArrowDown size={14} strokeWidth={1.75} aria-hidden />
+      </button>
+    </>
+  );
+}
+
+function ReorderRail({ componentId, side }: { componentId: string; side: "outside-left" | "outside-right" }) {
+  const { strings: t } = useEditor();
   const btn = "flex size-6 items-center justify-center rounded-ui-full text-ui-secondary hover:bg-ui-subtle hover:text-ui-text disabled:pointer-events-none disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent";
   return (
     <div
@@ -97,16 +119,9 @@ function ReorderRail({ componentId, side, below }: { componentId: string; side: 
       onPointerDown={stop}
       onClick={stop}
       className="pk-chrome-in pointer-events-auto absolute flex flex-col items-center gap-0.5 rounded-ui-full border border-ui-divider bg-ui-raised p-0.5 font-ui-sans shadow-ui-popover"
-      // Outside the left edge, vertically centred; inside (top-left, under the tab) when the canvas edge is too close.
-      style={side === "inside" ? { left: EDGE, top: below ? 28 : EDGE } : side === "outside-left" ? { right: "calc(100% + 6px)", top: "50%", translate: "0 -50%" } : { left: "calc(100% + 6px)", top: "50%", translate: "0 -50%" }}
+      style={side === "outside-left" ? { right: "calc(100% + 6px)", top: "50%", translate: "0 -50%" } : { left: "calc(100% + 6px)", top: "50%", translate: "0 -50%" }}
     >
-      <button type="button" className={btn} aria-label={t["pagekit.menu.moveUp"]} title={t["pagekit.menu.moveUp"]} disabled={!canDrag || sel.index === 0} onClick={() => move(sel.index - 1)}>
-        <ArrowUp size={14} strokeWidth={1.75} aria-hidden />
-      </button>
-      <span aria-hidden className="flex h-4 items-center text-ui-tertiary"><GripVertical size={12} strokeWidth={1.75} /></span>
-      <button type="button" className={btn} aria-label={t["pagekit.menu.moveDown"]} title={t["pagekit.menu.moveDown"]} disabled={!canDrag || sel.index >= count - 1} onClick={() => move(sel.index + 1)}>
-        <ArrowDown size={14} strokeWidth={1.75} aria-hidden />
-      </button>
+      <MoveButtons componentId={componentId} vertical className={btn} />
     </div>
   );
 }
@@ -141,9 +156,10 @@ export function BlockOverlay({ children, hover, isSelected, componentId, compone
             </div>
             {parentId ? (
               // Nested selection: Puck draws no overlay for the parent, so outline its element directly (canvas doc).
-              <style data-pk-parent-outline="">{`[data-puck-component="${cssEscape(parentId)}"]{outline:1px dashed color-mix(in srgb,var(--pagekit-ui-accent,#7c5cff) 45%,transparent);outline-offset:-1px}`}</style>
+              <style data-pk-parent-outline="">{`[data-puck-component="${cssEscape(parentId)}"]{outline:1px dashed color-mix(in srgb,var(--pagekit-ui-accent,#7c5cff) 60%,transparent);outline-offset:-1px}`}</style>
             ) : null}
-            <ReorderRail componentId={componentId} side={!edges.left ? "outside-left" : !edges.right ? "outside-right" : "inside"} below={edges.top} />
+            {/* No room beside the block (full-width blocks): the toolbar carries move up / down instead. */}
+            {!edges.left || !edges.right ? <ReorderRail componentId={componentId} side={!edges.left ? "outside-left" : "outside-right"} /> : null}
           </>
         ) : null}
       </div>
@@ -161,6 +177,8 @@ export function ActionBar({ label, children, parentAction }: { label?: string; c
   const getPuck = useGetPuck();
   const ref = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState({ x: 0, y: 0 });
+  const [inlineMoves, setInlineMoves] = useState(false);
+  const selectedId = getPuck().selectedItem?.props.id as string | undefined;
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -173,17 +191,21 @@ export function ActionBar({ label, children, parentAction }: { label?: string; c
       const overlay = el.closest("[data-puck-overlay]");
       const tab = overlay?.querySelector("[data-pk-block-tab]")?.getBoundingClientRect();
       const block = overlay?.querySelector("[data-pk-block-overlay]")?.getBoundingClientRect();
-      let x = 0;
+      if (!block) return;
+      // Centred on the block's top edge (straddling the outline).
+      let left = block.left + block.width / 2 - r.width / 2;
+      let top = block.top - r.height / 2;
+      // At the page top it would leave the page: sit inside the block (below an inside tab).
+      if (top + (win?.scrollY ?? 0) < EDGE) top = block.top + 6 + (tab && tab.top >= block.top - 1 ? tab.height : 0);
       // Never collide with the label tab: step right of it.
-      if (tab && x0 < tab.right + 6 && x0 + r.width > tab.left) x = tab.right + 6 - x0;
+      if (tab && left < tab.right + 6 && left + r.width > tab.left && top < tab.bottom && top + r.height > tab.top) left = tab.right + 6;
       // Clamp to the canvas viewport.
-      if (x0 + x + r.width > vw - EDGE) x = vw - EDGE - r.width - x0;
-      if (x0 + x < EDGE) x = EDGE - x0;
-      // Straddling the top edge would leave the page: sit inside the block instead.
-      let y = 0;
-      const docTop = y0 + (win?.scrollY ?? 0);
-      if (block && docTop < EDGE) y = block.top + 6 - y0 + (tab && tab.top >= block.top - 1 ? tab.height : 0);
+      left = Math.max(EDGE, Math.min(left, vw - EDGE - r.width));
+      const x = left - x0;
+      const y = top - y0;
+      const moves = railSide(block, vw) === null;
       if (Math.abs(x - shift.x) > 0.5 || Math.abs(y - shift.y) > 0.5) setShift({ x, y });
+      if (moves !== inlineMoves) setInlineMoves(moves);
     };
     fit();
     win?.addEventListener("resize", fit);
@@ -203,7 +225,7 @@ export function ActionBar({ label, children, parentAction }: { label?: string; c
         ref={ref}
         style={shift.x || shift.y ? { transform: `translate(${shift.x}px, ${shift.y}px)` } : undefined}
         data-pk-action-bar=""
-        data-pk-inside={shift.y ? "" : undefined}
+        data-pk-inside={shift.y > 20 ? "" : undefined}
         role="toolbar"
         aria-label={label ? `${label} ${t["pagekit.chrome.actions"]}` : t["pagekit.menu.block"]}
         className="pk-chrome-in flex h-7 items-center gap-0.5 rounded-ui-full border border-ui-divider bg-ui-raised px-1 font-ui-sans text-ui-secondary shadow-ui-popover"
@@ -215,6 +237,11 @@ export function ActionBar({ label, children, parentAction }: { label?: string; c
         ) : null}
         {parentAction ? <span className="flex items-center" data-pk-action-parent="">{parentAction}</span> : null}
         <span className="flex items-center gap-0.5">{children}</span>
+        {inlineMoves && selectedId ? (
+          <span className="flex items-center gap-0.5 border-l border-ui-divider pl-0.5" data-pk-action-moves="">
+            <MoveButtons componentId={selectedId} vertical={false} className="pk-chrome-action disabled:pointer-events-none disabled:opacity-35" />
+          </span>
+        ) : null}
       </div>
     </Scope>
   );

@@ -1,11 +1,11 @@
 "use client";
 import { createUiStore, UiStateProvider, type UiStateOptions } from "./ui-state";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
+import { migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type PlaceholderImageSetting, type Theme } from "@pagekitjs/core";
 import { mediaFromTransport, type Transport } from "@pagekitjs/persistence";
 import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
-import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
+import { EditorProvider, FieldTransportProvider, PlaceholderImageProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
 import { withErrorBoundaries } from "./boundary";
 import { createCanvasStylesPlugin, type CanvasStylesOptions } from "./canvas-styles";
@@ -50,7 +50,7 @@ export interface PageEditorProps {
   siteTheme?: Theme;
   /** Called on every theme edit (live), e.g. to persist it yourself. */
   onThemeChange?: (theme: Theme) => void;
-  /** Render metadata (e.g. host components injected into blocks). */
+  /** Render metadata (e.g. host components injected into blocks; `placeholderImage` also drives image field previews). */
   metadata?: Record<string, unknown>;
   /** Called with Puck data on every change (in addition to autosave). */
   onChange?: (data: Data) => void;
@@ -219,9 +219,11 @@ export function PageEditor(props: PageEditorProps) {
           <SiteThemeProvider value={site}>
             <BreakpointsProvider value={site.theme.breakpoints}>
               <FieldTransportProvider value={fieldTransport}>
+                <PlaceholderImageProvider value={props.metadata?.placeholderImage as PlaceholderImageSetting | undefined}>
                 <MediaSourcesProvider sources={props.mediaSources}>
                   <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
                 </MediaSourcesProvider>
+                </PlaceholderImageProvider>
               </FieldTransportProvider>
             </BreakpointsProvider>
           </SiteThemeProvider>

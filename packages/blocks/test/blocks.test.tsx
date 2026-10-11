@@ -2,7 +2,7 @@
 import { iconNames } from "lucide-react/dynamic.mjs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createPagekit, type Data } from "@pagekitjs/core";
+import { createPagekit, placeholderSrc, type Data } from "@pagekitjs/core";
 import { PageRender, resolvePage } from "@pagekitjs/render";
 import { basicBlocks, BLOCK_FIELD_TYPES, createEmbedBlock, pageRoot, parseVideoUrl } from "../src";
 
@@ -116,4 +116,29 @@ describe("Text (#29 rich text)", () => {
     expect(out).not.toContain("ProseMirror");
   });
 });
+});
+
+describe("placeholder images (empty src)", () => {
+  const svg = (w: number, h: number) => placeholderSrc({ width: w, height: h, text: "Image" }).replace(/&/g, "&amp;");
+  it("Image/Gallery/Hero split use the built-in SVG sized to the aspect ratio by default", async () => {
+    const out = await html([node("Image"), node("Gallery"), node("Hero", { layout: "split" })]);
+    expect(out).not.toContain("No image");
+    expect(out).not.toContain("placehold.co");
+    expect(out).toContain(`src="${svg(1200, 675)}"`);
+    expect(out).toContain(`src="${svg(800, 800)}"`);
+    expect(out).toContain(`src="${svg(1200, 900)}"`);
+    expect(out).toContain('alt="Placeholder image"');
+  });
+  it("can be disabled, customised (e.g. placehold.co) or limited to the editor", async () => {
+    expect(await html([node("Image")], { placeholderImage: false })).toContain("No image");
+    const placehold = ({ width, height }: { width: number; height: number }) => `https://placehold.co/${width}x${height}/png?text=Image`;
+    expect(await html([node("Image")], { placeholderImage: placehold })).toContain('src="https://placehold.co/1200x675/png?text=Image"');
+    expect(await html([node("Image")], { placeholderImage: { scope: "editor" } })).toContain("No image");
+  });
+  it("placeholderSrc is a deterministic, escaped SVG data URI", () => {
+    const a = placeholderSrc({ width: 300, height: 200 });
+    expect(a).toBe(placeholderSrc({ width: 300, height: 200 }));
+    expect(decodeURIComponent(a)).toMatch(/^data:image\/svg\+xml,<svg .*width="300" height="200".*300 × 200<\/text><\/svg>$/);
+    expect(decodeURIComponent(placeholderSrc({ width: 10, height: 10, text: "<b>" }))).toContain("&#60;b&#62;");
+  });
 });

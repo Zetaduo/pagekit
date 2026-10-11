@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createPagekit, parseStandard, type LinkProvider } from "@pagekitjs/core";
+import { createPagekit, parseStandard, placeholderSrc, type LinkProvider } from "@pagekitjs/core";
 import { basicBlocks } from "@pagekitjs/blocks";
 import { defaultFields, IconInput, ImageInput, imageField, LinkInput, linkField, linkValue, SpacingInput, spacingField, spacingStyle } from "../src";
 
@@ -14,6 +14,14 @@ describe("defaultFields", () => {
 });
 
 describe("image", () => {
+  it("shows a placeholder preview when empty unless disabled", () => {
+    const { rerender, container } = render(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={() => {}} ctx={{ portalContainer: null }} />);
+    expect(container.querySelector("img[data-pk-placeholder]")?.getAttribute("src")).toBe(placeholderSrc({ width: 640, height: 360, text: "Image" }));
+    rerender(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={() => {}} ctx={{ portalContainer: null, placeholderImage: false }} />);
+    expect(container.querySelector("img[data-pk-placeholder]")).toBeNull();
+    expect(screen.getByText("No image")).toBeTruthy();
+  });
+
   it("edits src/alt/dimensions and clears to null", () => {
     const onChange = vi.fn();
     const { rerender } = render(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={onChange} ctx={ctx} />);

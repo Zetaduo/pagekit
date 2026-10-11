@@ -3,7 +3,7 @@ import { AutoField, createUsePuck, type Config, type Plugin } from "@puckeditor/
 import type { FieldRegistry } from "@pagekitjs/core";
 import { builtinFields, FieldResetProvider, rowLayout, type FieldReset, FieldNameProvider, FieldPortalProvider, FieldShell, fieldRules, humanize, SubFieldProvider, useFieldName, type SubFieldRenderer } from "@pagekitjs/fields";
 import { createContext, useContext, type FunctionComponent, type ReactNode } from "react";
-import { useFieldTransport } from "./context";
+import { useFieldTransport, usePlaceholderImage } from "./context";
 import { usePortalContainer } from "./portal";
 import { SectionScope } from "./sections";
 
@@ -127,6 +127,7 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
       const FieldType: FunctionComponent<FieldTypeProps> = ({ children: _c, ...p }) => {
         const portalContainer = usePortalContainer();
         const transport = useFieldTransport();
+        const placeholderImage = usePlaceholderImage();
         const ctxName = useFieldName();
         const name = p.name ?? ctxName ?? p.id ?? type;
         const rules = fieldRules(p.field);
@@ -138,7 +139,7 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
               <FieldShell label={p.field.label ?? humanize(name)} name={name} description={rules.description} required={rules.required} readOnly={p.readOnly} layout={rowLayout(rules, def.layout ?? "stacked")} width={rules.width}>
                 {/* The control's own nested shells (e.g. gradient stop colour) must not show this field's reset. */}
                 <FieldResetProvider value={null}>
-                  <Render {...p} name={name} ctx={transport ? { portalContainer, transport } : { portalContainer }} />
+                  <Render {...p} name={name} ctx={{ portalContainer, ...(transport ? { transport } : {}), ...(placeholderImage !== undefined ? { placeholderImage } : {}) }} />
                 </FieldResetProvider>
               </FieldShell>
             </ResetScope>

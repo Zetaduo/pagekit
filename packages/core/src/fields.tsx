@@ -44,6 +44,11 @@ export interface PagekitFieldDef<V = unknown, O = Record<string, unknown>> {
   /** Validates saved values (server side, AI schema). */
   value?: StandardSchemaV1<unknown, V>;
   render: ComponentType<FieldRenderProps<V, O>>;
+  /**
+   * Inspector row layout (fields v2): "inline" puts the label left of a compact control (colour, icon, date);
+   * "stacked" (default) puts it above (composite editors). A field's `metadata.pagekit.layout` overrides it.
+   */
+  layout?: "inline" | "stacked";
   /** Editor-only canvas transform (Puck `fieldTransforms[type]`). */
   canvasTransform?: FieldTransformFn<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Optional render-time normalisation, applied by `resolvePage`. */

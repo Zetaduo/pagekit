@@ -6,7 +6,7 @@ const titleCase = (v: string): string =>
 
 const Option = z.union([
   z.string().transform((v) => ({ label: titleCase(v), value: v })),
-  z.object({ label: z.string(), value: z.union([z.string(), z.number(), z.boolean(), z.null()]) }),
+  z.object({ label: z.string(), value: z.union([z.string(), z.number(), z.boolean(), z.null()]), icon: z.string().optional() }),
 ]);
 const HookRef = z.string().regex(/^hooks#[A-Za-z_$][\w$]*$/);
 const Condition = z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.unknown())]));
@@ -18,6 +18,12 @@ const Base = z.object({
   required: z.boolean().optional(),
   visibleWhen: Condition.optional(),
   readOnly: z.boolean().optional(),
+  /** Inspector section this field is grouped under (e.g. "Layout", "Spacing"). Default: inferred from the name/type. */
+  section: z.string().optional(),
+  /** Row layout: label left of the control ("inline") or above it ("stacked"). Default: per control. */
+  layout: z.enum(["inline", "stacked"]).optional(),
+  /** "half": shares a row with the next half-width field (W/H, Min/Max pairs). */
+  width: z.enum(["full", "half"]).optional(),
   ai: z
     .object({ instructions: z.string(), exclude: z.boolean(), required: z.boolean(), stream: z.boolean() })
     .partial()

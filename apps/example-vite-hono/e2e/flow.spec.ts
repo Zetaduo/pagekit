@@ -39,3 +39,23 @@ test("pages list → create → edit; uploads land on disk and are served", asyn
 test("revision history: restore a previous revision", async ({ page }) => {
   await historyFlow(page, await editorUrl(page));
 });
+
+test("media library routes (#21): upload, add from URL, list, search, update, delete; SSRF gate and auth", async ({ request }) => {
+  const auth = { authorization: "Bearer dev-token" };
+  expect((await request.get("/api/media")).status()).toBe(401);
+  const png = Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082", "hex");
+  const up = await request.post("/api/media", { headers: auth, multipart: { file: { name: "team-photo.png", mimeType: "image/png", buffer: png } } });
+  expect(up.status()).toBe(201);
+  const item = await up.json();
+  expect(item).toMatchObject({ type: "image", name: "team-photo.png", mime: "image/png" });
+  const link = await request.post("/api/media/url", { headers: auth, data: { url: "https://example.com/hero.jpg", alt: "Hero" } });
+  expect(link.status()).toBe(201);
+  expect((await request.post("/api/media/url", { headers: auth, data: { url: "http://127.0.0.1:22/" } })).status()).toBe(400);
+  const list = await (await request.get("/api/media", { headers: auth })).json();
+  expect(list.items.map((i: { name: string }) => i.name)).toEqual(["hero.jpg", "team-photo.png"]);
+  expect((await (await request.get("/api/media?search=team", { headers: auth })).json()).items).toHaveLength(1);
+  const patched = await request.patch(`/api/media/${item.id}`, { headers: auth, data: { alt: "The team", focal: { x: 0.5, y: 0.3 } } });
+  expect(await patched.json()).toMatchObject({ alt: "The team", focal: { x: 0.5, y: 0.3 } });
+  expect((await request.delete(`/api/media/${item.id}`, { headers: auth })).status()).toBe(204);
+  expect((await request.get(`/api/media/${item.id}`, { headers: auth })).status()).toBe(404);
+});

@@ -10,3 +10,9 @@ export { memoryStorage, memoryTransport, transportFromStorage, listPages, newEnv
 export { localStorageTransport, type LocalStorageTransportOptions } from "./local-storage";
 export { inlineAssetStore, imageSize, validateAsset, type InlineAssetOptions } from "./assets";
 export { createRequestHandler, fetchTransport, fetchPublished, fetchSiteTheme, type RequestHandlerOptions, type FetchTransportOptions, type PersistenceHooks, type Action, type AuthResult, type PublishedPage } from "./http";
+export {
+  memoryMedia, localStorageMedia, mediaFromTransport, mediaTypeOf, parseMediaUrl, isPublicHttpUrl, pageOf, DEFAULT_MEDIA_ACCEPT, DEFAULT_MEDIA_MAX_BYTES,
+  type MediaAdapter, type MediaItem, type MediaQuery, type MediaPage, type MediaPatch, type MediaUploadOptions, type MediaCapabilities, type MediaType, type MediaFocal,
+  type MemoryMediaOptions, type LocalStorageMediaOptions,
+} from "./media";
+export { httpMedia, type HttpMediaOptions, type MediaRouteOptions, type PresignedUpload } from "./media-http";

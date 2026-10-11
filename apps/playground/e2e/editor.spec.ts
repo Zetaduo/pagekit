@@ -190,7 +190,8 @@ test("pagekit field UIs replace Puck's: humanised labels, our controls, restyled
   await page.keyboard.press("Escape");
   const bar = frame(page).locator("[data-pk-action-bar]");
   await expect(bar).toBeVisible();
-  expect(await bar.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(17, 19, 24)"); // --pagekit-ui-primary
-  expect(await bar.evaluate((el) => getComputedStyle(el).height)).toBe("32px");
-  await expect(bar).toContainText("Heading");
+  // #16: the toolbar is a raised pill; the block name moved to the label tab.
+  expect(await bar.evaluate((el) => getComputedStyle(el).height)).toBe("28px");
+  await expect(bar).toHaveAttribute("aria-label", "Heading actions");
+  await expect(frame(page).locator("[data-pk-block-tab]")).toContainText("Heading");
 });

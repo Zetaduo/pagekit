@@ -33,30 +33,54 @@
   [data-pk-fields] > [class*="_PuckFields-field_"]:has([data-pk-section-header]) { padding-top: 0; }
   [data-pk-fields] > [class*="_PuckFields-field_"]:first-child:not(:has([data-pk-section-header])) { padding-top: 12px; }
 
-  /* Action bar actions (Puck buttons) inside our bar. */
-  [data-pk-action-bar] [class*="_ActionBarAction_"] {
+  /*
+   * Block chrome (#16, DESIGN.md §5 "Block chrome"). Hover: 1px accent/50, no fill. Selected: 2px solid accent.
+   * Ancestor of the selection: 1px dashed accent/40. Puck's actions container moves to the top centre so the
+   * toolbar pill straddles the outline (block-chrome.tsx clamps and flips it).
+   */
+  [class*="_DraggableComponent-actions_"]:has([data-pk-action-bar]) {
+    left: 50% !important;
+    right: auto !important;
+    top: -14px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    translate: -50% 0;
+    transform-origin: center top !important;
+  }
+  [data-pk-action-bar] [class*="_ActionBarAction_"], .pk-chrome-action {
     display: inline-flex;
     width: 24px;
-    height: 24px;
+    height: 22px;
     align-items: center;
     justify-content: center;
-    border-radius: var(--pagekit-ui-radius-xs);
+    border-radius: var(--pagekit-ui-radius-full);
     background: transparent;
     color: inherit;
-    opacity: 0.8;
-    transition: background-color 120ms ease-out, opacity 120ms ease-out;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
   }
-  [data-pk-action-bar] [class*="_ActionBarAction_"]:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
-  [data-pk-action-bar] [class*="_ActionBarAction_"]:focus-visible { outline: 2px solid var(--pagekit-ui-accent); outline-offset: 1px; opacity: 1; }
+  [data-pk-action-bar] [class*="_ActionBarAction_"]:hover, .pk-chrome-action:hover { color: var(--pagekit-ui-text); background: var(--pagekit-ui-subtle); }
+  [data-pk-action-bar] [class*="_ActionBarAction_"]:focus-visible, .pk-chrome-action:focus-visible { outline: 2px solid var(--pagekit-ui-accent); outline-offset: 0; }
   [data-pk-action-bar] [class*="_ActionBarAction--disabled"] { opacity: 0.35; pointer-events: none; }
   [data-pk-action-bar] svg { width: 14px; height: 14px; }
 
-  /* Selection / hover overlay on blocks: accent outline, soft fill on hover. */
-  [class*="_DraggableComponent-overlay_"] { border-radius: var(--pagekit-ui-radius-xs); }
-  [class*="_DraggableComponent--isSelected"] > [class*="_DraggableComponent-overlayWrapper"] [class*="_DraggableComponent-overlay_"] {
-    outline: 2px solid var(--pagekit-ui-accent);
+  [class*="_DraggableComponent-overlay_"] { border-radius: 0; }
+  [data-pk-block-overlay] { position: absolute; inset: 0; }
+  [data-pk-block-overlay] > [class*="_DraggableComponent-overlay_"] { outline: 0 !important; background: transparent !important; }
+  [data-pk-block-overlay="hover"] > [class*="_DraggableComponent-overlay_"] {
+    outline: 1px solid color-mix(in srgb, var(--pagekit-ui-accent) 50%, transparent) !important;
     outline-offset: -1px;
   }
+  [data-pk-block-overlay="ancestor"] > [class*="_DraggableComponent-overlay_"] {
+    outline: 1px dashed color-mix(in srgb, var(--pagekit-ui-accent) 40%, transparent) !important;
+    outline-offset: -1px;
+  }
+  [data-pk-block-overlay="selected"] > [class*="_DraggableComponent-overlay_"] {
+    outline: 2px solid var(--pagekit-ui-accent) !important;
+    outline-offset: -2px;
+  }
+  [data-pk-block-tab] { white-space: nowrap; pointer-events: none; }
+  @keyframes pk-chrome-in { from { opacity: 0; } to { opacity: 1; } }
+  .pk-chrome-in { animation: pk-chrome-in 120ms ease-out; }
 
   /* Slot chrome: empty drop zones become dashed accent targets with a hint (DESIGN.md §5 canvas). */
   [class*="_DropZone--isEnabled"]:not([class*="_DropZone--hasChildren"]):not([class*="_DropZone--isRootZone"]) {
@@ -76,10 +100,14 @@
     color: var(--pagekit-ui-text-tertiary);
     pointer-events: none;
   }
-  [class*="_DropZone--hoveringOverArea"]:not([class*="_DropZone--isRootZone"]),
-  [class*="_DropZone--isAreaSelected"]:not([class*="_DropZone--isRootZone"]) {
-    border-color: var(--pagekit-ui-accent);
-    background: var(--pagekit-ui-accent-soft);
+  /* The selected block's own slot stays un-dimmed (#16); only a drag target is highlighted. */
+  [class*="_DropZone--isAreaSelected"],
+  [class*="_DropZone--hoveringOverArea"] { background: transparent !important; outline: 0 !important; }
+  [data-puck-dragging] [class*="_DropZone--hoveringOverArea"]:not([class*="_DropZone--isRootZone"]) {
+    border-color: var(--pagekit-ui-accent) !important;
+    background: var(--pagekit-ui-accent-soft) !important;
+    outline: 2px dashed var(--pagekit-ui-accent) !important;
+    outline-offset: -2px;
   }
   [class*="_DropZone-linePlaceholder"] { background: var(--pagekit-ui-accent) !important; height: 2px; border-radius: 1px; }
 
@@ -93,7 +121,8 @@
   [data-pk-insert-row] { transition: background-color 120ms ease-out, box-shadow 120ms ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-pk-insert-row], [data-pk-action-bar] [class*="_ActionBarAction_"] { transition: none; }
+  [data-pk-insert-row], [data-pk-action-bar] [class*="_ActionBarAction_"], .pk-chrome-action { transition: none; }
+  .pk-chrome-in { animation: none; }
 }
 
 /* Puck's root drops to height:auto below its own breakpoint; our shell always fills the editor box. */

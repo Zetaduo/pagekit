@@ -29,6 +29,13 @@ function inherited<V>(r: Responsive<V>, bp: Bp): { value: V; from: Bp } {
 const BreakpointsContext = createContext<Record<Breakpoint, number>>(BREAKPOINTS);
 export const BreakpointsProvider = BreakpointsContext.Provider;
 
+/** The inner control gets the full panel width (label above), so the breakpoint suffix in its label isn't truncated. */
+function stacked(f: unknown): Record<string, unknown> {
+  const meta = ((f as { metadata?: Record<string, unknown> } | undefined)?.metadata ?? {}) as Record<string, unknown>;
+  const pk = (meta.pagekit ?? {}) as Record<string, unknown>;
+  return { ...meta, pagekit: { ...pk, layout: "stacked" } };
+}
+
 export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: FieldRenderProps<Responsive<unknown> | null, ResponsiveOptions>) {
   const widths = useContext(BreakpointsContext);
   const Sub = useSubField();
@@ -58,7 +65,7 @@ export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: 
           ),
         }))} />
       <div className={cx(!own && "opacity-80")}>
-        <Sub field={{ ...field.field, label: bp === "base" ? `${field.field.label ?? label} · Base` : `${field.field.label ?? label} · ${bp.toUpperCase()} (≥ ${widths[bp as Breakpoint]}px)` }} name={`${name}.${bp}`} id={`${id ?? name}-${bp}`} value={shown} onChange={set} readOnly={readOnly} />
+        <Sub field={{ ...field.field, metadata: stacked(field.field), label: bp === "base" ? `${field.field.label ?? label} · Base` : `${field.field.label ?? label} · ${bp.toUpperCase()} (≥ ${widths[bp as Breakpoint]}px)` }} name={`${name}.${bp}`} id={`${id ?? name}-${bp}`} value={shown} onChange={set} readOnly={readOnly} />
       </div>
       {bp !== "base" ? (
         <div className="flex items-center justify-between">

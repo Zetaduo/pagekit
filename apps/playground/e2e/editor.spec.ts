@@ -66,8 +66,8 @@ test("selecting a block flips to Properties; link page picker uses Transport.lis
   await page.getByRole("tab", { name: "Page" }).click();
   await frame(page).locator('[data-pk="Button"]').first().click();
   await expect(page.getByRole("tab", { name: "Properties" })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("button", { name: /choose page/ }).first().click();
-  const dialog = page.getByRole("dialog", { name: /pages/ });
+  await page.getByRole("button", { name: /choose link/ }).first().click();
+  const dialog = page.getByRole("dialog", { name: /link sources/ });
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate((el) => !!el.closest(".pagekit__root.pagekit__portal-root"))).toBe(true);
   expect(await dialog.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 255, 255)");
@@ -193,4 +193,36 @@ test("pagekit field UIs replace Puck's: humanised labels, our controls, restyled
   expect(await bar.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(17, 19, 24)"); // --pagekit-ui-primary
   expect(await bar.evaluate((el) => getComputedStyle(el).height)).toBe("32px");
   await expect(bar).toContainText("Heading");
+});
+
+test("link providers (#36): categorised products, grouped async search, manual URL still works", async ({ page }) => {
+  await open(page);
+  await frame(page).locator('[data-pk="Button"]').first().click();
+  const right = page.locator("[data-pk-right]");
+  await right.getByRole("button", { name: /choose link/ }).first().click();
+  const dialog = page.getByRole("dialog", { name: /link sources/ });
+  const source = dialog.getByRole("radiogroup", { name: "Link source" });
+  await expect(source.getByRole("radio", { name: "Pages" })).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByRole("option", { name: /About us/ })).toBeVisible();
+  await source.getByRole("radio", { name: "Products" }).click();
+  await expect(dialog.getByRole("group", { name: "Shoes" })).toBeVisible();
+  await expect(dialog.getByRole("group", { name: "Socks" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Load more" }).click();
+  await expect(dialog.getByRole("group", { name: "Accessories" })).toBeVisible();
+  await dialog.getByLabel("Search Products").fill("merino");
+  await expect(dialog.getByRole("option")).toHaveCount(1);
+  await dialog.getByLabel("Search Products").press("ArrowDown");
+  await expect(dialog.getByRole("option", { name: /Merino Crew/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  const href = right.locator("[data-pk-field=link] input").first();
+  await expect(href).toHaveValue("/products/merino-crew");
+  await expect(right.getByText("Linked to Products")).toBeVisible();
+  // Stored with its ref (href stays the source of truth).
+  await expect(status(page)).toHaveAttribute("data-pk-save-status", "saved", { timeout: 10_000 });
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toContain('\\"ref\\":{\\"provider\\":\\"products\\",\\"id\\":\\"p_wool\\"}');
+  // Manual entry still works and drops the ref.
+  await href.fill("https://example.com/sale");
+  await expect(right.getByText("Linked to Products")).toBeHidden();
+  await expect(href).toHaveValue("https://example.com/sale");
 });

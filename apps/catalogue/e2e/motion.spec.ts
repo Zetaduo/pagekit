@@ -78,3 +78,27 @@ test("editor canvas keeps every block static", async ({ page }) => {
   expect(n).toBe(0);
   expect(await frame.locator('[data-pk="Stats"] [data-pk-countup]').first().textContent()).toBe("12k+");
 });
+
+test("without JS: marketing HTML is the final state (entrances visible, count-up shows final value)", async ({ browser, baseURL }) => {
+  // Source markup from a reduced-motion render (islands keep the SSR final state), then view it with JS off and motion on.
+  const src = await browser.newContext({ reducedMotion: "reduce", baseURL });
+  const page = await src.newPage();
+  await page.goto("/render.html?page=marketing");
+  await expect(page.locator('[data-pk="Hero"]').first()).toBeVisible();
+  const html = await page.evaluate(() => {
+    const css = [...document.styleSheets].map((s) => { try { return [...s.cssRules].map((r) => r.cssText).join("\n"); } catch { return ""; } }).join("\n");
+    const body = document.body.cloneNode(true) as HTMLElement;
+    body.querySelectorAll("script").forEach((s) => s.remove());
+    return `<!doctype html><html class="${document.documentElement.className}"><head><style>${css}</style></head><body>${body.innerHTML}</body></html>`;
+  });
+  await src.close();
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.setContent(html);
+  for (const el of await p.locator("[data-pk-anim]").all()) {
+    await el.evaluate((n) => n.scrollIntoView({ block: "center" }));
+    await expect.poll(() => el.evaluate((n) => Number(getComputedStyle(n).opacity)), { timeout: 5000 }).toBe(1);
+  }
+  await expect(p.locator('[data-pk="Stats"] [data-pk-countup]').first()).toHaveText("12k+");
+  await ctx.close();
+});

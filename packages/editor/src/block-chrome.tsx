@@ -199,6 +199,9 @@ export function ActionBar({ label, children, parentAction }: { label?: string; c
       if (top + (win?.scrollY ?? 0) < EDGE) top = block.top + 6 + (tab && tab.top >= block.top - 1 ? tab.height : 0);
       // Never collide with the label tab: step right of it.
       if (tab && left < tab.right + 6 && left + r.width > tab.left && top < tab.bottom && top + r.height > tab.top) left = tab.right + 6;
+      // Nor with the reorder rail beside narrow blocks: step right of it.
+      const rail = overlay?.querySelector("[data-pk-reorder]")?.getBoundingClientRect();
+      if (rail && left < rail.right + 6 && left + r.width > rail.left && top < rail.bottom && top + r.height > rail.top) left = rail.right + 6;
       // Clamp to the canvas viewport.
       left = Math.max(EDGE, Math.min(left, vw - EDGE - r.width));
       const x = left - x0;

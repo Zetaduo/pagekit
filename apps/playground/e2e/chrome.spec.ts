@@ -95,7 +95,7 @@ for (const [name, sel, pos] of [
     await expect.poll(async () => { const b = await boxes(f); return inside(b.bar, b.vw) && inside(b.tab, b.vw) && (!b.rail || inside(b.rail, b.vw)); }).toBe(true);
     const b = await boxes(f);
     expect(overlaps(b.bar!, b.tab!)).toBe(false);
-    if (b.rail) expect(overlaps(b.rail, b.tab!)).toBe(false);
+    if (b.rail) { expect(overlaps(b.rail, b.tab!)).toBe(false); expect(overlaps(b.rail, b.bar!)).toBe(false); }
     else await expect(f.locator("[data-pk-action-bar]").getByRole("button", { name: "Move down" })).toBeVisible();
   });
 }

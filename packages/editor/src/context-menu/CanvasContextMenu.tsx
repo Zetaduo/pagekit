@@ -8,6 +8,19 @@ import { matchComponent } from "../shell/InsertPanel";
 import { allowedIn, clipboard, cloneWithNewIds, newId, ROOT_ZONE, zoneItems } from "./actions";
 import { ContextMenu, menuItemClass, menuKeyNav, pointAnchor, type ContextMenuEntry } from "./ContextMenu";
 
+/**
+ * Puck's getSelectorForId throws (reading `contentIds` of undefined) for ids it has no zone index for,
+ * e.g. the root, or the parent Puck reports for a top-level block. Treat those as "no selector".
+ */
+function selectorFor(puck: PuckApi, id: string | undefined): { index: number; zone: string } | undefined {
+  if (!id || id === "root") return undefined;
+  try {
+    return puck.getSelectorForId(id) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** What was right-clicked, handed to the host's `contextMenu` prop. */
 export interface ContextMenuContext {
   /** A block, or an empty drop area (slot, column, the page). */
@@ -59,7 +72,7 @@ function hitTest(el: Element | null, puck: PuckApi): Omit<Target, "at"> | null {
     return { kind: "zone", zone, index: zoneItems(puck.appState.data, zone, puck.getItemById).length };
   }
   const id = comp?.getAttribute("data-puck-component");
-  const sel = id ? puck.getSelectorForId(id) : undefined;
+  const sel = selectorFor(puck, id ?? undefined);
   return id && sel ? { kind: "block", id, zone: sel.zone, index: sel.index } : null;
 }
 
@@ -220,7 +233,7 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
     const perms = puck.getPermissions({ item });
     const count = zoneItems(puck.appState.data, target.zone, getItemById).length;
     const parent = puck.getParentById(item.props.id);
-    const parentSel = parent ? puck.getSelectorForId(parent.props.id) : undefined;
+    const parentSel = selectorFor(puck, parent?.props?.id);
     const { zone, index } = target;
     return [
       { id: "select-parent", label: t["pagekit.menu.selectParent"], disabled: !parentSel, onSelect: () => parentSel && select(parentSel.index, parentSel.zone) },

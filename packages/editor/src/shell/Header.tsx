@@ -1,9 +1,10 @@
 "use client";
 import { createUsePuck, useGetPuck } from "@puckeditor/core";
-import { ChevronLeft, Eye, EyeOff, Monitor, PanelRight, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
+import { ChevronLeft, Eye, EyeOff, Monitor, PanelRight, Redo2, Smartphone, Sparkles, Tablet, Undo2 } from "lucide-react";
 import { useEditor } from "../context";
 import { useControllerState } from "../persistence/hooks";
 import { statusLabel } from "../strings";
+import { useMotionPreview, motionPreview } from "../motion-preview";
 import { RevisionHistory } from "./RevisionHistory";
 import { Button, cx, IconButton, Segmented } from "./ui";
 
@@ -60,6 +61,16 @@ function PreviewToggle() {
     <IconButton label={label} active={isPreview} data-pk-preview-toggle=""
       onClick={() => dispatch({ type: "setUi", ui: (ui) => ({ ...ui, previewMode: isPreview ? "edit" : "interactive" }) })}>
       {isPreview ? <EyeOff size={16} strokeWidth={1.5} aria-hidden /> : <Eye size={16} strokeWidth={1.5} aria-hidden />}
+    </IconButton>
+  );
+}
+
+function MotionToggle() {
+  const { strings: t } = useEditor();
+  const on = useMotionPreview();
+  return (
+    <IconButton label={t["pagekit.action.motion"]} active={on} aria-pressed={on} data-pk-motion-toggle="" onClick={() => motionPreview.set(!on)}>
+      <Sparkles size={16} strokeWidth={1.5} aria-hidden />
     </IconButton>
   );
 }
@@ -126,6 +137,7 @@ export function Header({ onToggleInspector, inspectorOpen }: { onToggleInspector
         <RevisionHistory />
         <IconButton label={t["pagekit.action.inspector"]} active={inspectorOpen} onClick={onToggleInspector} className="min-[1100px]:hidden!"><PanelRight size={16} strokeWidth={1.5} /></IconButton>
         <span className="mx-1 h-5 w-px bg-ui-divider" aria-hidden />
+        <MotionToggle />
         <PreviewToggle />
         {slots.headerEnd}
         <PublishButton />

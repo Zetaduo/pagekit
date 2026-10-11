@@ -8,6 +8,7 @@ import { withMissingComponents, type MissingComponentProps } from "./missing";
 import { EditorProvider, FieldTransportProvider, PlaceholderImageProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
 import { withErrorBoundaries } from "./boundary";
+import { createMotionPreviewPlugin } from "./motion-preview";
 import { createCanvasStylesPlugin, type CanvasStylesOptions } from "./canvas-styles";
 import { createFieldTypesPlugin } from "./field-types";
 import { withSections } from "./sections";
@@ -135,6 +136,7 @@ export function PageEditor(props: PageEditorProps) {
     () => [
       createFieldTypesPlugin(kit.fields, { builtins: fieldUI === "pagekit", config: kit.editorConfig }),
       ...(fieldUI === "pagekit" && props.layout !== "puck" ? [createChromePlugin()] : []),
+      createMotionPreviewPlugin(),
       ...(props.canvasStyles ? [createCanvasStylesPlugin(props.canvasStyles)] : []),
       ...kit.plugins,
       ...(props.plugins ?? []),

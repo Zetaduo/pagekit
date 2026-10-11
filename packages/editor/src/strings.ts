@@ -72,6 +72,9 @@ export const defaultStrings = {
   "pagekit.menu.moveUp": "Move up",
   "pagekit.menu.moveDown": "Move down",
   "pagekit.menu.delete": "Delete",
+  "pagekit.chrome.insertAfter": "Insert block after",
+  "pagekit.chrome.reorder": "Reorder",
+  "pagekit.chrome.actions": "actions",
 } as const;
 
 export type EditorStringKey = keyof typeof defaultStrings;

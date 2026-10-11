@@ -10,6 +10,14 @@ import { ContextMenu, menuItemClass, menuKeyNav, pointAnchor, type ContextMenuEn
 
 /** Window event that opens the block menu for the selected block at `detail: { x, y }` (the inspector's ⋯). */
 export const BLOCK_MENU_EVENT = "pagekit:block-menu";
+/**
+ * Window event that opens the insert picker for `detail: { zone, index, x, y, doc }` (the block toolbar's +).
+ * `x`/`y` are client coordinates in `doc` (the canvas iframe document or the editor document).
+ */
+export const INSERT_PICKER_EVENT = "pagekit:insert-picker";
+let pickerHosts = 0;
+/** Whether a canvas context menu is mounted to answer INSERT_PICKER_EVENT (hosts can disable it). */
+export const hasInsertPicker = (): boolean => pickerHosts > 0;
 
 /**
  * Puck's getSelectorForId throws (reading `contentIds` of undefined) for ids it has no zone index for,
@@ -171,6 +179,21 @@ export function CanvasContextMenu({ build }: { build?: ContextMenuBuilder | unde
     setTarget({ ...hit, at: pointAnchor(p.x, p.y) });
     return true;
   }, [getPuck]);
+
+  // The block toolbar's + opens the insert picker straight away (INSERT_PICKER_EVENT).
+  useEffect(() => {
+    pickerHosts += 1;
+    const onPick = (e: Event) => {
+      const { zone, index, x, y, doc } = (e as CustomEvent<{ zone: string; index: number; x: number; y: number; doc?: Document }>).detail;
+      const from = doc ?? document;
+      restore.current = (from.activeElement as HTMLElement | null) ?? null;
+      const p = toParent(from, x, y);
+      setTarget({ kind: "zone", zone, index, at: pointAnchor(p.x, p.y) });
+      setPicker({ zone, index });
+    };
+    window.addEventListener(INSERT_PICKER_EVENT, onPick);
+    return () => { pickerHosts -= 1; window.removeEventListener(INSERT_PICKER_EVENT, onPick); };
+  }, []);
 
   // The inspector's ⋯ button opens the block menu for the selected block at the button (BLOCK_MENU_EVENT).
   useEffect(() => {

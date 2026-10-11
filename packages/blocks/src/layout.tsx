@@ -27,7 +27,7 @@ export const Section = defineComponent<SectionProps>({
   defaultProps: { content: [], background: "none", paddingY: "md", maxWidth: "lg" },
   render: ({ content: Content, background, paddingY, maxWidth, anchorId }) => (
     <section data-pk="Section" id={anchorId || undefined} className={cn("w-full px-4 sm:px-6", padY[paddingY], toneClass[background])}>
-      <Content className={cn("mx-auto w-full", maxW[maxWidth])} />
+      <Content className={cn("mx-auto w-full space-y-4", maxW[maxWidth])} />
     </section>
   ),
 });

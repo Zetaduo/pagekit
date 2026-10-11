@@ -95,3 +95,24 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByRole("menu")).toHaveScreenshot(`context-menu-picker-${theme}.png`);
   });
 }
+
+// #16: block chrome states (hover, selected, nested selection, page-top flip), light and dark.
+for (const theme of ["light", "dark"] as const) {
+  test(`block chrome (${theme})`, async ({ page }) => {
+    await page.goto("/index.html");
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/index.html?theme=${theme}`);
+    const frame = page.frameLocator("iframe#preview-frame");
+    await expect(frame.locator('[data-pk="Heading"]').first()).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(() => document.fonts.ready);
+    const canvas = page.locator("iframe#preview-frame");
+    await frame.locator('[data-pk="Image"]').first().hover();
+    await expect(canvas).toHaveScreenshot(`chrome-${theme}-hover.png`);
+    await frame.locator('[data-pk="Text"]').first().click();
+    await page.mouse.move(0, 0);
+    await expect(canvas).toHaveScreenshot(`chrome-${theme}-selected-nested.png`);
+    await frame.locator('[data-pk="Section"]').first().click({ position: { x: 300, y: 10 } });
+    await page.mouse.move(0, 0);
+    await expect(canvas).toHaveScreenshot(`chrome-${theme}-selected-top.png`);
+  });
+}

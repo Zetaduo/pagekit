@@ -96,6 +96,20 @@ UI face: **Inter** (fallback: system grotesk). Numbers and hex: **JetBrains Mono
 
 Responsive behaviour: below 1100px the right panel becomes an overlay drawer; below 840px the left panel collapses to the rail (this keeps the fold logic from the legacy shell).
 
+### 5.1 Block chrome (#16)
+
+The canvas page stays un-dimmed; accent appears only for selection. All pieces use `--pagekit-ui-*` tokens and are measured against the canvas viewport so nothing is clipped.
+
+| State | Spec |
+|---|---|
+| Idle | No chrome. |
+| Hover | 1px solid `accent` at 50%, inset; no fill, no toolbar. |
+| Selected | 2px solid `accent`, inset. **Label tab** flush on the top-left corner, above the outline: 20px high, `accent-strong` fill, `on-accent` 11/500 text, 12px block icon + label, top radius `xs`. **Toolbar** pill on the top edge, centred: 28px, `raised` fill, 1px `divider` border, `shadow-popover`, `radius-full`; 24×22 icon buttons: Insert after (+), Select parent, Duplicate, Delete. **Reorder rail** outside the left edge, vertically centred: up / grip / down pill, same surface as the toolbar. |
+| Nested selection | The selected child gets the full selected treatment; its parent gets a 1px dashed `accent` 45% outline, and the toolbar shows Select parent. |
+| Dragging | Puck's ghost; the target slot gets a 2px dashed accent outline and `accent-soft` fill (only while dragging). |
+
+Collision rules: when the block touches the page top, the tab moves inside the outline (bottom-right radius) and the toolbar sits inside below it. The toolbar steps right of the tab on narrow blocks and is clamped 4px inside the canvas. The rail goes outside left, else outside right, else inside top-left (below an inside tab). Fade-in 120ms, none under `prefers-reduced-motion`.
+
 ## 6. Controls (fields v2, #25)
 
 References: [`01-steve-reference-dark-inspector.png`](inspiration/fields-v2/01-steve-reference-dark-inspector.png) (primary) and [`02-slothui-page-builder.jpg`](inspiration/fields-v2/02-slothui-page-builder.jpg) (light variant). Magicweb is a loose field reference only: no black tab bar, no white sections.

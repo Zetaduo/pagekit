@@ -10,6 +10,7 @@ import { createChromePlugin } from "./chrome";
 import { withErrorBoundaries } from "./boundary";
 import { createCanvasStylesPlugin, type CanvasStylesOptions } from "./canvas-styles";
 import { createFieldTypesPlugin } from "./field-types";
+import { withSections } from "./sections";
 import { useControllerState, usePersistenceController } from "./persistence/hooks";
 import { PagekitPortalProvider } from "./portal";
 import { EditorLayout } from "./shell/EditorLayout";
@@ -170,7 +171,7 @@ export function PageEditor(props: PageEditorProps) {
   // Placeholders for unknown block types in the data Puck mounts with (recomputed when the data is replaced).
   const mountData = controller ? state.data : (props.initialData ?? EMPTY);
   const config = useMemo(
-    () => withErrorBoundaries(mountData ? withMissingComponents(kit.editorConfig, mountData, props.missingComponent) : kit.editorConfig, props.onBlockError),
+    () => withSections(withErrorBoundaries(mountData ? withMissingComponents(kit.editorConfig, mountData, props.missingComponent) : kit.editorConfig, props.onBlockError)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [kit, state.dataVersion, props.initialData, props.missingComponent, mountData === null],
   );

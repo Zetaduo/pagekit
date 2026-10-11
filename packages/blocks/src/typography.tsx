@@ -1,5 +1,5 @@
 import { defineComponent } from "@pagekitjs/core";
-import { alignOptions, cn, opts, textAlign, toggle, type Align } from "./util";
+import { alignOptions, cn, opts, textAlign, toggle, type Align, section } from "./util";
 
 type Level = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 type HSize = "auto" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
@@ -18,8 +18,8 @@ export const Heading = defineComponent<HeadingProps>({
   fields: {
     text: { type: "text", contentEditable: true },
     level: { type: "select", options: (["h1", "h2", "h3", "h4", "h5", "h6"] as const).map((v) => ({ value: v, label: v.toUpperCase() })) },
-    size: { type: "select", options: opts<HSize>(["auto", "Auto"], ["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"], ["2xl", "2XL"], ["3xl", "3XL"], ["4xl", "4XL"]) },
-    align: { type: "radio", options: alignOptions },
+    size: { type: "select", options: opts<HSize>(["auto", "Auto"], ["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"], ["2xl", "2XL"], ["3xl", "3XL"], ["4xl", "4XL"]), ...section("Typography") },
+    align: { type: "radio", options: alignOptions, ...section("Typography") },
   },
   defaultProps: { text: "Heading", level: "h2", size: "auto", align: "left" },
   render: ({ text, level, size, align }) => {

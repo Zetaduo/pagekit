@@ -150,5 +150,6 @@
   --radius-ui-md: var(--pagekit-ui-radius-md);
   --radius-ui-lg: var(--pagekit-ui-radius-lg);
   --radius-ui-xl: var(--pagekit-ui-radius-xl);
+  --radius-ui-full: var(--pagekit-ui-radius-full);
   --shadow-ui-popover: var(--pagekit-ui-shadow-popover);
 }

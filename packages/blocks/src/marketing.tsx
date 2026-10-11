@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { IconGlyph } from "./IconGlyph";
 import { FormIsland, TabsIsland, type FormSubmitHandler } from "./islands";
 import { Band, Cta, ctaFields, Intro, Media, TextLink, type CtaValue } from "./parts";
-import { cn, columnOptions, opts, rcols, responsiveSelect, rvars, toggle, toneClass, toneOptions, type ImageValue, type LinkValue, type Tone } from "./util";
+import { cn, columnOptions, opts, rcols, responsiveSelect, rvars, toggle, toneClass, toneOptions, type ImageValue, type LinkValue, type Tone, section } from "./util";
 
 /* Extended block library (roadmap Phase 6b). Token-driven (no hard-coded colours), RSC-safe renders; the only
    client code is the Tabs/Form islands and lucide icons. Responsive props use the `responsive` field. */
@@ -16,9 +16,9 @@ const introFields = {
   intro: { type: "textarea" },
 } as const;
 const bandFields = {
-  background: { type: "select", options: toneOptions },
-  padding: { type: "radio", label: "Vertical padding", options: opts(["sm", "S"], ["md", "M"], ["lg", "L"]) },
-  anchorId: { type: "text", label: "Anchor ID" },
+  background: { type: "select", options: toneOptions, ...section("Background") },
+  padding: { type: "radio", label: "Vertical padding", options: opts(["sm", "S"], ["md", "M"], ["lg", "L"]), ...section("Spacing") },
+  anchorId: { type: "text", label: "Anchor ID", ...section("Content") },
 } as const;
 type BandProps = { background: Tone; padding: "sm" | "md" | "lg"; anchorId?: string };
 const lines = (s: string | undefined) => (s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
@@ -37,15 +37,15 @@ export const Hero = defineComponent<HeroProps>({
   icon: "panel-top",
   keywords: ["header", "banner", "landing", "intro"],
   fields: {
-    layout: { type: "radio", options: opts<HeroLayout>(["centered", "Centered"], ["split", "Split"], ["background", "Image bg"]) },
+    layout: { type: "radio", options: opts<HeroLayout>(["centered", "Centered"], ["split", "Split"], ["background", "Image bg"]), ...section("Layout") },
     eyebrow: { type: "text" },
     title: { type: "textarea", contentEditable: true },
     subtitle: { type: "textarea" },
     primary: ctaFields("Primary action"),
     secondary: ctaFields("Secondary action"),
     image: { type: "image" } as never,
-    gradient: { type: "gradient", label: "Background gradient" } as never,
-    minHeight: { type: "select", label: "Min height", options: opts(["auto", "Auto"], ["md", "M"], ["lg", "L"], ["screen", "Screen"]) },
+    gradient: { type: "gradient", label: "Background gradient", ...section("Background") } as never,
+    minHeight: { type: "select", label: "Min height", options: opts(["auto", "Auto"], ["md", "M"], ["lg", "L"], ["screen", "Screen"]), ...section("Size") },
     ...bandFields,
   },
   defaultProps: {

@@ -1,10 +1,11 @@
 "use client";
 import { AutoField, createUsePuck, type Config, type Plugin } from "@puckeditor/core";
 import type { FieldRegistry } from "@pagekitjs/core";
-import { builtinFields, FieldResetProvider, type FieldReset, FieldNameProvider, FieldPortalProvider, FieldShell, fieldRules, humanize, SubFieldProvider, useFieldName, type SubFieldRenderer } from "@pagekitjs/fields";
+import { builtinFields, FieldResetProvider, rowLayout, type FieldReset, FieldNameProvider, FieldPortalProvider, FieldShell, fieldRules, humanize, SubFieldProvider, useFieldName, type SubFieldRenderer } from "@pagekitjs/fields";
 import { createContext, useContext, type FunctionComponent, type ReactNode } from "react";
 import { useFieldTransport } from "./context";
 import { usePortalContainer } from "./portal";
+import { SectionScope } from "./sections";
 
 type FieldTypeProps = {
   field: { type: string; label?: string } & Record<string, unknown>;
@@ -88,9 +89,11 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
         const ctxName = useFieldName();
         return (
           <Providers>
-            <ResetScope config={opts.config} name={p.name ?? ctxName ?? ""} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
-              <Builtin {...p} name={p.name ?? ctxName ?? p.id ?? type} id={p.id} readOnly={p.readOnly}>{type === "richtext" ? children : null}</Builtin>
-            </ResetScope>
+            <SectionScope field={p.field}>
+              <ResetScope config={opts.config} name={p.name ?? ctxName ?? ""} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
+                <Builtin {...p} name={p.name ?? ctxName ?? p.id ?? type} id={p.id} readOnly={p.readOnly}>{type === "richtext" ? children : null}</Builtin>
+              </ResetScope>
+            </SectionScope>
           </Providers>
         );
       };
@@ -104,11 +107,13 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
       const rules = fieldRules(p.field);
       return (
         <Providers>
-          <ResetScope config={opts.config} name={name} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
-            <FieldShell label={p.field.label} name={name} description={rules.description} readOnly={p.readOnly}>
-              {render ? render({ ...p, name }) : null}
-            </FieldShell>
-          </ResetScope>
+          <SectionScope field={p.field}>
+            <ResetScope config={opts.config} name={name} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
+              <FieldShell label={p.field.label} name={name} description={rules.description} readOnly={p.readOnly} layout={rowLayout(rules, "stacked")} width={rules.width}>
+                {render ? render({ ...p, name }) : null}
+              </FieldShell>
+            </ResetScope>
+          </SectionScope>
         </Providers>
       );
     };
@@ -128,14 +133,16 @@ export function createFieldTypesPlugin(registry: FieldRegistry, opts: FieldTypes
         // overrides.fieldTypes replaces the WHOLE field (label included) for user types: FieldShell re-adds it.
         return (
           <Providers>
+            <SectionScope field={p.field}>
             <ResetScope config={opts.config} name={name} value={p.value} onChange={p.onChange} readOnly={p.readOnly}>
-              <FieldShell label={p.field.label ?? humanize(name)} name={name} description={rules.description} required={rules.required} readOnly={p.readOnly}>
+              <FieldShell label={p.field.label ?? humanize(name)} name={name} description={rules.description} required={rules.required} readOnly={p.readOnly} layout={rowLayout(rules, def.layout ?? "stacked")} width={rules.width}>
                 {/* The control's own nested shells (e.g. gradient stop colour) must not show this field's reset. */}
                 <FieldResetProvider value={null}>
                   <Render {...p} name={name} ctx={transport ? { portalContainer, transport } : { portalContainer }} />
                 </FieldResetProvider>
               </FieldShell>
             </ResetScope>
+            </SectionScope>
           </Providers>
         );
       };

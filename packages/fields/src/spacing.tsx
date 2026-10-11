@@ -100,22 +100,22 @@ export function SpacingInput({ field, name, value, onChange, readOnly }: FieldRe
       {linked ? <Link2 size={14} strokeWidth={2} aria-hidden /> : <Unlink2 size={14} strokeWidth={2} aria-hidden />}
     </button>
   );
-  const box = (ring: Ring, inner: React.ReactNode) => (
+  const box = (ring: Ring, inner: React.ReactNode, nested = false) => (
     <div data-pk-spacing-ring={ring}
       className={cx("relative grid items-center justify-items-center",
-        ring === "margin" ? "grid-cols-[3rem_1fr_3rem] grid-rows-[1.75rem_1fr_1.75rem] rounded-ui-md border border-dashed border-ui-border-input" : "grid-cols-[2.5rem_1fr_2.5rem] grid-rows-[1.625rem_1fr_1.625rem] rounded-ui-sm border border-ui-accent bg-ui-accent-soft/40")}>
-      <span aria-hidden className="pointer-events-none absolute top-1 left-1.5 text-[10px] leading-3 font-medium tracking-wide text-ui-tertiary uppercase">{ring}</span>
+        ring === "margin" ? "grid-cols-[3.25rem_1fr_3.25rem] grid-rows-[2rem_1fr_2rem] rounded-ui-md border border-dashed border-ui-border-input" : "w-full grid-cols-[2.75rem_1fr_2.75rem] grid-rows-[1.875rem_1fr_1.875rem] rounded-ui-sm border border-ui-accent bg-ui-accent-soft/40")}>
+      <span aria-hidden className="pointer-events-none absolute top-1.5 left-2 text-[9px] leading-3 font-medium tracking-wider text-ui-tertiary uppercase">{ring}</span>
       {SIDES.map((sd) => <Handle key={sd} {...sideProps(ring, sd)} />)}
       <div className="col-start-2 row-start-1"><SideValue {...sideProps(ring, "top")} /></div>
       <div className="col-start-1 row-start-2"><SideValue {...sideProps(ring, "left")} /></div>
-      <div className="col-start-2 row-start-2 grid w-full place-items-center py-1">{inner}</div>
+      <div className={cx("col-start-2 row-start-2 grid w-full", nested ? "justify-items-stretch" : "place-items-center")}>{inner}</div>
       <div className="col-start-3 row-start-2"><SideValue {...sideProps(ring, "right")} /></div>
       <div className="col-start-2 row-start-3"><SideValue {...sideProps(ring, "bottom")} /></div>
     </div>
   );
   return (
     <div data-pk-field="spacing" data-pk-spacing="v2" role="group" aria-label={label}>
-      {rings.includes("margin") ? box("margin", rings.includes("padding") ? box("padding", link) : link) : box("padding", link)}
+      {rings.includes("margin") ? (rings.includes("padding") ? box("margin", box("padding", link), true) : box("margin", link)) : box("padding", link)}
     </div>
   );
 }

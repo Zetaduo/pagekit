@@ -1,6 +1,6 @@
 import { defineComponent, type Slot } from "@pagekitjs/core";
 import type { CSSProperties } from "react";
-import { cn, gapClass, opts, sizeOptions, toggle, toneClass, toneOptions, type Size, type Tone } from "./util";
+import { cn, gapClass, opts, sizeOptions, toggle, toneClass, toneOptions, type Size, type Tone, section } from "./util";
 
 const padY: Record<Size, string> = { none: "py-0", sm: "py-6", md: "py-12", lg: "py-20", xl: "py-32" };
 const pad: Record<Size, string> = { none: "p-0", sm: "p-3", md: "p-6", lg: "p-10", xl: "p-16" };
@@ -19,10 +19,10 @@ export const Section = defineComponent<SectionProps>({
   keywords: ["band", "container", "wrapper"],
   fields: {
     content: { type: "slot" },
-    background: { type: "select", options: toneOptions },
-    paddingY: { type: "select", label: "Vertical padding", options: sizeOptions },
-    maxWidth: { type: "select", label: "Max width", options: widthOptions },
-    anchorId: { type: "text", label: "Anchor ID" },
+    background: { type: "select", options: toneOptions, ...section("Background") },
+    paddingY: { type: "select", label: "Vertical padding", options: sizeOptions, ...section("Spacing") },
+    maxWidth: { type: "select", label: "Max width", options: widthOptions, ...section("Size") },
+    anchorId: { type: "text", label: "Anchor ID", ...section("Content") },
   },
   defaultProps: { content: [], background: "none", paddingY: "md", maxWidth: "lg" },
   render: ({ content: Content, background, paddingY, maxWidth, anchorId }) => (

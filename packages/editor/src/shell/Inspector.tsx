@@ -5,7 +5,9 @@ import { useUiState } from "../ui-state";
 import { useEditor } from "../context";
 import { ComponentIcon } from "./ComponentIcon";
 import { PageSettings } from "./PageSettings";
-import { Tabs } from "./ui";
+import { IconButton, Tabs } from "./ui";
+import { MoreHorizontal } from "lucide-react";
+import { BLOCK_MENU_EVENT } from "../context-menu/CanvasContextMenu";
 
 const usePuck = createUsePuck();
 type Tab = "properties" | "page";
@@ -16,7 +18,7 @@ type Tab = "properties" | "page";
  * state survives tab switches.
  */
 export function Inspector() {
-  const { kit, strings: t } = useEditor();
+  const { kit, strings: t, contextMenu } = useEditor();
   const selected = usePuck((s) => s.selectedItem);
   const [tab, setTab] = useUiState<Tab>("inspector.tab", "properties");
   const [prevId, setPrevId] = useState<string | null>(null);
@@ -31,12 +33,19 @@ export function Inspector() {
       <Tabs label="Inspector" value={tab} onChange={setTab} items={[{ value: "properties", label: t["pagekit.tabs.properties"] }, { value: "page", label: t["pagekit.tabs.page"] }]} />
       <div id="pk-tabpanel-properties" role="tabpanel" aria-labelledby="pk-tab-properties" hidden={tab !== "properties"} className="pk-scroll min-h-0 flex-1 overflow-y-auto">
         {selected ? (
-          <div className="flex items-start gap-2.5 border-b border-ui-divider px-4 py-3">
-            <span className="mt-0.5 text-ui-secondary"><ComponentIcon name={meta?.icon} /></span>
-            <div className="min-w-0">
-              <h2 className="text-ui-title font-medium text-ui-text">{meta?.label ?? String(selected.type)}</h2>
-              {meta?.description ? <p className="text-ui-helper text-ui-tertiary">{meta.description}</p> : null}
-            </div>
+          // Fields v2 block title row: icon, name, ⋯ (opens the block menu: duplicate, copy, move, delete…).
+          <div className="flex h-11 items-center gap-2 border-b border-ui-divider pr-2 pl-4" data-pk-block-title="">
+            <span className="text-ui-secondary"><ComponentIcon name={meta?.icon} /></span>
+            <h2 className="min-w-0 flex-1 truncate text-ui-title font-medium text-ui-text" title={meta?.description}>{meta?.label ?? String(selected.type)}</h2>
+            {contextMenu === false ? null : (
+              <IconButton label={t["pagekit.menu.block"]} aria-haspopup="menu" data-pk-block-more=""
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  window.dispatchEvent(new CustomEvent(BLOCK_MENU_EVENT, { detail: { x: r.right - 4, y: r.bottom + 2 } }));
+                }}>
+                <MoreHorizontal size={16} strokeWidth={1.5} />
+              </IconButton>
+            )}
           </div>
         ) : (
           <div className="border-b border-ui-divider px-4 py-3">

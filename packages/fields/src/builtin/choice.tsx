@@ -173,7 +173,7 @@ export function RadioField(p: BuiltinFieldProps<ChoiceDef & { type: "radio" }>) 
               onBlur={s.onBlur}
               className={
                 segmented
-                  ? cx(segCellClass, "text-ui-label", icons && "aria-checked:text-ui-accent-text")
+                  ? cx(segCellClass, "text-ui-label", icons && "aria-checked:text-ui-accent-text!")
                   : "group flex h-7 items-center gap-2 rounded-ui-xs px-1 text-left text-ui-body text-ui-text hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:cursor-not-allowed disabled:text-ui-tertiary"
               }
             >

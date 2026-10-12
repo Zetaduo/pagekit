@@ -1,0 +1,5 @@
+# Generated Starlight content (from repo-root docs via `bun run sync`); never hand-edit.
+src/content/docs/
+# Astro cache/output.
+.astro/
+dist/

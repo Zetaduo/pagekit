@@ -1,0 +1,44 @@
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<figure style={{ margin: '2.5rem auto', maxWidth: '1024px', textAlign: 'center' }}>
+  <img src="/screenshots/editor2.png" alt="The pagekit editor: block insert panel on the left, page canvas in the middle, properties inspector on the right" style={{ width: '100%', borderRadius: '12px', border: '1px solid var(--sl-color-hairline)', boxShadow: 'var(--sl-shadow-lg)' }} />
+  <figcaption style={{ color: 'var(--sl-color-gray-3)', fontSize: 'var(--sl-text-sm)', marginTop: '0.75rem' }}>
+    The pagekit editor — insert, canvas and inspector, editing a Hero block.
+  </figcaption>
+</figure>
+
+<CardGrid>
+  <Card title="Visual editor" icon="pencil">
+    A polished editing canvas with insert panel, layers, inspector, viewports, revision history, autosave and conflict handling. [Editor guide](/guides/editor).
+  </Card>
+  <Card title="RSC-safe rendering" icon="rocket">
+    Public pages render with zero editor code in the bundle, and one broken block can't take down the route. [Error handling](/guides/error-handling).
+  </Card>
+  <Card title="Block library" icon="puzzle">
+    Layout, typography, media and marketing sections, all token-driven and themeable. [Blocks](/reference/blocks) · [Fields](/reference/fields).
+  </Card>
+  <Card title="Your backend" icon="database">
+    Bring any database through `Storage` and any HTTP layer through `createRequestHandler` + `fetchTransport`, covered by contract suites. [Permissions](/guides/permissions).
+  </Card>
+  <Card title="Codegen, no plugins" icon="setting">
+    `pagekit generate` discovers component folders and writes a typed registry. No bundler or framework plugins. [Recipes](/recipes).
+  </Card>
+</CardGrid>
+
+<!--overview-->
+
+## Edit inline, stay in the design system
+
+Editors change copy directly on the canvas while the inspector edits the same block's structured fields — title, subtitle, actions, links, image — with validation, resets and link pickers built in.
+
+<figure style={{ margin: '2rem auto', maxWidth: '1024px', textAlign: 'center' }}>
+  <img src="/screenshots/editor.png" alt="Inline text editing of a hero title in the pagekit editor with the matching inspector fields on the right" style={{ width: '100%', borderRadius: '12px', border: '1px solid var(--sl-color-hairline)', boxShadow: 'var(--sl-shadow-lg)' }} />
+</figure>
+
+## Theme builder with contrast-checked tokens
+
+Blocks read styling from `--pagekit-*` tokens, and the theme builder edits those tokens as data — light and dark palettes, typography, import/export — with WCAG contrast checks on every text pair.
+
+<figure style={{ margin: '2rem auto', maxWidth: '1024px', textAlign: 'center' }}>
+  <img src="/screenshots/editor-dark.png" alt="The pagekit theme builder in dark mode, editing color tokens with contrast ratios beside a logo cloud block" style={{ width: '100%', borderRadius: '12px', border: '1px solid var(--sl-color-hairline)', boxShadow: 'var(--sl-shadow-lg)' }} />
+</figure>

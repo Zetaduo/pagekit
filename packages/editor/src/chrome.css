@@ -85,7 +85,7 @@
   /* Slot chrome: empty drop zones become dashed accent targets with a hint (DESIGN.md §5 canvas). */
   [class*="_DropZone--isEnabled"]:not([class*="_DropZone--hasChildren"]):not([class*="_DropZone--isRootZone"]) {
     position: relative;
-    min-height: 64px;
+    min-height: 128px;
     border: 1px dashed color-mix(in srgb, var(--pagekit-ui-accent) 55%, transparent);
     border-radius: var(--pagekit-ui-radius-sm);
     background: color-mix(in srgb, var(--pagekit-ui-accent) 4%, transparent);

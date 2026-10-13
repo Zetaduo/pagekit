@@ -4,6 +4,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { ColorInput, colorValue } from "./color";
 import { cx, helperClass, iconButtonClass, monoInputClass, Segmented } from "./ui";
+import { SelectField } from "./builtin";
 
 export { gradientCss, type GradientValue };
 export interface GradientOptions { /** Max colour stops (default 5). */ maxStops?: number }
@@ -43,10 +44,9 @@ export function GradientInput({ field, name, value, onChange, readOnly, ctx }: F
       <div className="mt-1 flex items-center gap-2">
         <Segmented size="sm" label={`${label}: type`} value={g.kind} disabled={readOnly} onChange={(kind) => set({ kind })} options={[{ value: "linear", label: "Linear" }, { value: "radial", label: "Radial" }]} />
         {g.kind === "linear" ? (
-          <select aria-label={`${label}: angle`} disabled={readOnly} value={g.angle} onChange={(e) => set({ angle: Number(e.currentTarget.value) })}
-            className={cx(monoInputClass, "h-6 w-20 shrink-0 text-ui-helper")}>
-            {(ANGLES.includes(g.angle) ? ANGLES : [...ANGLES, g.angle]).map((a) => <option key={a} value={a}>{a}°</option>)}
-          </select>
+          <SelectField field={{ type: "select", options: ANGLES.map((a) => ({ value: a, label: `${a}°` })) }} name={`${name}.angle`} value={g.angle} readOnly={readOnly} onChange={angle => set({ angle: Number(angle) })}
+            // className={cx(monoInputClass, "h-6 w-20 shrink-0 text-ui-helper")} 
+            />
         ) : null}
       </div>
       <div className="flex flex-col gap-2 rounded-ui-sm border border-ui-divider p-2">

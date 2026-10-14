@@ -24,7 +24,7 @@ export async function scaffold(dir, opts = {}) {
       if (e.isDirectory()) { await walk(p); continue; }
       const src = await readFile(p, "utf8");
       await writeFile(p, src.replace(/\{\{(\w+)\}\}/g, (m, k) => vars[k] ?? m));
-      written.push(path.relative(target, p));
+      written.push(path.relative(target, p).split(path.sep).join("/"));
     }
   };
   await walk(target);

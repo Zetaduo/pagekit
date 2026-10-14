@@ -12,8 +12,10 @@ export interface Problem {
   column?: number;
   message: string;
 }
+const posix = (p: string) => p.split(path.sep).join("/");
+
 export const formatProblem = (p: Problem, cwd = process.cwd()) =>
-  `${path.relative(cwd, p.file) || p.file}${p.line ? `:${p.line}${p.column ? `:${p.column}` : ""}` : ""}: ${p.message}`;
+ `${posix(path.relative(cwd, p.file) || p.file)}${p.line ? `:${p.line}${p.column ? `:${p.column}` : ""}` : ""}: ${p.message}`;
 
 export class ManifestError extends Error {
   constructor(public readonly problems: Problem[], cwd?: string) {

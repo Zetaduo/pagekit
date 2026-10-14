@@ -1,6 +1,6 @@
-import { defineComponent, type Slot } from "@pagekitjs/core";
+import { animationAttrs, defineComponent, type AnimationValue, type Slot } from "@pagekitjs/core";
 import type { CSSProperties } from "react";
-import { cn, gapClass, opts, sizeOptions, toggle, toneClass, toneOptions, type Size, type Tone } from "./util";
+import { cn, gapClass, opts, sizeOptions, toggle, toneClass, toneOptions, type Size, type Tone, section, motionField, withStyle } from "./util";
 
 const padY: Record<Size, string> = { none: "py-0", sm: "py-6", md: "py-12", lg: "py-20", xl: "py-32" };
 const pad: Record<Size, string> = { none: "p-0", sm: "p-3", md: "p-6", lg: "p-10", xl: "p-16" };
@@ -11,7 +11,7 @@ const radius: Record<Radius, string> = { none: "rounded-none", sm: "rounded-pk-s
 const radiusOptions = opts<Radius>(["none", "None"], ["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"]);
 const widthOptions = opts<Width>(["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"], ["full", "Full"]);
 
-export interface SectionProps { content: Slot; background: Tone; paddingY: Size; maxWidth: Width; anchorId?: string }
+export interface SectionProps { content: Slot; background: Tone; paddingY: Size; maxWidth: Width; anchorId?: string; animation?: AnimationValue | null }
 export const Section = defineComponent<SectionProps>({
   name: "Section",
   category: "layout",
@@ -19,20 +19,21 @@ export const Section = defineComponent<SectionProps>({
   keywords: ["band", "container", "wrapper"],
   fields: {
     content: { type: "slot" },
-    background: { type: "select", options: toneOptions },
-    paddingY: { type: "select", label: "Vertical padding", options: sizeOptions },
-    maxWidth: { type: "select", label: "Max width", options: widthOptions },
-    anchorId: { type: "text", label: "Anchor ID" },
+    background: { type: "select", options: toneOptions, ...section("Background") },
+    paddingY: { type: "select", label: "Vertical padding", options: sizeOptions, ...section("Spacing") },
+    maxWidth: { type: "select", label: "Max width", options: widthOptions, ...section("Size") },
+    anchorId: { type: "text", label: "Anchor ID", ...section("Content") },
+    animation: motionField({ interactions: false }),
   },
-  defaultProps: { content: [], background: "none", paddingY: "md", maxWidth: "lg" },
-  render: ({ content: Content, background, paddingY, maxWidth, anchorId }) => (
-    <section data-pk="Section" id={anchorId || undefined} className={cn("w-full px-4 sm:px-6", padY[paddingY], toneClass[background])}>
-      <Content className={cn("mx-auto w-full", maxW[maxWidth])} />
+  defaultProps: { content: [], background: "none", paddingY: "md", maxWidth: "lg", animation: null },
+  render: ({ content: Content, background, paddingY, maxWidth, anchorId, animation }) => (
+    <section data-pk="Section" id={anchorId || undefined} {...withStyle(animationAttrs(animation))} className={cn("w-full px-4 sm:px-6", padY[paddingY], toneClass[background])}>
+      <Content className={cn("mx-auto w-full space-y-4", maxW[maxWidth])} />
     </section>
   ),
 });
 
-export interface BoxProps { content: Slot; padding: Size; radius: Radius; border: boolean; background: Tone; shadow: "none" | "sm" | "md" | "lg" }
+export interface BoxProps { content: Slot; padding: Size; radius: Radius; border: boolean; background: Tone; shadow: "none" | "sm" | "md" | "lg"; animation?: AnimationValue | null }
 const shadow = { none: "", sm: "shadow-pk-sm", md: "shadow-pk-md", lg: "shadow-pk-lg" } as const;
 export const Box = defineComponent<BoxProps>({
   name: "Box",
@@ -46,11 +47,12 @@ export const Box = defineComponent<BoxProps>({
     border: toggle("Border"),
     background: { type: "select", options: toneOptions },
     shadow: { type: "select", options: opts(["none", "None"], ["sm", "S"], ["md", "M"], ["lg", "L"]) },
+    animation: motionField(),
   },
-  defaultProps: { content: [], padding: "md", radius: "lg", border: true, background: "none", shadow: "none" },
-  render: ({ content: Content, padding, radius: r, border, background, shadow: s }) => (
+  defaultProps: { content: [], padding: "md", radius: "lg", border: true, background: "none", shadow: "none", animation: null },
+  render: ({ content: Content, padding, radius: r, border, background, shadow: s, animation }) => (
     // Slot components only accept className/style/etc., so data-pk goes on a wrapper.
-    <div data-pk="Box" className={cn(pad[padding], radius[r], border && "border border-pk-border", toneClass[background], shadow[s])}>
+    <div data-pk="Box" {...withStyle(animationAttrs(animation))} className={cn(pad[padding], radius[r], border && "border border-pk-border", toneClass[background], shadow[s])}>
       <Content className="min-h-8" />
     </div>
   ),

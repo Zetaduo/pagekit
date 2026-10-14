@@ -1,3 +1,4 @@
+import type { MediaAdapter } from "./media";
 import type { Data, PageEnvelope, PageMeta, Theme } from "@pagekitjs/core";
 
 /** The site theme (theme builder) with optimistic-concurrency revision (0 = never saved). */
@@ -25,7 +26,13 @@ export interface Transport {
   getRevision?(id: string, revision: number): Promise<RevisionSnapshot>;
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
   create?(input: NewPage): Promise<PageEnvelope>;
+  /**
+   * @deprecated since 0.2.0: implement `media` (a MediaAdapter, e.g. `fetchTransport({ media: true })`). Still works:
+   * the editor wraps it with `mediaFromTransport`, so image fields get the media modal either way.
+   */
   uploadAsset?(file: File): Promise<AssetResult>;
+  /** Media library (#21). When present, the editor's media modal uses it; otherwise it falls back to `uploadAsset`. */
+  media?: MediaAdapter;
   /** Site theme (Phase 6c). Both or neither; without them the Theme tab works locally and can only export. */
   getTheme?(): Promise<SiteTheme | null>;
   saveTheme?(theme: Theme, revision: number): Promise<SiteTheme>;

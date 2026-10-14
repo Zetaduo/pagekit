@@ -129,12 +129,19 @@ export function shadowCss(s: ShadowValue | null | undefined): string | undefined
 
 /* ---------- media ---------- */
 export interface FocalPoint { x: number; y: number }
-export interface MediaValue { src: string; alt?: string; width?: number; height?: number; focal?: FocalPoint }
+/** `mediaId`: the library item this came from (optional; set by the media modal, dropped when the URL is edited by hand). */
+export interface MediaValue { src: string; alt?: string; width?: number; height?: number; focal?: FocalPoint; mediaId?: string }
 /** `object-position` for a focal point (percentages, default centre). */
 export const focalPosition = (f: FocalPoint | undefined): string => `${Math.round((f?.x ?? 0.5) * 100)}% ${Math.round((f?.y ?? 0.5) * 100)}%`;
 
 /* ---------- link ---------- */
-export interface LinkValue { href: string; target?: "_self" | "_blank"; rel?: string; anchor?: string; title?: string }
+/**
+ * `ref` (#36): the provider entity this link was picked from. `href` stays the rendered source of truth;
+ * `resolveLinks` / `resolvePage({ links })` can refresh it from the provider (renamed slugs).
+ */
+export interface LinkValue { href: string; target?: "_self" | "_blank"; rel?: string; anchor?: string; title?: string; ref?: LinkRef }
+/** A provider entity: `{ provider: "products", id: "p_42" }`. */
+export interface LinkRef { provider: string; id: string }
 const SAFE_HREF = /^(https?:|mailto:|tel:|\/|#)/i;
 export const isSafeHref = (href: string) => SAFE_HREF.test(href.trim());
 /** Anchor props for a link value: safe href only, `#anchor` appended, `noopener noreferrer` for new tabs. */
@@ -154,4 +161,53 @@ export function formatDate(iso: string | null | undefined, locale?: string, with
   const d = new Date(dateOnly ? `${iso}T00:00:00Z` : iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", ...(withTime && !dateOnly ? { timeStyle: "short" } : {}), ...(dateOnly ? { timeZone: "UTC" } : {}) }).format(d);
+}
+
+/* ---------- placeholder images (empty image src) ---------- */
+
+/** What a block asks for when its image is empty: a size matching its aspect ratio and a short label. */
+export interface PlaceholderImageRequest { width: number; height: number; text?: string }
+/** Builds a placeholder image URL for a request. */
+export type PlaceholderImageUrl = (req: PlaceholderImageRequest) => string;
+export interface PlaceholderImageOptions {
+  /** URL builder (default {@link placeholderSrc}: inline SVG, no network). */
+  url?: PlaceholderImageUrl;
+  /** "all" (default): editor and public render. "editor": only while editing (public pages keep the empty state). */
+  scope?: "all" | "editor";
+}
+/**
+ * `metadata.placeholderImage` on `<PageRender>` / `<PageEditor>`: `true`/omitted = built-in SVG everywhere,
+ * `false` = off, a function = custom URL builder, or options.
+ */
+export type PlaceholderImageSetting = boolean | PlaceholderImageUrl | PlaceholderImageOptions;
+
+const xmlEscape = (t: string) => t.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * Built-in placeholder: a tiny, deterministic SVG data URI (network-free, SSR-safe) showing `text` or
+ * the dimensions ("1200 × 675") on neutral greys.
+ */
+export function placeholderSrc({ width, height, text }: PlaceholderImageRequest): string {
+  const w = Math.max(1, Math.round(width));
+  const h = Math.max(1, Math.round(height));
+  const label = xmlEscape(text ?? `${w} × ${h}`);
+  const fs = Math.max(10, Math.round(Math.min(w, h) / 10));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" fill="#6b7280" font-family="system-ui,sans-serif" font-size="${fs}" text-anchor="middle" dominant-baseline="central">${label}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** Placeholder src for an empty image, or null when the setting disables it (for this mode). */
+export function placeholderImageSrc(setting: PlaceholderImageSetting | null | undefined, req: PlaceholderImageRequest, editing = false): string | null {
+  if (setting === false) return null;
+  if (typeof setting === "function") return setting(req);
+  const o: PlaceholderImageOptions = setting && typeof setting === "object" ? setting : {};
+  if (o.scope === "editor" && !editing) return null;
+  return (o.url ?? placeholderSrc)(req);
+}
+
+/** Pixel size for a CSS aspect ratio ("16/9", "1/1"; "auto" → 16/9) at a given width. */
+export function placeholderSize(aspect: string, width = 1200): { width: number; height: number } {
+  const m = /^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(aspect);
+  const r = m ? Number(m[1]) / Number(m[2]) : 16 / 9;
+  return { width, height: Math.round(width / r) };
 }

@@ -18,13 +18,15 @@ export { Cta, TextLink, Media, type CtaValue, type CtaVariant } from "./parts";
 export { ImageBlock, Video, Gallery, Icon, createEmbedBlock, mediaBlocks, type ImageProps, type VideoProps, type GalleryProps, type IconProps } from "./media";
 export { parseVideoUrl, type VideoSource } from "./VideoEmbed";
 export { pageRoot, PagekitRoot, tokenStyle, type PageRootProps, type PagekitRootProps, type FontPair, type TokenOverride } from "./pageRoot";
+export { MotionRuntime } from "./MotionRuntime";
+export { CountUp } from "./CountUp";
 export { cn, rvars, rcols, type ImageValue, type LinkValue, type InjectedComponents } from "./util";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const reg = (components: PagekitComponent<any>[]): PagekitRegistry => ({ components });
 
 /** Field types the default blocks use (provided by `@pagekitjs/fields` → `defaultFields`). */
-export const BLOCK_FIELD_TYPES = ["image", "link", "icon", "responsive", "gradient"] as const;
+export const BLOCK_FIELD_TYPES = ["image", "link", "icon", "responsive", "gradient", "animation", "rich-text"] as const;
 
 /**
  * Default block preset: Layout, Typography, Actions, Media, Marketing (Embed is opt-in via `createEmbedBlock`).
@@ -42,7 +44,7 @@ import type { ButtonGroupProps, ButtonProps } from "./actions";
 import type { BoxProps, DividerProps, FlexProps, GridProps, MulticolumnProps, SectionProps, SpacerProps } from "./layout";
 import type { GalleryProps, IconProps, ImageProps, VideoProps } from "./media";
 import type { HeadingProps, ListProps, ParagraphProps, QuoteProps, TextProps } from "./typography";
-import type { AccordionProps, BannerProps, CardsProps, CTAProps, FAQProps, FeatureGridProps, FooterProps, FormProps, HeroProps, LogoCloudProps, NavHeaderProps, PricingProps, StatsProps, StepsProps, TabsProps, TestimonialProps } from "./marketing";
+import type { AccordionProps, BannerProps, CardsProps, CTAProps, FAQProps, FeatureGridProps, FooterProps, FormProps, HeroProps, LogoCloudProps, NavHeaderProps, PricingProps, StatsProps, StepsProps, TabsProps, TestimonialProps, TestimonialsProps } from "./marketing";
 
 /**
  * Props of every `basicBlocks` component, for the typed Register:
@@ -54,6 +56,6 @@ export interface BasicBlocksProps {
   Button: ButtonProps; ButtonGroup: ButtonGroupProps;
   Image: ImageProps; Video: VideoProps; Gallery: GalleryProps; Icon: IconProps;
   Hero: HeroProps; NavHeader: NavHeaderProps; Footer: FooterProps; Banner: BannerProps; Cards: CardsProps; FeatureGrid: FeatureGridProps; Steps: StepsProps;
-  Stats: StatsProps; LogoCloud: LogoCloudProps; Testimonial: TestimonialProps; Pricing: PricingProps; CTA: CTAProps; FAQ: FAQProps; Accordion: AccordionProps;
+  Stats: StatsProps; LogoCloud: LogoCloudProps; Testimonial: TestimonialProps; Testimonials: TestimonialsProps; Pricing: PricingProps; CTA: CTAProps; FAQ: FAQProps; Accordion: AccordionProps;
   Tabs: TabsProps; Form: FormProps;
 }

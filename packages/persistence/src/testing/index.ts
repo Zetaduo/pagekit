@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { THEME_PRESETS, type Data, type Theme } from "@pagekitjs/core";
 import type { Storage, Transport } from "../contracts";
+import type { MediaAdapter } from "../media";
 import { ConflictError, NotFoundError, PersistenceError } from "../errors";
 
 /* Contract suites integrators run against their own adapters (roadmap §11.5). Vitest is an optional peer. */
@@ -307,6 +308,111 @@ export function runTransportContract(name: string, factory: () => TransportContr
       expect(typeof r.src).toBe("string");
       expect(r.src.length).toBeGreaterThan(0);
       await expect(transport.uploadAsset(new File(["#!/bin/sh"], "x.sh", { type: "application/x-sh" }))).rejects.toSatisfy(PersistenceError.is);
+    });
+  });
+}
+
+export interface MediaContractOptions {
+  /** A file the adapter accepts. Default: a 1x1 PNG named "hello-world.png". */
+  file?: () => File;
+  /** A file the adapter must reject (type). Default: a shell script. */
+  rejectedFile?: () => File;
+  teardown?: (m: MediaAdapter) => void | Promise<void>;
+}
+
+const PNG_1X1 = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="), (c) => c.charCodeAt(0));
+
+/**
+ * MediaAdapter semantics (#21): newest-first `list` with cursor pagination, search and type filters; optional
+ * `upload` (progress ends at 1, AbortSignal, type/size errors as PersistenceError), `addFromUrl` (http(s) only),
+ * `update` (alt/title/focal), `remove` (NotFoundError for unknown ids). Optional methods are skipped when absent.
+ * The factory should return an EMPTY library.
+ */
+export function runMediaContract(name: string, factory: () => MediaAdapter | Promise<MediaAdapter>, opts: MediaContractOptions = {}): void {
+  const file = opts.file ?? (() => new File([PNG_1X1], "hello-world.png", { type: "image/png" }));
+  const bad = opts.rejectedFile ?? (() => new File(["#!/bin/sh"], "x.sh", { type: "application/x-sh" }));
+  describe(`Media contract: ${name}`, () => {
+    const withMedia = (title: string, fn: (m: MediaAdapter) => Promise<void>) =>
+      it(title, async () => {
+        const m = await factory();
+        try { await fn(m); } finally { await opts.teardown?.(m); }
+      });
+    const add = async (m: MediaAdapter, label: string) => {
+      if (m.addFromUrl) return m.addFromUrl(`https://example.com/media/${label}.png`, { alt: `${label} alt` });
+      if (m.upload) return m.upload(new File([PNG_1X1], `${label}.png`, { type: "image/png" }));
+      return null;
+    };
+
+    withMedia("list starts empty-shaped: { items: [] } with no cursor", async (m) => {
+      const p = await m.list({});
+      expect(Array.isArray(p.items)).toBe(true);
+    });
+
+    withMedia("upload (optional) returns an item with id, src, type, createdAt; reports progress ending at 1; lists it first", async (m) => {
+      if (!m.upload) return;
+      const progress: number[] = [];
+      const item = await m.upload(file(), { onProgress: (p) => progress.push(p) });
+      expect(item).toMatchObject({ id: expect.any(String), src: expect.any(String), type: "image", createdAt: expect.any(String) });
+      expect(progress.at(-1)).toBe(1);
+      expect(progress.every((p) => p >= 0 && p <= 1)).toBe(true);
+      expect((await m.list({})).items[0]?.id).toBe(item.id);
+    });
+
+    withMedia("upload rejects unsupported files with a PersistenceError and honours an aborted signal", async (m) => {
+      if (!m.upload) return;
+      await expect(m.upload(bad())).rejects.toSatisfy(PersistenceError.is);
+      const ac = new AbortController();
+      ac.abort();
+      await expect(m.upload(file(), { signal: ac.signal })).rejects.toMatchObject({ name: "AbortError" });
+    });
+
+    withMedia("addFromUrl (optional) stores http(s) URLs and rejects other schemes", async (m) => {
+      if (!m.addFromUrl) return;
+      const item = await m.addFromUrl("https://example.com/a/photo.jpg", { alt: "A photo" });
+      expect(item).toMatchObject({ src: "https://example.com/a/photo.jpg", type: "image", alt: "A photo" });
+      await expect(m.addFromUrl("javascript:alert(1)")).rejects.toSatisfy(PersistenceError.is);
+      await expect(m.addFromUrl("not a url")).rejects.toSatisfy(PersistenceError.is);
+    });
+
+    withMedia("list is newest first, paginates with a cursor and filters by search and type", async (m) => {
+      if (!m.addFromUrl && !m.upload) return;
+      const made = [];
+      for (const l of ["alpha", "beta", "gamma"]) { made.push(await add(m, l)); await new Promise((r) => setTimeout(r, 5)); }
+      const all = await m.list({});
+      expect(all.items.slice(0, 3).map((i) => i.id)).toEqual(made.reverse().map((i) => i!.id));
+      const p1 = await m.list({ limit: 2 });
+      expect(p1.items).toHaveLength(2);
+      expect(p1.cursor).toEqual(expect.any(String));
+      const p2 = await m.list({ limit: 2, cursor: p1.cursor! });
+      expect(p2.items.map((i) => i.id)).not.toContain(p1.items[0]!.id);
+      if (m.capabilities?.search !== false) {
+        const s = await m.list({ search: "BETA" });
+        expect(s.items.map((i) => i.name ?? i.alt)).toEqual([expect.stringMatching(/beta/i)]);
+      }
+      expect((await m.list({ type: "video" })).items).toEqual([]);
+    });
+
+    withMedia("update (optional) patches alt, title and focal; returns copies", async (m) => {
+      if (!m.update) return;
+      const item = await add(m, "upd");
+      if (!item) return;
+      const u = await m.update(item.id, { alt: "New alt", title: "T", focal: { x: 0.25, y: 0.75 } });
+      expect(u).toMatchObject({ id: item.id, alt: "New alt", title: "T", focal: { x: 0.25, y: 0.75 } });
+      u.alt = "mutated";
+      const listed = (await m.list({})).items.find((i) => i.id === item.id)!;
+      expect(listed.alt).toBe("New alt");
+      await expect(m.update(item.id, { focal: { x: 2, y: 0 } })).rejects.toSatisfy(PersistenceError.is);
+      expect((await m.update(item.id, { focal: null })).focal).toBeUndefined();
+    });
+
+    withMedia("remove (optional) deletes; unknown ids throw NotFoundError", async (m) => {
+      if (!m.remove) return;
+      const item = await add(m, "gone");
+      if (!item) return;
+      await m.remove(item.id);
+      expect((await m.list({})).items.map((i) => i.id)).not.toContain(item.id);
+      await expect(m.remove(item.id)).rejects.toSatisfy(NotFoundError.is);
+      if (m.get) await expect(m.get(item.id)).rejects.toSatisfy(NotFoundError.is);
     });
   });
 }

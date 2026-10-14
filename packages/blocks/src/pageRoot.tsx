@@ -1,5 +1,6 @@
 import { PAGEKIT_SCOPE_CLASS, RENDERS_SCOPE, themeVars, type Theme } from "@pagekitjs/core";
 import type { CSSProperties, ReactNode } from "react";
+import { MotionRuntime } from "./MotionRuntime";
 import { cn, opts, toneClass, toneOptions, type Tone } from "./util";
 
 export type FontPair = "system" | "serif-headings" | "serif" | "mono-headings";
@@ -50,6 +51,7 @@ export function PagekitRoot({ children, theme = "light", fontPair = "system", ma
       <div data-pk-page="" className={cn(fill ? "min-h-screen" : "min-h-full", "font-pk-sans text-[length:var(--pagekit-text-base,1rem)] antialiased", toneClass[background] || "text-pk-fg")}>
         <div className={cn("mx-auto w-full", maxW[maxWidth])}>{children}</div>
       </div>
+      <MotionRuntime />
     </div>
   );
 }

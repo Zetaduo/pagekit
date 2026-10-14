@@ -2,12 +2,13 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { createRequestHandler, inlineAssetStore, type Storage } from "@pagekitjs/persistence";
+import { createRequestHandler, inlineAssetStore, memoryMedia, type Storage } from "@pagekitjs/persistence";
 import { PageRender, resolvePage } from "@pagekitjs/render";
 import { Hono } from "hono";
 import { renderToString } from "react-dom/server";
 import { renderKit } from "../src/kit.render";
 import { diskAssetStore } from "./assets";
+import { catalogLinkProvider, createCatalog, type Catalog } from "./catalog";
 
 const require = createRequire(import.meta.url);
 const BLOCKS_CSS = require.resolve("@pagekitjs/blocks/styles.css");
@@ -27,6 +28,8 @@ export interface AppOptions {
   uploadsDir: string | null;
   /** Built SPA (vite build), served at /edit. */
   distDir?: string;
+  /** Product catalogue (#36 link provider demo). Default: a small in-memory one. */
+  catalog?: Catalog;
 }
 
 /**
@@ -39,11 +42,18 @@ export function createApp(o: AppOptions) {
     storage: o.storage,
     basePath: "/api",
     assets: o.uploadsDir ? diskAssetStore(o.uploadsDir) : inlineAssetStore(),
+    // Media library routes (/api/media…). In-memory here; a real host backs it with a DB table + object storage.
+    media: { media: memoryMedia() },
     // Migrate on read + validate block props on save against the kit (render kit: built-in field rules).
     kit: renderKit,
     authorize: (req, action) => (action === "view" ? true : req.headers.get("authorization") === `Bearer ${o.token}` ? { userId: "editor" } : false),
   });
   app.all("/api/*", (c) => api(c.req.raw));
+
+  // #36: the editor's "Products" link provider searches this host endpoint; SSR re-resolves refs in-process.
+  const catalog = o.catalog ?? createCatalog();
+  const links = [catalogLinkProvider(catalog)];
+  app.get("/catalog/products", (c) => c.json(catalog.search(c.req.query("q") ?? "", c.req.query("cursor"))));
 
   if (o.uploadsDir) {
     const dir = o.uploadsDir;
@@ -64,7 +74,7 @@ export function createApp(o: AppOptions) {
     const slug = decodeURIComponent(c.req.path).replace(/^\/+|\/+$/g, "") || "home";
     const page = await o.storage.getBySlug(slug, { published: true });
     if (!page?.published) return c.html(`<!doctype html><title>Not found</title><p>Nothing published at /${escape(slug)}</p>`, 404);
-    const [data, site] = await Promise.all([resolvePage(page, renderKit, { published: true }), o.storage.getTheme?.()]);
+    const [data, site] = await Promise.all([resolvePage(page, renderKit, { published: true, links }), o.storage.getTheme?.()]);
     const body = renderToString(<PageRender kit={renderKit} data={data} siteTheme={site?.theme ?? null} />);
     const meta = page.published.meta;
     const description = typeof meta.description === "string" ? `<meta name="description" content="${escape(meta.description)}">` : "";

@@ -33,6 +33,13 @@
   --pagekit-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
   --pagekit-shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
   --pagekit-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.12);
+  /* Motion (#28): durations and easing curves used by block animations (theme builder → Motion). */
+  --pagekit-duration-fast: 200ms;
+  --pagekit-duration-base: 300ms;
+  --pagekit-duration-slow: 600ms;
+  --pagekit-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --pagekit-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pagekit-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --pagekit-container-sm: 40rem;
   --pagekit-container-md: 48rem;

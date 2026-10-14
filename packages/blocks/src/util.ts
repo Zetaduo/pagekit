@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { twMerge } from "tailwind-merge";
 
 /** Merge class lists; later classes win (user `className` passthrough). Literal classes only (Tailwind scanner). */
@@ -28,6 +29,16 @@ export const toneClass: Record<Tone, string> = {
 };
 
 export const gapClass: Record<Size, string> = { none: "gap-0", sm: "gap-2", md: "gap-4", lg: "gap-8", xl: "gap-12" };
+
+/** Inspector section for a field (fields v2): spread into a field definition, e.g. `{ type: "select", ...section("Layout") }`. */
+export const section = (name: string) => ({ metadata: { pagekit: { section: name } } }) as const;
+
+/** The `animation` field (from @pagekitjs/fields) in the inspector's "Motion" section (#27). */
+export const motionField = (opts: { stagger?: boolean; parallax?: boolean; interactions?: boolean } = {}) =>
+  ({ type: "animation", label: "Animation", ...opts, ...section("Motion") }) as never;
+/** Merge `animationAttrs()` output with a block's own style. */
+export const withStyle = <A extends { style: Record<string, string> }>(a: A, style?: object): Omit<A, "style"> & { style: CSSProperties } =>
+  ({ ...a, style: { ...(style ?? {}), ...a.style } as CSSProperties });
 
 export const toggle = (label: string) =>
   ({ type: "radio" as const, label, options: [{ label: "On", value: true }, { label: "Off", value: false }] });

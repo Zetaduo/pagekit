@@ -1,10 +1,11 @@
+import { httpMedia, routeMedia, type HttpMediaOptions, type MediaRouteOptions } from "./media-http";
 import { migratePage, parseTheme, validatePage, type Pagekit, type PageEnvelope, type Theme } from "@pagekitjs/core";
 import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
 import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
 import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";
 
 /** `view` = public reads (`GET /published/:slug`, `GET /theme`); `theme` = saving the site theme; the rest are editor actions. */
-export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view" | "theme";
+export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view" | "theme" | "media";
 export type AuthResult = boolean | { userId: string };
 
 export interface PersistenceHooks {
@@ -22,6 +23,11 @@ export interface RequestHandlerOptions {
   /** Explicit opt-out of auth (demos/tests only). */
   allowAnonymous?: boolean;
   basePath?: string;
+  /**
+   * Enables the media library routes (`/media…`, see `httpMedia`). Pass a server-side MediaAdapter, plus
+   * optional `presign`/`complete` for direct-to-storage uploads. Listing/editing authorize as `media`, uploads as `upload`.
+   */
+  media?: MediaRouteOptions;
   /** Enables `POST /assets` (multipart, field "file"). */
   assets?: AssetStore;
   hooks?: PersistenceHooks;
@@ -91,6 +97,11 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
     if (url.pathname !== base && !url.pathname.startsWith(`${base}/`)) return json({ error: "Not found" }, 404);
     const parts = url.pathname.slice(base.length).split("/").filter(Boolean).map(decodeURIComponent);
     const m = req.method.toUpperCase();
+
+    if (parts[0] === "media") {
+      if (!o.media) return json({ error: "Not found" }, 404);
+      return await routeMedia(req, parts.slice(1), o.media, json, (a) => auth(req, a), () => body(req));
+    }
 
     if (parts[0] === "assets" && parts.length === 1) {
       if (!o.assets) return json({ error: "Not found" }, 404);
@@ -252,6 +263,8 @@ export interface FetchTransportOptions {
   theme?: boolean;
   /** Passed to fetch (e.g. "include" for cookie auth across origins). */
   credentials?: RequestCredentials;
+  /** `true` (or options) adds `media`: an `httpMedia` client for the server's `/media` routes. Default off. */
+  media?: boolean | Omit<HttpMediaOptions, "baseUrl" | "fetch" | "headers" | "credentials">;
 }
 
 /** Client for the reference REST protocol. Maps HTTP errors back to the pagekit error classes. */
@@ -290,6 +303,7 @@ export function fetchTransport(opts: FetchTransportOptions): Transport {
       },
       saveTheme: (theme: Theme, revision: number) => call<SiteTheme>(`/theme`, { method: "PUT", body: JSON.stringify({ theme, revision }), headers: { "if-match": `"${revision}"` } }),
     }),
+    ...(opts.media ? { media: httpMedia({ ...(typeof opts.media === "object" ? opts.media : {}), baseUrl: base, fetch: f, ...(opts.headers ? { headers: opts.headers } : {}), ...(opts.credentials ? { credentials: opts.credentials } : {}) }) } : {}),
     ...(opts.assets === false ? {} : { uploadAsset: (file: File) => {
       const body = new FormData();
       body.append("file", file, file.name);

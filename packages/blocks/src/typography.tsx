@@ -1,5 +1,5 @@
-import { defineComponent } from "@pagekitjs/core";
-import { alignOptions, cn, opts, textAlign, toggle, type Align } from "./util";
+import { defineComponent, isRichTextDoc, renderRichText, type RichTextValue } from "@pagekitjs/core";
+import { alignOptions, cn, opts, textAlign, toggle, type Align, section } from "./util";
 
 type Level = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 type HSize = "auto" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
@@ -18,14 +18,14 @@ export const Heading = defineComponent<HeadingProps>({
   fields: {
     text: { type: "text", contentEditable: true },
     level: { type: "select", options: (["h1", "h2", "h3", "h4", "h5", "h6"] as const).map((v) => ({ value: v, label: v.toUpperCase() })) },
-    size: { type: "select", options: opts<HSize>(["auto", "Auto"], ["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"], ["2xl", "2XL"], ["3xl", "3XL"], ["4xl", "4XL"]) },
-    align: { type: "radio", options: alignOptions },
+    size: { type: "select", options: opts<HSize>(["auto", "Auto"], ["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"], ["2xl", "2XL"], ["3xl", "3XL"], ["4xl", "4XL"]), ...section("Typography") },
+    align: { type: "radio", options: alignOptions, ...section("Typography") },
   },
   defaultProps: { text: "Heading", level: "h2", size: "auto", align: "left" },
   render: ({ text, level, size, align }) => {
     const Tag = level;
     return (
-      <Tag data-pk="Heading" className={cn("font-pk-heading font-[number:var(--pagekit-heading-weight,600)] tracking-tight text-balance", hSize[size === "auto" ? autoSize[level] : size], textAlign[align])}>
+      <Tag data-pk="Heading" className={cn("font-pk-heading font-[number:var(--pagekit-heading-weight,600)] leading-tight tracking-tight text-balance", hSize[size === "auto" ? autoSize[level] : size], textAlign[align])}>
         {text}
       </Tag>
     );
@@ -39,18 +39,24 @@ const variant: Record<Variant, string> = {
   small: "text-sm",
   caption: "text-xs uppercase tracking-wide text-pk-muted-fg",
 };
-export interface TextProps { text: string; variant: Variant; align: Align }
+export interface TextProps { text: RichTextValue; variant: Variant; align: Align }
+/**
+ * Text (#29): a `rich-text` field. Plain strings saved by the former `textarea` field render exactly as before
+ * (one `<p>`, line breaks kept); documents render through the sanitising server-safe `renderRichText`.
+ */
 export const Text = defineComponent<TextProps>({
   name: "Text",
   category: "typography",
   icon: "type",
   fields: {
-    text: { type: "textarea", contentEditable: true },
+    text: { type: "rich-text", headings: [2, 3, 4] } as never,
     variant: { type: "select", options: opts<Variant>(["body", "Body"], ["lead", "Lead"], ["small", "Small"], ["caption", "Caption"]) },
     align: { type: "radio", options: alignOptions },
   },
   defaultProps: { text: "Text", variant: "body", align: "left" },
-  render: ({ text, variant: v, align }) => (
+  render: ({ text, variant: v, align }) => isRichTextDoc(text) ? (
+    <div data-pk="Text" className={cn("pk-prose leading-relaxed", variant[v], textAlign[align])}>{renderRichText(text, { headings: [2, 3, 4] })}</div>
+  ) : (
     <p data-pk="Text" className={cn("leading-relaxed whitespace-pre-line", variant[v], textAlign[align])}>{text}</p>
   ),
 });

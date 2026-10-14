@@ -14,6 +14,8 @@ release (or edits it) and uploads with `gh release upload --clobber`. To do it l
 The packed manifests depend on each other with plain ranges (`"@pagekitjs/core": "^0.1.0"`), which the registry can't
 resolve yet, so users must install every needed `@pagekitjs/*` tarball together (npm: one `npm i <urls…>`, or
 `overrides` with `$` references on npm 11; bun/pnpm: `overrides` with the URLs). The generated notes carry the recipes.
+## Branches
+`main` carries 0.1.0 (versioned, not yet published). Only release fixes for 0.1.0 land on `main`; all other work goes to the `v0.2.0` integration branch. After 0.1.0 is published, merge `v0.2.0` into `main` (merge commit) and the next release follows the normal flow below.
 
 ## Flow
 1. PRs add changesets (`bun run changeset`).

@@ -8,7 +8,7 @@ import { TextareaField, TextField } from "./text";
 import type { BuiltinFieldProps } from "./common";
 
 export { TextField, TextareaField, controlClass } from "./text";
-export { NumberField } from "./number";
+export { NumberField, Slider, useScrub } from "./number";
 export { SelectField, RadioField } from "./choice";
 export { ArrayField, ObjectField } from "./group";
 export { ExternalField } from "./external";

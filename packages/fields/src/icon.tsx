@@ -65,5 +65,6 @@ export const iconField = defineField<string, IconOptions>({
   defaultValue: "",
   options: z.object({ icons: z.array(z.string()).optional() }),
   value: z.string(),
+  layout: "inline",
   render: IconInput,
 });

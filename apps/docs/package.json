@@ -3,19 +3,30 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Static docs site: renders /docs markdown + TypeDoc API reference into dist/.",
+  "description": "Developer docs as an Astro Starlight site (Catppuccin theme); canonical sources live in /docs.",
   "scripts": {
-    "build": "bun build.ts",
-    "dev": "bun build.ts && bunx --bun vite preview --outDir dist --port 4190",
-    "typecheck": "tsc --noEmit",
-    "test": "bun build.ts && vitest run"
+    "sync": "bun scripts/sync-docs.ts",
+    "build": "bun scripts/sync-docs.ts && astro build",
+    "dev": "bun scripts/sync-docs.ts && astro dev --port 4190",
+    "preview": "astro preview --port 4190",
+    "typecheck": "astro check",
+    "test": "bun scripts/sync-docs.ts && vitest run"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.10",
     "@pagekitjs/tsconfig": "workspace:*",
     "@types/node": "catalog:",
-    "marked": "^16.0.0",
     "typedoc": "^0.28.0",
     "typescript": "catalog:",
     "vitest": "catalog:testing"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.42.6",
+    "@catppuccin/starlight": "^2.1.0",
+    "astro": "^7.3.8",
+    "sharp": "^0.35.5",
+    "starlight-links-validator": "^0.27.0",
+    "starlight-typedoc": "^0.23.1",
+    "typedoc-plugin-markdown": "^4.13.1"
   }
 }

@@ -1,7 +1,9 @@
 // Release: bun pm pack (rewrites workspace:/catalog: ranges) → npm publish <tarball>.
 // Run AFTER `changeset version && bun install` (bun run version-packages) so bun.lock carries the new versions.
 // In GitHub Actions, npm trusted publishing (OIDC) authenticates and adds provenance automatically: no NPM_TOKEN.
-//   NPM_OTP=<code>  pass an npm 2FA one-time code for manual publishes (codes expire after ~30s; re-run to continue, published packages are skipped)
+// Manual publishes (local terminal): npm's own output is shown and stdin is passed through, so with passkey/security-key 2FA npm
+//   prints an "Authenticate your account at: <url>" link (press ENTER to open it) and you approve with your passkey in the browser.
+//   Re-run after a failure; already-published packages are skipped. NPM_OTP=<code> (authenticator-app users) skips the browser flow.
 //   --dry-run   pack + `npm publish --dry-run` (verifies tarballs, versions, tags; uploads nothing)
 //   --pack-only pack every public package into .release/ and print the files; no npm calls at all (GitHub Release tarballs)
 import { $, Glob } from "bun";
@@ -37,8 +39,16 @@ for await (const manifest of new Glob("packages/*/package.json").scan()) {
     continue;
   }
   const tag = String(pkg.version).includes("-") ? (String(pkg.version).split("-")[1]!.split(".")[0] ?? "next") : "latest";
-  const args = [tgz, "--access", "public", "--tag", tag, ...(dry ? ["--dry-run"] : []), ...(process.env.GITHUB_ACTIONS && !dry ? ["--provenance"] : []), ...(process.env.NPM_OTP && !dry ? [`--otp=${process.env.NPM_OTP}`] : [])];
-  await $`npm publish ${args}`.quiet();
+  const otp = dry ? undefined : process.env.NPM_OTP;
+  const args = [tgz, "--access", "public", "--tag", tag, ...(dry ? ["--dry-run"] : []), ...(process.env.GITHUB_ACTIONS && !dry ? ["--provenance"] : []), ...(otp ? [`--otp=${otp}`] : [])];
+  // Interactive manual publish: inherit stdio so npm can show the passkey auth link and read ENTER. Otherwise stay quiet (CI, dry run, OTP env).
+  const interactive = !dry && !otp && !process.env.GITHUB_ACTIONS && !process.env.CI && process.stdin.isTTY;
+  if (interactive) {
+    const proc = Bun.spawn(["npm", "publish", ...args], { stdio: ["inherit", "inherit", "inherit"] });
+    if ((await proc.exited) !== 0) throw new Error(`${pkg.name}@${pkg.version}: npm publish failed`);
+  } else {
+    await $`npm publish ${args}`.quiet();
+  }
   results.push(`${dry ? "dry " : "pub "}  ${pkg.name}@${pkg.version} --tag ${tag}`);
 }
 console.log(results.sort().join("\n"));

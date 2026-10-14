@@ -4,7 +4,7 @@
  * @module @pagekitjs/render
  */
 import { Render, resolveAllData, transformProps, type Data } from "@puckeditor/core";
-import { dropMissingComponents, migratePage, PAGEKIT_SCOPE_CLASS, rootRendersScope, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekitjs/core";
+import { dropMissingComponents, migratePage, resolveLinks, type LinkProvider, PAGEKIT_SCOPE_CLASS, rootRendersScope, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekitjs/core";
 import type { CSSProperties, ReactElement } from "react";
 
 export interface ResolvePageOptions {
@@ -19,6 +19,11 @@ export interface ResolvePageOptions {
   onMissing?: (type: string) => void;
   /** Envelopes are migrated on read (`migratePage`) unless false. */
   migrate?: boolean | MigrateOptions;
+  /**
+   * Link providers (#36): link values with a `ref` get a fresh `href` from their provider's `resolve` (renamed
+   * slugs). Providers without `resolve` are ignored; failures keep the stored href.
+   */
+  links?: readonly LinkProvider[];
 }
 
 /**
@@ -34,7 +39,8 @@ export async function resolvePage(page: PageEnvelope | Data, kit: Pagekit, opts:
     data = dropMissingComponents(data, kit.renderConfig.components, onMissing);
   }
   const resolved = await resolveAllData(data, kit.renderConfig, opts.metadata ?? {});
-  return applyServerTransforms(resolved, kit);
+  const out = applyServerTransforms(resolved, kit);
+  return opts.links?.length ? resolveLinks(out, opts.links) : out;
 }
 
 function isEnvelope(p: PageEnvelope | Data): p is PageEnvelope {

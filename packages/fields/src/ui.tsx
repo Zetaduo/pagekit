@@ -1,62 +1,85 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { autoUpdate, flip, offset, shift, size, useFloating } from "@floating-ui/react-dom";
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
 export const cx = (...p: Array<string | false | null | undefined>) => p.filter(Boolean).join(" ");
 
 /** DESIGN.md §6 control classes (editor UI tokens only). Literal strings so Tailwind sees them. */
 export const inputClass =
-  "h-8 w-full min-w-0 rounded-ui-sm border border-ui-border-input bg-ui-panel px-2 text-ui-body text-ui-text placeholder:text-ui-tertiary hover:border-ui-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:bg-ui-sunken read-only:border-transparent read-only:bg-ui-subtle";
+  "h-(--pagekit-ui-control-h) w-full min-w-0 rounded-ui-sm border border-transparent bg-ui-sunken px-2 text-ui-body text-ui-text placeholder:text-ui-tertiary hover:border-ui-border-input focus-visible:border-ui-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent/25 disabled:cursor-not-allowed disabled:opacity-50 read-only:border-transparent read-only:bg-transparent";
 export const monoInputClass = cx(inputClass, "font-ui-mono");
 export const iconButtonClass =
-  "inline-flex size-8 shrink-0 items-center justify-center rounded-ui-sm text-ui-secondary hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-50";
+  "inline-flex size-7 shrink-0 items-center justify-center rounded-ui-sm text-ui-secondary hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-50";
 export const helperClass = "text-ui-helper text-ui-tertiary";
 
 /**
  * Popover rendered INTO the scoped portal container (`ctx.portalContainer`), never document.body.
  * Without a container (tests, raw Puck) it renders inline next to the anchor, which keeps it scoped too.
  */
+/** A positioning reference that isn't a DOM element (e.g. the pointer position of a context menu). */
+export interface VirtualAnchor { getBoundingClientRect: () => DOMRect; contextElement?: Element }
+
+const isElement = (a: unknown): a is HTMLElement => typeof (a as HTMLElement | null)?.contains === "function";
+
 export function Popover({
-  open, onClose, anchor, container, children, label, width = 264,
+  open, onClose, anchor, container, children, label, width = 264, role = "dialog", className, ignore,
 }: {
   open: boolean;
   onClose: () => void;
-  anchor: RefObject<HTMLElement | null>;
+  /** An element, or a virtual anchor (pointer position) for context menus. */
+  anchor: RefObject<HTMLElement | VirtualAnchor | null>;
   container: HTMLElement | null;
   children: ReactNode;
   label: string;
-  width?: number;
+  /** A number, or "auto" to size to the content. */
+  width?: number | "auto";
+  /** "menu" for menus (the children are menuitems). Default "dialog". */
+  role?: "dialog" | "menu";
+  /** Replaces the default padding (`p-3`). */
+  className?: string;
+  /** Called on outside pointerdown/Escape before closing; return true to ignore the event. */
+  ignore?: (e: Event) => boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  // Collision-aware placement (#24): prefer below, flip above when there's no room, shift along the
+  // viewport edge, and cap the height to the space left so long lists scroll instead of clipping.
+  const { refs, floatingStyles, placement, isPositioned } = useFloating({
+    open,
+    strategy: "fixed",
+    placement: "bottom-start",
+    middleware: [
+      offset(4),
+      flip({ padding: 8, fallbackStrategy: "initialPlacement" }),
+      shift({ padding: 8 }),
+      size({
+        padding: 8,
+        apply({ availableHeight, elements }) {
+          elements.floating.style.maxHeight = `${Math.max(120, Math.floor(availableHeight))}px`;
+        },
+      }),
+    ],
+    whileElementsMounted: autoUpdate,
+  });
 
   useLayoutEffect(() => {
-    if (!open || !container || !anchor.current) return;
-    const place = () => {
-      const r = anchor.current!.getBoundingClientRect();
-      const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
-      setPos({ top: r.bottom + 4, left });
-    };
-    place();
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-    };
-  }, [open, container, anchor, width]);
+    refs.setReference(open && container ? anchor.current : null);
+  }, [open, container, anchor, refs]);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!ref.current?.contains(t) && !anchor.current?.contains(t)) onClose();
+      const a = anchor.current;
+      if (ignore?.(e)) return;
+      if (!ref.current?.contains(t) && !(isElement(a) && a.contains(t))) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
         onClose();
-        anchor.current?.focus();
+        const a = anchor.current;
+        if (isElement(a)) a.focus();
       }
     };
     document.addEventListener("pointerdown", onDown, true);
@@ -65,17 +88,21 @@ export function Popover({
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [open, onClose, anchor]);
+  }, [open, onClose, anchor, ignore]);
 
   if (!open) return null;
   const body = (
     <div
-      ref={ref}
-      role="dialog"
+      ref={(el) => {
+        ref.current = el;
+        if (container) refs.setFloating(el);
+      }}
+      role={role}
       aria-label={label}
       data-pk-popover=""
-      className="z-50 rounded-ui-md border border-ui-divider bg-ui-raised p-3 font-ui-sans text-ui-body text-ui-text shadow-ui-popover"
-      style={container ? { position: "fixed", top: pos?.top ?? -9999, left: pos?.left ?? -9999, width } : { position: "absolute", marginTop: 4, width }}
+      data-placement={container ? placement : undefined}
+      className={cx("z-50 rounded-ui-md border border-ui-divider bg-ui-raised font-ui-sans text-ui-body text-ui-text shadow-ui-popover", className ?? "p-3")}
+      style={container ? { ...floatingStyles, ...(width === "auto" ? {} : { width }), overflowY: "auto", opacity: isPositioned ? undefined : 0 } : { position: "absolute", marginTop: 4, ...(width === "auto" ? {} : { width }) }}
     >
       {children}
     </div>
@@ -92,22 +119,27 @@ export function Labeled({ label, children, htmlFor }: { label: string; children:
   );
 }
 
-export function PillToggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+/**
+ * Toggle switch (fields v2): 30×18, radius full. Off = input-border track (3:1 on the panel), on = accent track;
+ * white knob slides 120ms.
+ */
+export function PillToggle({ checked, onChange, label, disabled, id }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; id?: string }) {
   return (
     <button
       type="button"
       role="switch"
+      id={id}
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
+      data-pk-switch=""
       className={cx(
-        "relative inline-flex h-4 w-7 shrink-0 rounded-ui-full transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent",
-        // Off: outlined track + input-border knob so the switch reads in both themes (3:1 against the panel).
-        checked ? "bg-ui-accent" : "bg-ui-sunken shadow-[inset_0_0_0_1px_var(--pagekit-ui-border-input)]",
+        "relative inline-flex h-(--pagekit-ui-toggle-h) w-(--pagekit-ui-toggle-w) shrink-0 rounded-ui-full transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent focus-visible:ring-offset-1 focus-visible:ring-offset-ui-panel disabled:cursor-not-allowed disabled:opacity-50",
+        checked ? "bg-ui-accent" : "bg-ui-border-input",
       )}
     >
-      <span className={cx("absolute top-0.5 size-3 rounded-ui-full transition-transform duration-120 motion-reduce:transition-none", checked ? "translate-x-3.5 bg-white" : "translate-x-0.5 bg-ui-border-input")} />
+      <span className={cx("absolute top-0.5 size-3.5 rounded-ui-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-120 motion-reduce:transition-none", checked ? "translate-x-[14px]" : "translate-x-0.5")} />
     </button>
   );
 }
@@ -126,8 +158,13 @@ export function Modal({ open, onClose, title, container, children, footer, width
   width?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Latest onClose without re-running the open effect (an inline onClose would otherwise re-trap focus,
+  // bouncing it to the opener and back on every render).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
+    const onClose = () => closeRef.current();
     const opener = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => ref.current?.querySelector<HTMLElement>("input, button:not([data-pk-modal-close]), [tabindex='0']")?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
@@ -142,7 +179,7 @@ export function Modal({ open, onClose, title, container, children, footer, width
     };
     document.addEventListener("keydown", onKey, true);
     return () => { clearTimeout(t); document.removeEventListener("keydown", onKey, true); opener?.focus?.(); };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   const body = (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--pagekit-ui-backdrop) p-6" onPointerDown={(e) => e.target === e.currentTarget && onClose()} data-pk-modal-backdrop="">
@@ -162,6 +199,11 @@ export function Modal({ open, onClose, title, container, children, footer, width
 }
 
 /** Segmented control (DESIGN.md §6, same look as the radio field) for compact in-field choices. Arrow keys move. */
+/** Segmented track + cell classes (fields v2): sunken track, filled raised active cell. Shared with the radio field. */
+export const segTrackClass = "flex items-stretch gap-0.5 rounded-ui-md bg-ui-sunken p-0.5 data-disabled:opacity-50";
+export const segCellClass =
+  "inline-flex min-w-0 flex-1 items-center justify-center truncate rounded-ui-sm px-1.5 font-medium text-ui-tertiary transition-colors duration-120 hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:cursor-not-allowed disabled:hover:text-ui-tertiary aria-checked:bg-ui-raised aria-checked:text-ui-text aria-checked:shadow-[0_1px_2px_rgb(0_0_0/0.14),0_0_0_1px_var(--pagekit-ui-divider)]";
+
 export function Segmented<T extends string | number>({ value, options, onChange, label, disabled, size = "md" }: {
   value: T | undefined;
   options: readonly { value: T; label: ReactNode; title?: string }[];
@@ -174,7 +216,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
   const idx = options.findIndex((o) => o.value === value);
   return (
     <div role="radiogroup" aria-label={label} data-disabled={disabled || undefined}
-      className={cx("flex items-stretch gap-0.5 rounded-ui-md bg-ui-subtle p-0.5 data-disabled:opacity-60", size === "sm" ? "h-6" : "h-(--pagekit-ui-segmented-h)")}>
+      className={cx(segTrackClass, size === "sm" ? "h-6" : "h-(--pagekit-ui-segmented-h)")}>
       {options.map((o, i) => (
         <button key={String(o.value)} ref={(el) => { refs.current[i] = el; }} type="button" role="radio" aria-checked={i === idx}
           aria-label={o.title} title={o.title} disabled={disabled} tabIndex={i === idx || (idx < 0 && i === 0) ? 0 : -1}
@@ -187,7 +229,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
             onChange(options[n]!.value);
             refs.current[n]?.focus();
           }}
-          className={cx("inline-flex min-w-0 flex-1 items-center justify-center truncate rounded-ui-sm px-1.5 font-medium text-ui-secondary transition-colors duration-120 hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent aria-checked:bg-ui-panel aria-checked:text-ui-text aria-checked:shadow-[0_0_0_1px_var(--pagekit-ui-divider)]", size === "sm" ? "text-ui-helper" : "text-ui-body")}>
+          className={cx(segCellClass, size === "sm" ? "text-ui-helper" : "text-ui-label")}>
           {o.label}
         </button>
       ))}
@@ -196,7 +238,7 @@ export function Segmented<T extends string | number>({ value, options, onChange,
 }
 
 export const selectClass =
-  "h-8 w-full min-w-0 appearance-none rounded-ui-sm border border-ui-border-input bg-ui-panel pr-7 pl-2 text-ui-body text-ui-text hover:border-ui-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:bg-ui-sunken";
+  "h-(--pagekit-ui-control-h) w-full min-w-0 appearance-none rounded-ui-sm border border-transparent bg-ui-sunken pr-7 pl-2 text-ui-body text-ui-text hover:border-ui-border-input focus-visible:border-ui-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent/25 disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Native select styled as an input, for compact sub-controls inside composite fields. */
 export function MiniSelect<T extends string | number>({ value, options, onChange, label, disabled, placeholder }: {
@@ -226,7 +268,7 @@ export function MiniSelect<T extends string | number>({ value, options, onChange
 /** Compact "label · control" row used inside composite fields. */
 export function SubRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+    <div className="grid grid-cols-[var(--pagekit-ui-label-w)_1fr] items-center gap-2">
       <span className="truncate text-ui-helper text-ui-tertiary">{label}</span>
       <div className="min-w-0">{children}</div>
     </div>

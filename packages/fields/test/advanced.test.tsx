@@ -38,7 +38,7 @@ describe("color (tokens, alpha)", () => {
     fireEvent.click(screen.getByLabelText("Tint: choose colour"));
     fireEvent.change(screen.getByLabelText("Tint: alpha"), { target: { value: "50" } });
     expect(seen.value).toBe("#3b82f680");
-    expect(screen.getByText("50%")).toBeTruthy();
+    expect(screen.getAllByText("50%").length).toBeGreaterThan(0);
     expect(() => parseStandard(colorField.value!, "token:Bad!")).toThrow();
     expect(parseStandard(colorField.value!, "token:muted-fg")).toBe("token:muted-fg");
   });
@@ -47,8 +47,8 @@ describe("color (tokens, alpha)", () => {
 describe("spacing (unlink, auto)", () => {
   it("link toggle equalises; unlinked edits one side; margins offer auto", () => {
     const seen = harness(SpacingInput as never, { type: "spacing", label: "Box" }, { margin: { top: "2", right: "4", bottom: "2", left: "4" } } as never);
-    const sw = screen.getByRole("switch", { name: "Link margin" });
-    expect(sw.getAttribute("aria-checked")).toBe("false");
+    const sw = screen.getByRole("button", { name: "Link margin and padding sides" });
+    expect(sw.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(sw);
     expect((seen.value as { margin: object }).margin).toEqual({ top: "2", right: "2", bottom: "2", left: "2" });
     fireEvent.click(sw);
@@ -168,11 +168,17 @@ describe("shadow", () => {
     fireEvent.click(screen.getByRole("radio", { name: "MD" }));
     expect(seen.value).toBe("md");
     expect(shadowCss("md")).toBe("var(--pagekit-shadow-md)");
-    fireEvent.click(screen.getByRole("radio", { name: "Custom" }));
+    fireEvent.click(screen.getByRole("button", { name: "Elevation: add shadow layer" }));
     fireEvent.change(screen.getByLabelText("Elevation: Blur"), { target: { value: "20" } });
     fireEvent.click(screen.getByRole("switch", { name: "Elevation: inset" }));
     expect(shadowCss(seen.value as never)).toBe("inset 0px 4px 20px 0px #0000001f");
     expect(parseStandard(shadowField.value!, seen.value)).toBeTruthy();
+    // "+" adds a second layer; "−" removes it; removing the last falls back to "none".
+    fireEvent.click(screen.getByRole("button", { name: "Elevation: add shadow layer" }));
+    expect((seen.value as { layers: unknown[] }).layers).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Elevation: remove layer 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Elevation: remove layer 1" }));
+    expect(seen.value).toBe("none");
     expect(() => parseStandard(shadowField.value!, "xxl")).toThrow();
   });
 });

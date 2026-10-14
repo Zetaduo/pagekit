@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "./util";
 
 /* Client islands for the extended blocks. Kept tiny: everything else renders on the server. */
@@ -82,5 +82,45 @@ export function FormIsland({ formId, action, onSubmit, editing, success, childre
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Carousel island (#28): a native scroll-snap track (works without JS: swipe/scroll), prev/next buttons and an
+ * optional autoplay that pauses on hover, focus, hidden tabs, in the editor and under reduced motion.
+ */
+export function CarouselIsland({ children, label, autoplay, interval, editing }: { children: ReactNode; label: string; autoplay: boolean; interval: number; editing: boolean }) {
+  const track = useRef<HTMLUListElement>(null);
+  const paused = useRef(false);
+  const go = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    const reduce = el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    const atStart = el.scrollLeft <= 4;
+    const left = dir === 1 && atEnd ? -el.scrollLeft : dir === -1 && atStart ? el.scrollWidth : dir * el.clientWidth * 0.9;
+    el.scrollBy({ left, behavior: reduce ? "auto" : "smooth" });
+  };
+  useEffect(() => {
+    const el = track.current;
+    const win = el?.ownerDocument.defaultView;
+    if (!el || !win || !autoplay || editing || win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = win.setInterval(() => { if (!paused.current && !el.ownerDocument.hidden) go(1); }, Math.max(2, interval) * 1000);
+    return () => win.clearInterval(t);
+  }, [autoplay, interval, editing]);
+  const btn = "inline-flex size-10 items-center justify-center rounded-full border border-pk-border bg-pk-bg text-pk-fg transition-colors hover:bg-pk-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pk-primary";
+  const arrow = (d: string) => <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+  return (
+    <div role="region" aria-roledescription="carousel" aria-label={label} data-pk-carousel=""
+      onPointerEnter={() => { paused.current = true; }} onPointerLeave={() => { paused.current = false; }}
+      onFocusCapture={() => { paused.current = true; }} onBlurCapture={() => { paused.current = false; }}>
+      <ul ref={track} tabIndex={0} aria-label={`${label} slides`} className="-mx-1 flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 pb-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-pk-primary [&::-webkit-scrollbar]:hidden">
+        {children}
+      </ul>
+      <div className="mt-6 flex justify-center gap-2">
+        <button type="button" className={btn} aria-label="Previous" onClick={() => go(-1)}>{arrow("M10 3.5 5.5 8l4.5 4.5")}</button>
+        <button type="button" className={btn} aria-label="Next" onClick={() => go(1)}>{arrow("M6 3.5 10.5 8 6 12.5")}</button>
+      </div>
+    </div>
   );
 }

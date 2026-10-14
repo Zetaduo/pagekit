@@ -7,6 +7,7 @@ export * from "./scope";
 export * from "./define";
 export * from "./envelope";
 export * from "./fields";
+export type * from "./media";
 export * from "./standard";
 export {
   createPagekit,
@@ -45,6 +46,9 @@ export { validatePage, type PropIssue, type ValidatePageOptions } from "./valida
 export { importLegacyPage, type LegacyImportOptions, type LegacyImportResult } from "./legacy";
 export { mapNodes, eachNode, isNode, transformAtPath } from "./tree";
 export * from "./values";
+export * from "./animation";
+export * from "./links";
+export * from "./richtext";
 export * from "./theme";
 export * from "./issues";
 export * from "./diff";

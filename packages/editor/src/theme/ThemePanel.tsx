@@ -6,6 +6,7 @@ import {
 import { helperClass, inputClass, MiniSelect, Modal, monoInputClass, Segmented } from "@pagekitjs/fields";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import { createUsePuck } from "@puckeditor/core";
+import { useUiState } from "../ui-state";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useEditor } from "../context";
 import { usePortalContainer } from "../portal";
@@ -132,7 +133,7 @@ function ColorRow({ mode, token }: { mode: ThemeMode; token: ThemeColorToken }) 
 }
 
 function Section({ title, children, defaultOpen = true }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useUiState(`theme.section.${title}`, defaultOpen);
   return (
     <section className="border-b border-ui-divider pb-1" data-pk-theme-section={title}>
       <SectionHeader open={open} onToggle={() => setOpen(!open)}>{title}</SectionHeader>
@@ -251,7 +252,7 @@ export function ThemePanel() {
         />
         <ImportExport />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="pk-scroll min-h-0 flex-1 overflow-y-auto">
         <Section title="Colors">
           <div className="px-4 pb-1"><Segmented size="sm" label="Colour mode" value={mode} onChange={onModeChange} options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} /></div>
           {COLOR_TOKENS.map((k) => <ColorRow key={`${mode}-${k}`} mode={mode} token={k} />)}
@@ -282,6 +283,10 @@ export function ThemePanel() {
         </Section>
         <Section title="Shadows" defaultOpen={false}>
           {(["sm", "md", "lg"] as const).map((k) => <TokenText key={k} path={["shadows", k]} label={`Shadow ${k.toUpperCase()}`} />)}
+        </Section>
+        <Section title="Motion" defaultOpen={false}>
+          {(["fast", "base", "slow"] as const).map((k) => <TokenText key={k} path={["motion", "durations", k]} label={`Duration ${k} (ms)`} type="number" />)}
+          {(["standard", "out", "in-out"] as const).map((k) => <TokenText key={k} path={["motion", "easings", k]} label={`Ease ${k}`} />)}
         </Section>
         <Section title="Layout" defaultOpen={false}>
           {(["sm", "md", "lg"] as const).map((k) => <TokenText key={k} path={["breakpoints", k]} label={`Breakpoint ${k.toUpperCase()}`} type="number" />)}

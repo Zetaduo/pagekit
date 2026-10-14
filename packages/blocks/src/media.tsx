@@ -1,7 +1,7 @@
-import { defineComponent, focalPosition } from "@pagekitjs/core";
+import { animationAttrs, animationItemAttrs, defineComponent, focalPosition, interactionAttrs, placeholderImageSrc, placeholderSize, type AnimationValue } from "@pagekitjs/core";
 import { IconGlyph } from "./IconGlyph";
 import { VideoEmbed } from "./VideoEmbed";
-import { cn, injected, opts, toggle, type ImageValue } from "./util";
+import { cn, injected, motionField, opts, toggle, type ImageValue } from "./util";
 
 type Aspect = "auto" | "1/1" | "4/3" | "3/2" | "16/9" | "3/4" | "21/9";
 const aspect: Record<Aspect, string> = {
@@ -14,8 +14,10 @@ type Radius = "none" | "md" | "lg" | "xl";
 const radius: Record<Radius, string> = { none: "rounded-none", md: "rounded-pk-md", lg: "rounded-pk-lg", xl: "rounded-pk-xl" };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function Img({ image, className, puck }: { image: ImageValue | null | undefined; className: string; puck: any }) {
+function Img({ image, className, puck, ratio, width = 1200 }: { image: ImageValue | null | undefined; className: string; puck: any; ratio: Aspect; width?: number }) {
   if (!image?.src) {
+    const src = placeholderImageSrc(puck?.metadata?.placeholderImage, { ...placeholderSize(ratio, width), text: "Image" }, !!puck?.isEditing);
+    if (src) return <img src={src} alt={image?.alt || "Placeholder image"} data-pk-placeholder="" className={cn("bg-pk-muted", className)} loading="lazy" decoding="async" />;
     return <div className={cn("flex min-h-40 items-center justify-center bg-pk-muted text-sm text-pk-muted-fg", className)}>No image</div>;
   }
   const { Image } = injected(puck);
@@ -39,7 +41,7 @@ export const ImageBlock = defineComponent<ImageProps>({
   defaultProps: { image: null, aspect: "16/9", fit: "cover", radius: "lg", caption: "" },
   render: ({ image, aspect: a, fit: f, radius: r, caption, puck }) => (
     <figure data-pk="Image" className="w-full">
-      <Img puck={puck} image={image} className={cn("block h-auto w-full", aspect[a], a !== "auto" && "h-full", fit[f], radius[r])} />
+      <Img puck={puck} image={image} ratio={a} className={cn("block h-auto w-full", aspect[a], a !== "auto" && "h-full", fit[f], radius[r])} />
       {caption ? <figcaption className="mt-2 text-sm text-pk-muted-fg">{caption}</figcaption> : null}
     </figure>
   ),
@@ -67,7 +69,7 @@ export const Video = defineComponent<VideoProps>({
 
 type GLayout = "2" | "3" | "4";
 const cols: Record<GLayout, string> = { "2": "sm:grid-cols-2", "3": "sm:grid-cols-2 lg:grid-cols-3", "4": "sm:grid-cols-2 lg:grid-cols-4" };
-export interface GalleryProps { images: { image: ImageValue | null }[]; layout: GLayout; aspect: Aspect }
+export interface GalleryProps { images: { image: ImageValue | null }[]; layout: GLayout; aspect: Aspect; animation?: AnimationValue | null }
 export const Gallery = defineComponent<GalleryProps>({
   name: "Gallery",
   category: "media",
@@ -76,12 +78,15 @@ export const Gallery = defineComponent<GalleryProps>({
     images: { type: "array", arrayFields: { image: { type: "image" } as never }, defaultItemProps: { image: null }, getItemSummary: (it, i) => it?.image?.alt || `Image ${(i ?? 0) + 1}` },
     layout: { type: "radio", label: "Columns", options: opts<GLayout>(["2", "2"], ["3", "3"], ["4", "4"]) },
     aspect: { type: "select", options: aspectOptions },
+    animation: motionField({ stagger: true }),
   },
-  defaultProps: { images: [{ image: null }, { image: null }, { image: null }], layout: "3", aspect: "1/1" },
-  render: ({ images, layout, aspect: a, puck }) => (
-    <div data-pk="Gallery" className={cn("grid grid-cols-1 gap-4", cols[layout])}>
+  defaultProps: { images: [{ image: null }, { image: null }, { image: null }], layout: "3", aspect: "1/1", animation: { preset: "fade-up", trigger: "in-view", stagger: 60 } },
+  render: ({ images, layout, aspect: a, puck, animation }) => (
+    <div data-pk="Gallery" {...animationAttrs(animation, { stagger: true, interactions: false })} className={cn("grid grid-cols-1 gap-4", cols[layout])}>
       {images.map((it, i) => (
-        <Img key={i} puck={puck} image={it.image} className={cn("h-full w-full rounded-pk-md object-cover", aspect[a])} />
+        <div key={i} {...animationItemAttrs(i, animation)} {...interactionAttrs(animation)} className="min-w-0">
+          <Img puck={puck} image={it.image} ratio={a} width={800} className={cn("h-full w-full rounded-pk-md object-cover", aspect[a])} />
+        </div>
       ))}
     </div>
   ),

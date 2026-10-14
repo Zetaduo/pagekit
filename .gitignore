@@ -22,3 +22,5 @@ apps/example-next/.data/
 apps/example-next/.next/
 apps/example-next/*.tsbuildinfo
 .template-check/
+apps/example-vite-hono/.data/
+pagekit.generated.render.ts

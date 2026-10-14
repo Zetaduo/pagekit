@@ -1,19 +1,23 @@
 "use client";
+import { createUiStore, UiStateProvider, type UiStateOptions } from "./ui-state";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { migratePage, PAGEKIT_SCOPE_CLASS, type FieldTransport, type Pagekit, type PageEnvelope, type PageMeta, type Theme } from "@pagekitjs/core";
-import type { Transport } from "@pagekitjs/persistence";
-import { useMemo, useRef, type ComponentType, type ReactNode } from "react";
+import { migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type PlaceholderImageSetting, type Theme } from "@pagekitjs/core";
+import { mediaFromTransport, type Transport } from "@pagekitjs/persistence";
+import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
-import { EditorProvider, FieldTransportProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
+import { EditorProvider, FieldTransportProvider, PlaceholderImageProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
 import { withErrorBoundaries } from "./boundary";
+import { createMotionPreviewPlugin } from "./motion-preview";
 import { createCanvasStylesPlugin, type CanvasStylesOptions } from "./canvas-styles";
 import { createFieldTypesPlugin } from "./field-types";
+import { withSections } from "./sections";
 import { useControllerState, usePersistenceController } from "./persistence/hooks";
 import { PagekitPortalProvider } from "./portal";
 import { EditorLayout } from "./shell/EditorLayout";
+import type { ContextMenuBuilder } from "./context-menu/CanvasContextMenu";
 import { resolveStrings } from "./strings";
-import { BreakpointsProvider } from "@pagekitjs/fields";
+import { BreakpointsProvider, MediaSourcesProvider, type MediaSource } from "@pagekitjs/fields";
 import { SiteThemeProvider, useSiteThemeState } from "./theme/state";
 
 export const DEFAULT_VIEWPORTS: EditorViewport[] = [
@@ -47,7 +51,7 @@ export interface PageEditorProps {
   siteTheme?: Theme;
   /** Called on every theme edit (live), e.g. to persist it yourself. */
   onThemeChange?: (theme: Theme) => void;
-  /** Render metadata (e.g. host components injected into blocks). */
+  /** Render metadata (e.g. host components injected into blocks; `placeholderImage` also drives image field previews). */
   metadata?: Record<string, unknown>;
   /** Called with Puck data on every change (in addition to autosave). */
   onChange?: (data: Data) => void;
@@ -65,6 +69,25 @@ export interface PageEditorProps {
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
   iframe?: boolean;
   className?: string;
+  /** Media library for image fields (defaults to `transport.media`). Opens the media modal instead of a bare upload. */
+  media?: MediaAdapter;
+  /**
+   * Link providers for the link field picker (#36): categorised sources (posts, products…) with async search.
+   * A "pages" provider over `transport.listPages` is added first unless you pass one with id "pages".
+   */
+  linkProviders?: LinkProvider[];
+  /** Extra media modal tabs (stock photos, a DAM…). */
+  mediaSources?: MediaSource[];
+  /**
+   * Persisted UI state (open panels, tabs, collapsed categories). Stored per `uiState.id` (default "default")
+   * under `pagekit:ui:<id>` in localStorage; pass `storage` to swap the backend or `storage: null` to disable.
+   */
+  uiState?: UiStateOptions;
+  /**
+   * Canvas context menu (right-click, Shift+F10, Menu key on blocks and empty drop areas). Pass a function to
+   * add, remove or reorder entries (it receives the defaults), or `false` to turn the menu off.
+   */
+  contextMenu?: ContextMenuBuilder | false;
 }
 
 const EMPTY: Data = { root: { props: {} }, content: [] };
@@ -81,6 +104,10 @@ function Status({ children }: { children: ReactNode }) {
 export function PageEditor(props: PageEditorProps) {
   const { kit, transport, pageId, theme = "light", className } = props;
   const strings = useMemo(() => resolveStrings(props.dictionary), [props.dictionary]);
+  const uiOpts = props.uiState;
+  // Re-created only when the namespace or backend changes (initial/onChange are read once, at creation).
+  const uiStore = useMemo(() => createUiStore(uiOpts ?? {}), [uiOpts?.id, uiOpts?.storage]);
+  useEffect(() => () => uiStore.destroy(), [uiStore]);
   const site = useSiteThemeState({ transport, initial: props.siteTheme, onChange: props.onThemeChange });
   // Site breakpoints drive the editor viewports (tablet previews exactly at the md breakpoint).
   const md = site.theme.breakpoints.md;
@@ -109,6 +136,7 @@ export function PageEditor(props: PageEditorProps) {
     () => [
       createFieldTypesPlugin(kit.fields, { builtins: fieldUI === "pagekit", config: kit.editorConfig }),
       ...(fieldUI === "pagekit" && props.layout !== "puck" ? [createChromePlugin()] : []),
+      createMotionPreviewPlugin(),
       ...(props.canvasStyles ? [createCanvasStylesPlugin(props.canvasStyles)] : []),
       ...kit.plugins,
       ...(props.plugins ?? []),
@@ -117,12 +145,20 @@ export function PageEditor(props: PageEditorProps) {
     [kit, props.plugins, fieldUI, props.layout, props.canvasStyles?.syncHostStyles, props.canvasStyles?.stylesheets?.join("\n")],
   );
   const fieldTransport = useMemo<FieldTransport | undefined>(() => {
-    if (!transport) return undefined;
+    const extra = props.linkProviders ?? [];
+    if (!transport && !props.media && !extra.length) return undefined;
     const t: FieldTransport = {};
+    const pages = transport?.listPages && !extra.some((p) => p.id === "pages") ? [pagesLinkProvider(transport.listPages.bind(transport))] : [];
+    if (pages.length || extra.length) t.links = [...pages, ...extra];
+    if (!transport) return props.media ? { ...t, media: props.media } : t;
     if (transport.listPages) t.listPages = transport.listPages.bind(transport);
     if (transport.uploadAsset) t.uploadAsset = transport.uploadAsset.bind(transport);
+    // #23: image fields always use the media modal. An uploadAsset-only transport is wrapped into a
+    // session library (uploads + From link) so hosts on the deprecated API keep working unchanged.
+    const media = props.media ?? transport.media ?? (transport.uploadAsset ? mediaFromTransport(transport) : undefined);
+    if (media) t.media = media;
     return t;
-  }, [transport]);
+  }, [transport, props.media, props.linkProviders]);
   const onChangeRef = useRef(props.onChange);
   onChangeRef.current = props.onChange;
 
@@ -145,7 +181,7 @@ export function PageEditor(props: PageEditorProps) {
   // Placeholders for unknown block types in the data Puck mounts with (recomputed when the data is replaced).
   const mountData = controller ? state.data : (props.initialData ?? EMPTY);
   const config = useMemo(
-    () => withErrorBoundaries(mountData ? withMissingComponents(kit.editorConfig, mountData, props.missingComponent) : kit.editorConfig, props.onBlockError),
+    () => withSections(withErrorBoundaries(mountData ? withMissingComponents(kit.editorConfig, mountData, props.missingComponent) : kit.editorConfig, props.onBlockError)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [kit, state.dataVersion, props.initialData, props.missingComponent, mountData === null],
   );
@@ -180,15 +216,21 @@ export function PageEditor(props: PageEditorProps) {
   return (
     <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
-        <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI }}>
+        <UiStateProvider store={uiStore}>
+        <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI, contextMenu: props.contextMenu }}>
           <SiteThemeProvider value={site}>
             <BreakpointsProvider value={site.theme.breakpoints}>
               <FieldTransportProvider value={fieldTransport}>
-                <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
+                <PlaceholderImageProvider value={props.metadata?.placeholderImage as PlaceholderImageSetting | undefined}>
+                <MediaSourcesProvider sources={props.mediaSources}>
+                  <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
+                </MediaSourcesProvider>
+                </PlaceholderImageProvider>
               </FieldTransportProvider>
             </BreakpointsProvider>
           </SiteThemeProvider>
         </EditorProvider>
+        </UiStateProvider>
       </PagekitPortalProvider>
     </div>
   );

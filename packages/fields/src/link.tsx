@@ -1,6 +1,6 @@
 "use client";
-import { defineField, isSafeHref, linkProps, type FieldRenderProps, type LinkValue } from "@pagekitjs/core";
-import { useEffect, useId, useRef, useState } from "react";
+import { defineField, isSafeHref, linkProps, pagePath, pagesLinkProvider, type FieldRenderProps, type LinkItem, type LinkProvider, type LinkValue } from "@pagekitjs/core";
+import { lazy, Suspense, useId, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { cx, helperClass, iconButtonClass, inputClass, PillToggle, Popover } from "./ui";
 
@@ -10,54 +10,38 @@ export interface LinkOptions {
   pages?: { title: string; path: string }[];
   /** Show the anchor / rel / title section (default true). */
   advanced?: boolean;
+  /** Link provider ids offered by the picker, in order (default: all the editor's providers). */
+  providers?: string[];
 }
 const REL = ["nofollow", "sponsored", "ugc"] as const;
 
 const SAFE = /^(https?:|mailto:|tel:|\/|#)/i;
 
-/** Page path for a slug: "home" → "/home", "/a/b" stays; the slug "" or "/" maps to "/". */
-export const pagePath = (slug: string) => `/${slug.replace(/^\/+/, "")}`;
+export { pagePath };
 
-function PagePicker({ list, onPick, container, label }: {
-  list: NonNullable<NonNullable<FieldRenderProps["ctx"]["transport"]>["listPages"]>;
-  onPick: (path: string) => void;
+const LinkPickerPanel = lazy(() => import("./link-picker"));
+
+/** The link picker trigger + popover; the body is a lazy chunk (size budget). */
+function LinkPicker({ providers, initial, onPick, container, label }: {
+  providers: readonly LinkProvider[];
+  initial: string | undefined;
+  onPick: (item: LinkItem) => void;
   container: HTMLElement | null;
   label: string;
 }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const [pages, setPages] = useState<Array<{ id: string; title: string; slug: string }> | null>(null);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    const t = setTimeout(() => {
-      list(q ? { search: q } : undefined).then((p) => live && (setPages(p), setError(false)), () => live && setError(true));
-    }, q ? 200 : 0);
-    return () => { live = false; clearTimeout(t); };
-  }, [open, q, list]);
   return (
     <>
-      <button ref={anchor} type="button" aria-label={`${label}: choose page`} aria-expanded={open} className={iconButtonClass} onClick={() => setOpen((o) => !o)}>
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 1.75h5.5L12.25 4.5v9.75H4z" /><path d="M9.25 1.75V4.75h3" /></svg>
+      <button ref={anchor} type="button" aria-label={`${label}: choose link`} aria-haspopup="dialog" aria-expanded={open} data-pk-link-open="" className={iconButtonClass} onClick={() => setOpen((o) => !o)}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M2.75 4h10.5M2.75 8h10.5M2.75 12h6.5" /></svg>
       </button>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} container={container} label={`${label} pages`}>
-        <input autoFocus aria-label="Search pages" className={inputClass} placeholder="Search pages" value={q} onChange={(e) => setQ(e.currentTarget.value)} />
-        <ul role="listbox" aria-label="Pages" className="mt-2 max-h-56 overflow-y-auto">
-          {(pages ?? []).map((p) => (
-            <li key={p.id}>
-              <button type="button" role="option" aria-selected={false} onClick={() => { onPick(pagePath(p.slug)); setOpen(false); }}
-                className="flex w-full flex-col items-start rounded-ui-sm px-2 py-1.5 text-left hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">
-                <span className="text-ui-body text-ui-text">{p.title || p.slug}</span>
-                <span className="font-ui-mono text-ui-helper text-ui-tertiary">{pagePath(p.slug)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {pages === null && !error ? <p className={cx(helperClass, "mt-2")}>Loading…</p> : null}
-        {pages?.length === 0 ? <p className={cx(helperClass, "mt-2")}>No pages found</p> : null}
-        {error ? <p role="alert" className="mt-2 text-ui-helper text-ui-danger">Couldn’t load pages</p> : null}
+      <Popover open={open} onClose={() => setOpen(false)} anchor={anchor} container={container} label={`${label}: link sources`} width={300}>
+        {open ? (
+          <Suspense fallback={<p className={helperClass}>Loading…</p>}>
+            <LinkPickerPanel providers={providers} initial={initial} onPick={(i) => { onPick(i); setOpen(false); }} />
+          </Suspense>
+        ) : null}
       </Popover>
     </>
   );
@@ -65,12 +49,17 @@ function PagePicker({ list, onPick, container, label }: {
 
 export function LinkInput({ field, name, value, onChange, readOnly, ctx }: FieldRenderProps<LinkValue | null, LinkOptions>) {
   const id = useId();
-  const list = ctx.transport?.listPages;
+  const listPages = ctx.transport?.listPages;
+  const allProviders = ctx.transport?.links;
+  const providers = useMemo(() => {
+    const all = allProviders?.length ? allProviders : listPages ? [pagesLinkProvider(listPages)] : [];
+    return field.providers ? field.providers.map((pid) => all.find((p) => p.id === pid)).filter((p): p is LinkProvider => !!p) : all;
+  }, [allProviders, listPages, field.providers]);
   const v = value ?? { href: "" };
   const [more, setMore] = useState(!!(value?.anchor || value?.rel || value?.title));
   const set = (patch: Partial<LinkValue>) => {
     const next: LinkValue = { ...v, ...patch };
-    for (const k of ["anchor", "rel", "title"] as const) if (!next[k]) delete next[k];
+    for (const k of ["anchor", "rel", "title", "ref"] as const) if (!next[k]) delete next[k];
     onChange(next.href || next.anchor ? next : null);
   };
   const rels = new Set((v.rel ?? "").split(/\s+/).filter(Boolean));
@@ -88,10 +77,16 @@ export function LinkInput({ field, name, value, onChange, readOnly, ctx }: Field
         placeholder="https://… or /page"
         value={v.href}
         readOnly={readOnly}
-        onChange={(e) => set({ href: e.currentTarget.value.trim() })}
+        onChange={(e) => set({ href: e.currentTarget.value.trim(), ref: undefined })}
       />
-      {list && !readOnly ? <PagePicker list={list} container={ctx.portalContainer} label={field.label ?? name} onPick={(href) => set({ href })} /> : null}
+      {providers.length && !readOnly ? <LinkPicker providers={providers} initial={v.ref?.provider} container={ctx.portalContainer} label={field.label ?? name} onPick={(i) => set({ href: i.href, ref: i.ref })} /> : null}
       </div>
+      {v.ref ? (
+        <div className="flex items-center justify-between gap-2" data-pk-link-ref={v.ref.provider}>
+          <span className={cx(helperClass, "truncate")}>Linked to {providers.find((p) => p.id === v.ref?.provider)?.label ?? v.ref.provider}</span>
+          {!readOnly ? <button type="button" onClick={() => set({ ref: undefined })} aria-label={`${field.label ?? name}: unlink from ${v.ref.provider}`} className="text-ui-helper font-medium text-ui-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">Unlink</button> : null}
+        </div>
+      ) : null}
       {field.pages?.length ? (
         <datalist id={`${id}-pages`}>{field.pages.map((p) => <option key={p.path} value={p.path}>{p.title}</option>)}</datalist>
       ) : null}
@@ -137,13 +132,14 @@ export const linkValue = z.object({
   anchor: z.string().regex(/^[\w-]+$/).optional(),
   rel: z.string().regex(/^[a-z ]*$/).optional(),
   title: z.string().max(200).optional(),
+  ref: z.object({ provider: z.string().min(1), id: z.string().min(1) }).optional(),
 }).nullable();
 
 export const linkField = defineField<LinkValue | null, LinkOptions>({
   type: "link",
   label: "Link",
   defaultValue: null,
-  options: z.object({ pages: z.array(z.object({ title: z.string(), path: z.string() })).optional(), advanced: z.boolean().optional() }),
+  options: z.object({ pages: z.array(z.object({ title: z.string(), path: z.string() })).optional(), advanced: z.boolean().optional(), providers: z.array(z.string()).optional() }),
   value: linkValue,
   render: LinkInput,
 });

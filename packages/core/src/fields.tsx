@@ -1,5 +1,7 @@
 import type { FieldTransformFn, UiState } from "@puckeditor/core";
 import type { ComponentType, ReactElement } from "react";
+import type { LinkProvider } from "./links";
+import type { MediaAdapter } from "./media";
 import { parseStandard, type StandardSchemaV1 } from "./standard";
 
 /** Props every pagekit field UI receives (same in native and fallback mode). */
@@ -22,11 +24,18 @@ export interface FieldContext {
    * @pagekitjs/persistence). Absent outside `<PageEditor transport>`: fields hide upload / page-picker UI.
    */
   transport?: FieldTransport;
+  /** The editor's `metadata.placeholderImage` (see `placeholderImageSrc`): image previews with no value use it. */
+  placeholderImage?: import("./values").PlaceholderImageSetting;
 }
 
 export interface FieldTransport {
   listPages?(q?: { search?: string }): Promise<Array<{ id: string; title: string; slug: string }>>;
+  /** @deprecated since 0.2.0: provide `media` (a MediaAdapter). The editor wraps `uploadAsset` into one for you. */
   uploadAsset?(file: File): Promise<{ src: string; width?: number; height?: number; alt?: string }>;
+  /** Media library (#21/#22). When present, image fields open the media modal. */
+  media?: MediaAdapter;
+  /** Link providers (#36) for the link field's picker; the editor adds "pages" over `listPages`. */
+  links?: LinkProvider[];
 }
 
 /** Field definition contract (roadmap §8.2). */
@@ -40,6 +49,11 @@ export interface PagekitFieldDef<V = unknown, O = Record<string, unknown>> {
   /** Validates saved values (server side, AI schema). */
   value?: StandardSchemaV1<unknown, V>;
   render: ComponentType<FieldRenderProps<V, O>>;
+  /**
+   * Inspector row layout (fields v2): "inline" puts the label left of a compact control (colour, icon, date);
+   * "stacked" (default) puts it above (composite editors). A field's `metadata.pagekit.layout` overrides it.
+   */
+  layout?: "inline" | "stacked";
   /** Editor-only canvas transform (Puck `fieldTransforms[type]`). */
   canvasTransform?: FieldTransformFn<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Optional render-time normalisation, applied by `resolvePage`. */

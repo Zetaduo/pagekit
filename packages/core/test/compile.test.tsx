@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { compileManifest, composeResolveFields, matchesCondition } from "../src/compile";
+import { ComponentManifest } from "../src/manifest";
 import { createFieldRegistry, defineField } from "../src/fields";
 
 const Hero = (p: { title: string }) => <h1>{p.title}</h1>;
@@ -43,6 +44,17 @@ describe("compileManifest (YAML → Puck ComponentConfig)", () => {
   it("carries pagekit metadata", () => {
     expect(c).toMatchObject({ name: "Hero", label: "Hero banner", category: "marketing", icon: "sparkles", version: 2, keywords: ["banner"] });
     expect(c.migrations[2]).toBe(hooks.migrations[2]);
+  });
+
+  it("carries fields v2 inspector metadata (section, layout, width) and option icons", () => {
+    const parsed = ComponentManifest.parse({ name: "Probe", fields: {
+      gap: { type: "number", section: "Layout", layout: "inline", width: "half" },
+      align: { type: "radio", options: [{ label: "Left", value: "left", icon: "align-left" }] },
+    } });
+    const out = compileManifest(parsed, Hero, {}, ctx) as unknown as Record<string, any>;
+    expect(out.fields.gap).toEqual({ type: "number", label: "Gap", metadata: { pagekit: { section: "Layout", layout: "inline", width: "half" } } });
+    expect(out.fields.align.options[0]).toEqual({ label: "Left", value: "left", icon: "align-left" });
+    expect(() => ComponentManifest.parse({ fields: { x: { type: "text", width: "third" } } })).toThrow();
   });
 
   it("collects top-level defaults", () => {

@@ -61,5 +61,6 @@ export const dateField = defineField<string, DateOptions>({
   defaultValue: "",
   options: z.object({ time: z.boolean().optional(), min: z.string().optional(), max: z.string().optional(), locale: z.string().optional() }),
   value: z.string().regex(DATE).or(z.string().regex(DATETIME)).or(z.literal("")),
+  layout: "inline",
   render: DateInput,
 });

@@ -1,1 +1,1 @@
-{ "extends": "@pagekitjs/tsconfig/node.json", "compilerOptions": { "noEmit": true }, "include": ["*.ts", "test"] }
+{ "extends": "@pagekitjs/tsconfig/node.json", "compilerOptions": { "noEmit": true, "declaration": false, "declarationMap": false, "sourceMap": false }, "include": ["*.mts", "*.ts", "scripts/**/*.ts", "src/**/*.ts", "test/**/*.ts"] }

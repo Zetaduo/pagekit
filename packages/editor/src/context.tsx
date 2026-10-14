@@ -1,9 +1,10 @@
 "use client";
 import type { Transport } from "@pagekitjs/persistence";
-import type { FieldTransport, Pagekit } from "@pagekitjs/core";
+import type { FieldTransport, Pagekit, PlaceholderImageSetting } from "@pagekitjs/core";
 import { createContext, useContext, type ReactNode } from "react";
 import type { PersistenceController } from "./persistence/controller";
 import type { EditorStrings } from "./strings";
+import type { ContextMenuBuilder } from "./context-menu/CanvasContextMenu";
 
 export interface EditorViewport {
   width: number | "100%";
@@ -41,6 +42,8 @@ export interface EditorContextValue {
   onExit?: (() => void) | undefined;
   theme: "light" | "dark";
   fieldUI: "pagekit" | "puck";
+  /** Canvas context menu customisation; `false` turns the menu off. */
+  contextMenu?: ContextMenuBuilder | false | undefined;
 }
 
 const EditorContext = createContext<EditorContextValue | null>(null);
@@ -59,3 +62,8 @@ export const useEditorTheme = (): "light" | "dark" => useContext(EditorContext)?
 const FieldTransportContext = createContext<FieldTransport | undefined>(undefined);
 export const FieldTransportProvider = FieldTransportContext.Provider;
 export const useFieldTransport = () => useContext(FieldTransportContext);
+
+/** `metadata.placeholderImage` handed to field UIs (`ctx.placeholderImage`). */
+const PlaceholderImageContext = createContext<PlaceholderImageSetting | undefined>(undefined);
+export const PlaceholderImageProvider = PlaceholderImageContext.Provider;
+export const usePlaceholderImage = () => useContext(PlaceholderImageContext);

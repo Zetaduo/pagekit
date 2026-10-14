@@ -35,3 +35,17 @@ export { ThemePanel } from "./theme/ThemePanel";
 export { useSiteTheme, type SiteThemeState, type ThemeSaveStatus } from "./theme/state";
 export { createCanvasStylesPlugin, isEditorStylesheet, type CanvasStylesOptions } from "./canvas-styles";
 export { BlockErrorBoundary, withErrorBoundaries } from "./boundary";
+export {
+  createUiStore,
+  UiStateProvider,
+  useUiState,
+  useUiStore,
+  uiStorageKey,
+  UI_STATE_VERSION,
+  type UiStore,
+  type UiStorage,
+  type UiStateOptions,
+} from "./ui-state";
+export { withSections, inferSection, sectionOf, SECTION_ORDER, type FieldSectionInfo } from "./sections";
+export { CanvasContextMenu, BLOCK_MENU_EVENT, type ContextMenuBuilder, type ContextMenuContext } from "./context-menu/CanvasContextMenu";
+export { ContextMenu, pointAnchor, type ContextMenuItem, type ContextMenuEntry } from "./context-menu/ContextMenu";

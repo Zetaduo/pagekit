@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Example host (not published): Vite SPA editor + Hono server with a Drizzle/SQLite (libSQL) Storage, SSR public pages and disk uploads. All server code here is HOST code.",
   "scripts": {
-    "dev": "bun --hot server/index.ts & vite",
+    "dev": "bun --hot server/index.ts && vite",
     "build": "vite build",
     "start": "bun server/index.ts",
     "typecheck": "tsc --noEmit",

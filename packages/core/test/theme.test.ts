@@ -31,3 +31,16 @@ describe("theme model", () => {
     expect(themeToTailwind(DEFAULT_THEME)).toContain("--breakpoint-pk-md: 768px;");
   });
 });
+
+describe("motion tokens (#28)", () => {
+  it("defaults for older documents, emitted as --pagekit-duration-* / --pagekit-ease-*, validated", async () => {
+    const { parseTheme, themeVars, DEFAULT_THEME } = await import("../src/theme");
+    const { motion: _m, ...old } = DEFAULT_THEME;
+    const t = parseTheme(old);
+    expect(t.motion.durations.slow).toBe(600);
+    const v = themeVars({ ...t, motion: { ...t.motion, durations: { fast: 100, base: 250, slow: 900 } } });
+    expect(v["--pagekit-duration-slow"]).toBe("900ms");
+    expect(v["--pagekit-ease-out"]).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
+    expect(() => parseTheme({ ...t, motion: { ...t.motion, easings: { ...t.motion.easings, out: "red;}" } } })).toThrow(/cubic-bezier/);
+  });
+});

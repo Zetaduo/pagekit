@@ -1,0 +1,120 @@
+/* Motion runtime (#27). CSS-first: entrance keyframes, native scroll-driven triggers (`animation-timeline: view()`)
+   and hover/tap micro-interactions. Everything moves only under `prefers-reduced-motion: no-preference`; without
+   support the element simply renders in its final state (no content hidden without JS).
+   Keyframes define only the `from` frame, so the end state is always the element's own style.
+   NEVER write .pagekit__root here. */
+[data-pk-anim="fade-in"] { --pk-anim-kf: pk-fade-in; }
+[data-pk-anim="fade-up"] { --pk-anim-kf: pk-fade-up; }
+[data-pk-anim="fade-down"] { --pk-anim-kf: pk-fade-down; }
+[data-pk-anim="zoom-in"] { --pk-anim-kf: pk-zoom-in; }
+[data-pk-anim="slide-left"] { --pk-anim-kf: pk-slide-left; }
+[data-pk-anim="slide-right"] { --pk-anim-kf: pk-slide-right; }
+[data-pk-anim="blur-in"] { --pk-anim-kf: pk-blur-in; }
+
+@keyframes pk-fade-in { from { opacity: 0; } }
+@keyframes pk-fade-up { from { opacity: 0; transform: translateY(var(--pk-anim-distance, 24px)); } }
+@keyframes pk-fade-down { from { opacity: 0; transform: translateY(calc(var(--pk-anim-distance, 24px) * -1)); } }
+@keyframes pk-zoom-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes pk-slide-left { from { opacity: 0; transform: translateX(calc(var(--pk-anim-distance, 24px) * 2)); } }
+@keyframes pk-slide-right { from { opacity: 0; transform: translateX(calc(var(--pk-anim-distance, 24px) * -2)); } }
+@keyframes pk-blur-in { from { opacity: 0; filter: blur(12px); } }
+@keyframes pk-parallax {
+  from { translate: 0 calc(var(--pk-parallax, 0) * -80px); }
+  to { translate: 0 calc(var(--pk-parallax, 0) * 80px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-pk-anim]:not([data-pk-stagger]), [data-pk-stagger] [data-pk-anim-item]) {
+    animation-duration: var(--pk-anim-dur, var(--pagekit-duration-slow, 600ms));
+    animation-timing-function: var(--pk-anim-ease, var(--pagekit-ease-out, cubic-bezier(0.16, 1, 0.3, 1)));
+    animation-delay: calc(var(--pk-anim-delay, 0ms) + var(--pk-anim-i, 0) * var(--pk-anim-stagger, 0ms));
+    animation-fill-mode: both;
+  }
+  :is([data-pk-trigger="load"]:not([data-pk-stagger]), [data-pk-trigger="load"] [data-pk-anim-item]) {
+    animation-name: var(--pk-anim-kf);
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Entry ranges always complete, even for the last block on the page (its bottom can reach the viewport's). */
+    :is([data-pk-trigger="in-view"]:not([data-pk-stagger]), [data-pk-trigger="in-view"] [data-pk-anim-item]) {
+      animation-name: var(--pk-anim-kf);
+      animation-duration: auto;
+      animation-delay: 0s;
+      animation-timeline: view();
+      animation-range: entry calc(var(--pk-anim-i, 0) * 4%) entry calc(60% + var(--pk-anim-i, 0) * 4%);
+    }
+    :is([data-pk-trigger="scroll"]:not([data-pk-stagger]), [data-pk-trigger="scroll"] [data-pk-anim-item]) {
+      animation-name: var(--pk-anim-kf);
+      animation-duration: auto;
+      animation-delay: 0s;
+      animation-timing-function: linear;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    [data-pk-parallax] {
+      animation: pk-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+
+  @supports not (animation-timeline: view()) {
+    /* Fallback island (lazy, only in browsers without scroll timelines): marks elements pending, then seen. */
+    :is([data-pk-trigger="in-view"], [data-pk-trigger="scroll"])[data-pk-pending] { opacity: 0; }
+    :is([data-pk-trigger="in-view"], [data-pk-trigger="scroll"])[data-pk-seen]:not([data-pk-stagger]),
+    :is([data-pk-trigger="in-view"], [data-pk-trigger="scroll"])[data-pk-seen] [data-pk-anim-item] {
+      animation-name: var(--pk-anim-kf);
+    }
+  }
+
+  :is([data-pk-hover], [data-pk-tap]):not([data-pk-spring-ready]) {
+    transition-property: translate, scale, rotate, box-shadow;
+    transition-duration: var(--pagekit-duration-fast, 200ms);
+    transition-timing-function: var(--pagekit-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+  [data-pk-hover="lift"]:not([data-pk-spring-ready]):hover { translate: 0 -4px; }
+  [data-pk-hover="grow"]:not([data-pk-spring-ready]):hover { scale: 1.03; }
+  [data-pk-hover="tilt"]:not([data-pk-spring-ready]):hover { rotate: -1deg; scale: 1.02; }
+  [data-pk-tap="press"]:not([data-pk-spring-ready]):active { scale: 0.97; }
+  [data-pk-tap="shrink"]:not([data-pk-spring-ready]):active { scale: 0.92; }
+}
+
+/* Non-moving parts of the micro-interactions apply under reduced motion too. */
+[data-pk-hover="lift"]:hover { box-shadow: var(--pagekit-shadow-lg); }
+[data-pk-hover="glow"] { transition: box-shadow var(--pagekit-duration-fast, 200ms) ease-out; }
+[data-pk-hover="glow"]:hover {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pagekit-color-primary) 35%, transparent), 0 12px 32px -10px color-mix(in oklab, var(--pagekit-color-primary) 55%, transparent);
+}
+
+/* ---- #28: block motion ---- */
+/* Logo marquee: a duplicated, inert track scrolls by half its width. */
+[data-pk-marquee] { mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); }
+@keyframes pk-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-pk-marquee-track] { animation: pk-marquee var(--pk-marquee-dur, 32s) linear infinite; }
+  [data-pk-marquee]:hover [data-pk-marquee-track],
+  [data-pk-marquee]:focus-within [data-pk-marquee-track] { animation-play-state: paused; }
+}
+/* Reduced motion: the track wraps and the copy is hidden (motion-reduce: utilities in the block). */
+@media (prefers-reduced-motion: reduce) {
+  [data-pk-marquee] { mask-image: none; }
+}
+
+/* Accordion / FAQ height transitions (native <details>, where `interpolate-size` is supported). */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-pk-disclosures] { interpolate-size: allow-keywords; }
+    [data-pk-disclosures] details::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height var(--pagekit-duration-base, 300ms) var(--pagekit-ease-standard, ease), content-visibility var(--pagekit-duration-base, 300ms) allow-discrete;
+    }
+    [data-pk-disclosures] details[open]::details-content { height: auto; }
+  }
+}
+
+/* Tabs: the newly shown panel fades in. */
+@keyframes pk-panel-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-pk="Tabs"] [role="tabpanel"]:not([hidden]) { animation: pk-panel-in var(--pagekit-duration-base, 300ms) var(--pagekit-ease-out, ease-out); }
+}

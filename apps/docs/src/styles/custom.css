@@ -1,0 +1,9 @@
+/* Starlight look-and-feel tweaks. Colors come from @catppuccin/starlight; only
+   add structural overrides here so a flavor/accent change stays one line in
+   astro.config.mts. */
+
+/* Keep prose readable on wide viewports without fighting Starlight layout. */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}

@@ -1,28 +1,15 @@
 // Release: bun pm pack (rewrites workspace:/catalog: ranges) → npm publish <tarball>.
 // Run AFTER `changeset version && bun install` (bun run version-packages) so bun.lock carries the new versions.
 // In GitHub Actions, npm trusted publishing (OIDC) authenticates and adds provenance automatically: no NPM_TOKEN.
-// Manual publishes (local terminal): the script prompts for an npm 2FA code before each package, since codes expire after ~30s.
-//   Re-run after a failure; already-published packages are skipped. NPM_OTP=<code> still works and skips the prompt (non-interactive use).
+// Manual publishes (local terminal): npm's own output is shown and stdin is passed through, so with passkey/security-key 2FA npm
+//   prints an "Authenticate your account at: <url>" link (press ENTER to open it) and you approve with your passkey in the browser.
+//   Re-run after a failure; already-published packages are skipped. NPM_OTP=<code> (authenticator-app users) skips the browser flow.
 //   --dry-run   pack + `npm publish --dry-run` (verifies tarballs, versions, tags; uploads nothing)
 import { $, Glob } from "bun";
 import { mkdir, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { createInterface } from "node:readline/promises";
 
 const dry = process.argv.includes("--dry-run");
-
-// Prompts for an npm 2FA code. Skipped in CI (OIDC needs none) and when there's no terminal to type into.
-async function promptOtp(label: string): Promise<string | undefined> {
-  if (process.env.GITHUB_ACTIONS || process.env.CI || !process.stdin.isTTY) return undefined;
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    const code = (await rl.question(`npm one-time code for ${label} (Enter to skip): `)).trim();
-    if (code && !/^\d{6,8}$/.test(code)) throw new Error(`"${code}" doesn't look like a 2FA code (expected 6 digits)`);
-    return code || undefined;
-  } finally {
-    rl.close();
-  }
-}
 
 const out = ".release";
 await rm(out, { recursive: true, force: true });
@@ -45,10 +32,16 @@ for await (const manifest of new Glob("packages/*/package.json").scan()) {
   const packed = await $`tar -xzOf ${tgz} package/package.json`.text();
   if (/"(workspace|catalog):/.test(packed)) throw new Error(`${pkg.name}: packed package.json still has workspace:/catalog: ranges`);
   const tag = String(pkg.version).includes("-") ? (String(pkg.version).split("-")[1]!.split(".")[0] ?? "next") : "latest";
-  // Manual publish from a terminal: ask for a fresh code per package (codes expire after ~30s, so one code can't cover them all).
-  const otp = dry ? undefined : (process.env.NPM_OTP || (await promptOtp(`${pkg.name}@${pkg.version}`)));
+  const otp = dry ? undefined : process.env.NPM_OTP;
   const args = [tgz, "--access", "public", "--tag", tag, ...(dry ? ["--dry-run"] : []), ...(process.env.GITHUB_ACTIONS && !dry ? ["--provenance"] : []), ...(otp ? [`--otp=${otp}`] : [])];
-  await $`npm publish ${args}`.quiet();
+  // Interactive manual publish: inherit stdio so npm can show the passkey auth link and read ENTER. Otherwise stay quiet (CI, dry run, OTP env).
+  const interactive = !dry && !otp && !process.env.GITHUB_ACTIONS && !process.env.CI && process.stdin.isTTY;
+  if (interactive) {
+    const proc = Bun.spawn(["npm", "publish", ...args], { stdio: ["inherit", "inherit", "inherit"] });
+    if ((await proc.exited) !== 0) throw new Error(`${pkg.name}@${pkg.version}: npm publish failed`);
+  } else {
+    await $`npm publish ${args}`.quiet();
+  }
   results.push(`${dry ? "dry " : "pub "}  ${pkg.name}@${pkg.version} --tag ${tag}`);
 }
 console.log(results.sort().join("\n"));

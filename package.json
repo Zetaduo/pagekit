@@ -55,7 +55,8 @@
     "check:contrast": "bun tooling/scripts/check-contrast.ts",
     "check:codegen": "cd apps/playground && node ../../packages/cli/dist/bin.js validate && bun ../../packages/cli/dist/bin.js generate --check",
     "check:template": "bun tooling/scripts/check-template.ts",
-    "check:size": "bun tooling/scripts/check-size.ts"
+    "check:size": "bun tooling/scripts/check-size.ts",
+    "release:pack": "turbo run build --filter=\"./packages/*\" && bun tooling/scripts/release.ts --pack-only"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

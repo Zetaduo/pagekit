@@ -3,6 +3,17 @@
 The pipeline lives in `.github/workflows/release.yml` and **currently publishes nothing**: the publish step is
 `release:dry`. CI also runs the dry run on every PR.
 
+## GitHub Release tarballs (until npm is available)
+`.github/workflows/release-tarballs.yml` attaches every public package as a `.tgz` to a GitHub Release. It runs on a
+pushed `v*` tag, or manually (Actions → Release tarballs → Run workflow; `tag` defaults to `v<version of @pagekitjs/kit>`).
+It runs `bun run release:pack` (build + `release.ts --pack-only`: `bun pm pack` into `.release/` with the
+`workspace:`/`catalog:` guard, no npm calls), writes notes with `tooling/scripts/release-notes.ts`, then creates the
+release (or edits it) and uploads with `gh release upload --clobber`. To do it locally:
+`bun run release:pack && bun tooling/scripts/release-notes.ts v0.1.0 > .release/NOTES.md`, then the same `gh` commands.
+
+The packed manifests depend on each other with plain ranges (`"@pagekitjs/core": "^0.1.0"`), which the registry can't
+resolve yet, so users must install every needed `@pagekitjs/*` tarball together (npm: one `npm i <urls…>`, or
+`overrides` with `$` references on npm 11; bun/pnpm: `overrides` with the URLs). The generated notes carry the recipes.
 ## Branches
 `main` carries 0.1.0 (versioned, not yet published). Only release fixes for 0.1.0 land on `main`; all other work goes to the `v0.2.0` integration branch. After 0.1.0 is published, merge `v0.2.0` into `main` (merge commit) and the next release follows the normal flow below.
 

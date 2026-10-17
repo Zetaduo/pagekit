@@ -1,0 +1,5 @@
+{
+  // Typechecked by `bun run typecheck`. The other scripts import packages' built dist/ and are checked when run.
+  "extends": "./tsconfig.json",
+  "include": ["release.ts", "release-plan.ts", "test/*.ts"]
+}

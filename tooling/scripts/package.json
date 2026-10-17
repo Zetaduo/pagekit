@@ -1,1 +1,13 @@
-{ "name": "@pagekitjs/scripts", "version": "0.0.0", "private": true, "type": "module" }
+{
+  "name": "@pagekitjs/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.release.json"
+  },
+  "devDependencies": {
+    "vitest": "catalog:testing"
+  }
+}

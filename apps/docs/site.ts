@@ -67,7 +67,7 @@ export const SECTIONS: Section[] = [
     title: "Project",
     pages: [
       { src: "docs/security.md", slug: "security", title: "Security", description: "Security review of the render path, editor, persistence handler and assets." },
-      { src: "RELEASING.md", slug: "releasing", title: "Releasing", description: "Release pipeline: changesets, dry-run publishing and versioning." },
+      { src: "RELEASING.md", slug: "releasing", title: "Releasing", description: "Release pipeline: changesets, npm trusted publishing from GitHub Actions, GitHub Releases." },
       { src: "docs/design/DESIGN.md", slug: "design", title: "Design system", description: "Editor design spec: tokens, layout, inspector anatomy and controls." },
       { src: "docs/roadmap.md", slug: "roadmap", title: "Roadmap", description: "Roadmap to a standalone, npm-installable page builder on Puck." },
     ],

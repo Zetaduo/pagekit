@@ -1,27 +1,39 @@
 name: Release
-# Changesets flow: pending changesets → "Version Packages" PR (changeset version && bun install, so bun.lock gets the
-# new versions). When that PR merges, the publish step packs every public package (bun pm pack rewrites
-# workspace:/catalog: ranges) and publishes the tarballs with npm. Auth is npm trusted publishing (OIDC), no
-# NPM_TOKEN, and provenance attestations are added automatically.
+# Changesets + npm trusted publishing. See RELEASING.md for the one-time npm/GitHub setup.
 #
-# DRY RUN ONLY for now: the publish step runs `release:dry`. To go live, after the npm setup in RELEASING.md,
-# change `publish: bun run release:dry` to `publish: bun run release`.
+# push to main
+#   1. version: changesets/action opens or updates the "Version Packages" PR while changesets are pending
+#      (`changeset version && bun install`, so bun.lock carries the new versions). It never publishes.
+#   2. publish (only when no changesets are pending AND some public package version isn't on npm yet, i.e. right
+#      after the Version Packages PR merged): build → `bun pm pack` per package (rewrites workspace:/catalog:) →
+#      `npm publish <tgz>` with OIDC trusted publishing (no NPM_TOKEN) and provenance → `changeset tag` → push tags.
+#      Runs in the `npm` environment, which the npm trusted publisher is bound to.
+#   3. github-release: the GitHub Release v<@pagekitjs/kit version> with CHANGELOG notes and every tarball attached
+#      (release-tarballs.yml).
+# workflow_dispatch: dry run only (pack + `npm publish --dry-run` + release notes preview as an artifact). It publishes,
+#   tags and opens nothing. To retry a failed publish, re-run the failed jobs of the push run instead.
 on:
   push:
     branches: [main]
   workflow_dispatch: {}
 
-concurrency: release-${{ github.ref }}
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false # never cancel a publish half-way
 
 permissions:
-  contents: write # version commits + tags
-  pull-requests: write # the Version Packages PR
-  id-token: write # npm trusted publishing (OIDC) + provenance
+  contents: read
 
 jobs:
-  release:
+  version:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: npm # the environment name the npm trusted publisher is bound to
+    permissions:
+      contents: write # the Version Packages branch
+      pull-requests: write # the Version Packages PR
+    outputs:
+      pending: ${{ steps.changesets.outputs.hasChangesets }}
+      unpublished: ${{ steps.check.outputs.unpublished }}
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -30,17 +42,121 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm >= 11.5.1.
-      - run: npm install -g npm@latest
       - run: bun install --frozen-lockfile
-      - run: bun run build
-      - uses: changesets/action@v1
+      - id: changesets
+        uses: changesets/action@v1
         with:
           version: bun run version-packages
-          publish: bun run release
           commit: "chore: version packages"
-          title: "chore: version packages"
+          title: "Version Packages"
           createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Which public package versions aren't on npm yet (empty → nothing to publish; plain pushes stay no-ops).
+      - id: check
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: bun tooling/scripts/release.ts --check
+
+  publish:
+    needs: version
+    if: needs.version.outputs.pending == 'false' && needs.version.outputs.unpublished != ''
+    runs-on: ubuntu-latest
+    environment: npm # must match the "Environment" of every package's trusted publisher on npmjs.com
+    permissions:
+      contents: write # push the release tags
+      id-token: write # npm trusted publishing (OIDC) + provenance
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+      tag: ${{ steps.tags.outputs.tag }}
+    env:
+      # npm can't generate provenance for a private repository and rejects --provenance there; publish without it until
+      # the repository is public (trusted publishing itself works either way).
+      NPM_CONFIG_PROVENANCE: ${{ github.event.repository.private && 'false' || 'true' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # changeset tag needs the existing tags
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22 # trusted publishing needs Node >= 22.14
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm >= 11.5.1 (Node 22 ships npm 10).
+      - run: npm install -g npm@11
+      - name: Check npm/Node versions for trusted publishing
+        run: |
+          node -e '
+            const v = (s) => s.replace(/^v/, "").split(".").map(Number);
+            const ge = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return true; };
+            const npm = process.argv[1], node = process.version;
+            console.log(`npm ${npm}, node ${node}`);
+            if (!ge(v(npm), [11, 5, 1])) throw new Error(`npm ${npm} < 11.5.1`);
+            if (!ge(v(node), [22, 14, 0])) throw new Error(`node ${node} < 22.14.0`);
+          ' "$(npm --version)"
+          if [ "$NPM_CONFIG_PROVENANCE" = false ]; then
+            echo "::warning::${GITHUB_REPOSITORY} is private: npm can't attach provenance, publishing without it."
+          fi
+      - run: bun install --frozen-lockfile
+      - name: Git identity for the release tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # build → release.ts (bun pm pack + npm publish <tgz>, skips versions already on npm) → changeset tag
+      - id: publish
+        run: bun run release
+      - id: tags
+        name: Push tags
+        env:
+          PUBLISHED: ${{ steps.publish.outputs.published }}
+        run: |
+          # changeset tag created <name>@<version> for every new version; add the umbrella v<kit version> tag.
+          tag="v$(jq -r .version packages/kit/package.json)"
+          if [ -n "$PUBLISHED" ] && ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            git tag -a "$tag" -m "$tag"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          elif [ -n "$PUBLISHED" ]; then
+            echo "::notice::$tag already exists (only packages outside the linked group were bumped); no GitHub Release."
+          fi
+          git push origin --tags
+
+  github-release:
+    needs: publish
+    if: needs.publish.outputs.tag != ''
+    permissions:
+      contents: write # create the release + upload the tarballs
+    uses: ./.github/workflows/release-tarballs.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag }}
+      published: ${{ needs.publish.outputs.published }}
+
+  dry-run:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # changeset status compares against main
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install -g npm@11
+      - run: npm --version
+      - run: bun install --frozen-lockfile
+      - name: Pending changesets
+        run: bun --bun x changeset status --verbose || true
+      # Same path as the real publish with --dry-run: build, pack, npm publish --dry-run (versions already on npm are skipped).
+      - run: bun run release:dry
+      - name: Release notes preview
+        run: |
+          bun tooling/scripts/release.ts --pack-only
+          bun tooling/scripts/release-notes.ts "v$(jq -r .version packages/kit/package.json)" > .release/NOTES.md
+          cat .release/NOTES.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-dry-run
+          path: .release/

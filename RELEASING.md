@@ -1,36 +1,101 @@
 # Releasing
 
-The pipeline lives in `.github/workflows/release.yml` and **currently publishes nothing**: the publish step is
-`release:dry`. CI also runs the dry run on every PR.
+Releases are automatic: **`.github/workflows/release.yml`** versions with Changesets and publishes to npm from GitHub
+Actions with **npm trusted publishing** (OIDC, no `NPM_TOKEN`). CI also runs the publish path as a dry run on every PR
+(`bun tooling/scripts/release.ts --dry-run`).
 
-## GitHub Release tarballs (until npm is available)
-`.github/workflows/release-tarballs.yml` attaches every public package as a `.tgz` to a GitHub Release. It runs on a
-pushed `v*` tag, or manually (Actions → Release tarballs → Run workflow; `tag` defaults to `v<version of @pagekitjs/kit>`).
-It runs `bun run release:pack` (build + `release.ts --pack-only`: `bun pm pack` into `.release/` with the
-`workspace:`/`catalog:` guard, no npm calls), writes notes with `tooling/scripts/release-notes.ts`, then creates the
-release (or edits it) and uploads with `gh release upload --clobber`. To do it locally:
-`bun run release:pack && bun tooling/scripts/release-notes.ts v0.1.0 > .release/NOTES.md`, then the same `gh` commands.
-
-The packed manifests depend on each other with plain ranges (`"@pagekitjs/core": "^0.1.0"`), which the registry can't
-resolve yet, so users must install every needed `@pagekitjs/*` tarball together (npm: one `npm i <urls…>`, or
-`overrides` with `$` references on npm 11; bun/pnpm: `overrides` with the URLs). The generated notes carry the recipes.
-## Branches
-`main` carries 0.1.0 (versioned, not yet published). Only release fixes for 0.1.0 land on `main`; all other work goes to the `v0.2.0` integration branch. After 0.1.0 is published, merge `v0.2.0` into `main` (merge commit) and the next release follows the normal flow below.
+Public packages (9): `@pagekitjs/core`, `@pagekitjs/render`, `@pagekitjs/editor`, `@pagekitjs/fields`,
+`@pagekitjs/blocks`, `@pagekitjs/persistence`, `@pagekitjs/cli`, `@pagekitjs/kit` (umbrella) and `create-pagekit`
+(unscoped, for `npm create pagekit`). Apps and tooling are private. All nine are on npm at `0.1.0` (`latest`),
+published by hand on 2026-10-14, without provenance.
 
 ## Flow
 1. PRs add changesets (`bun run changeset`).
-2. On `main`, the Release workflow opens or updates a **Version Packages** PR (`changeset version && bun install`, so `bun.lock` matches).
-3. Merging that PR runs the publish step: `turbo build`, then `bun pm pack` for each public package (this rewrites `workspace:`/`catalog:` ranges; the script fails if any remain), then `npm publish <tgz> --access public --tag <latest|beta|…>`. Versions already on npm are skipped. Prerelease versions publish under their preid tag.
+2. **Push to `main`** → the `version` job runs `changesets/action`. While changesets are pending it opens or updates the
+   **Version Packages** PR (`bun run version-packages` = `changeset version && bun install`, so `bun.lock` matches).
+   It never publishes.
+3. **Merge the Version Packages PR** → no changesets are pending and `release.ts --check` finds versions that aren't on
+   npm yet, so the `publish` job runs in the **`npm` environment** (`id-token: write`, Node 22, npm ≥ 11.5.1):
+   `bun run release` = `turbo build` → `release.ts` (`bun pm pack` per public package, which rewrites
+   `workspace:`/`catalog:` ranges and fails if any remain, then `npm publish <tgz> --access public --tag <latest|beta|…>
+   --provenance`) → `changeset tag`. Then it adds the `v<@pagekitjs/kit version>` tag and pushes all new tags.
+   Versions already on npm are skipped, so a re-run continues where a failed run stopped. Prerelease versions publish
+   under their preid tag.
+4. The `github-release` job calls `release-tarballs.yml`, which creates the GitHub Release `v<kit version>` with the
+   CHANGELOG section of every published package and attaches all nine tarballs.
 
-Public packages: `@pagekitjs/core`, `@pagekitjs/render`, `@pagekitjs/editor`, `@pagekitjs/fields`, `@pagekitjs/blocks`,
-`@pagekitjs/persistence`, `@pagekitjs/cli`, `@pagekitjs/kit` (umbrella) and `create-pagekit` (unscoped, for `npm create pagekit`). Apps and tooling are private.
+Pushes to `main` that don't bump anything are no-ops (the publish job is skipped).
 
-## Before the first publish
-1. **npm scope:** the `pagekitjs` npm organization owns `@pagekitjs/*` (created). `create-pagekit` is unscoped and is published from an account that is a member of the org. The `@pagekit` scope is taken (see #14).
-2. **First version of each package:** trusted publishing is configured per package, and npm only lets you configure it on a package that already exists. Publish each package once by hand from a clean checkout (`bun run version-packages`, `npm login`, `bun run release`), or use npm's pending/trusted-publisher setup if it's available for new packages.
-3. **Trusted publisher:** on npmjs.com, for each package go to Settings → Trusted publishing → GitHub Actions and enter: organization `Zetaduo`, repository `pagekit`, workflow `release.yml`, environment `npm`. Then set "Require 2FA and disallow tokens" for publishing.
-4. **GitHub:** create the `npm` environment (optionally with required reviewers). Allow Actions to create PRs (Settings → Actions → Workflow permissions).
-5. **Beta:** run `bun run changeset pre enter beta` and commit, so the first release is `0.1.0-beta.x` on the `beta` tag. Run `changeset pre exit` before 0.1.0.
-6. **Go live:** in `release.yml`, change `publish: bun run release:dry` to `publish: bun run release`.
+**Dry run:** Actions → Release → Run workflow (`workflow_dispatch`). It shows pending changesets, runs
+`bun run release:dry` (build, pack, `npm publish --dry-run`) and uploads the tarballs and a release-notes preview as the
+`release-dry-run` artifact. It publishes, tags and opens nothing.
 
-Provenance is added automatically under trusted publishing (the script also passes `--provenance` in Actions).
+**Retry a failed publish:** open the failed Release run and use "Re-run failed jobs". Don't use the Run workflow
+button for this, since that only does the dry run.
+
+## One-time setup (Steve)
+
+### 1. npmjs.com: a trusted publisher for EACH of the 9 packages
+Trusted publishing is configured per package. Open each package's settings page, go to **Trusted Publisher** → **GitHub
+Actions**, and enter exactly (the fields are case-sensitive and npm doesn't validate them on save):
+
+| Field | Value |
+|---|---|
+| Organization or user | `Zetaduo` |
+| Repository | `pagekit` |
+| Workflow filename | `release.yml` (the file name only, not `.github/workflows/…`) |
+| Environment name | `npm` |
+| Allowed actions | tick **`npm publish`** (configurations created after 2026-09-03 only allow `npm stage publish` by default, and the workflow uses `npm publish`). `npm dist-tag` is not needed. |
+
+Packages (each link opens the settings page):
+1. [`@pagekitjs/core`](https://www.npmjs.com/package/@pagekitjs/core/access)
+2. [`@pagekitjs/render`](https://www.npmjs.com/package/@pagekitjs/render/access)
+3. [`@pagekitjs/editor`](https://www.npmjs.com/package/@pagekitjs/editor/access)
+4. [`@pagekitjs/fields`](https://www.npmjs.com/package/@pagekitjs/fields/access)
+5. [`@pagekitjs/blocks`](https://www.npmjs.com/package/@pagekitjs/blocks/access)
+6. [`@pagekitjs/persistence`](https://www.npmjs.com/package/@pagekitjs/persistence/access)
+7. [`@pagekitjs/cli`](https://www.npmjs.com/package/@pagekitjs/cli/access)
+8. [`@pagekitjs/kit`](https://www.npmjs.com/package/@pagekitjs/kit/access)
+9. [`create-pagekit`](https://www.npmjs.com/package/create-pagekit/access)
+
+**Timing:** a new trusted-publisher configuration expires if it hasn't completed a successful publish within **2 days**.
+Add the nine configurations shortly before you merge the Version Packages PR. If one expires, delete it and add it again.
+A configuration is only used once that package has a new version to publish. A package the release doesn't bump keeps
+an unvalidated configuration, which then expires, so re-add it before the release that bumps it.
+
+After the first successful CI publish of a package, set its **Publishing access** to "Require two-factor
+authentication and disallow tokens". Trusted publishing keeps working, because it doesn't use tokens.
+
+Every `package.json` already has `repository.url` = `git+https://github.com/Zetaduo/pagekit.git`. npm requires that
+value to match the publishing repository.
+
+### 2. GitHub
+- **Environment `npm`** (Settings → Environments): this already exists. Its name must match the "Environment name" above.
+  Optional: restrict deployment branches to `main` and add yourself as a required reviewer, so every publish waits for
+  your approval. On a private repository these protection rules need a paid plan.
+- **Settings → Actions → General → Workflow permissions:** "Read and write permissions" and **"Allow GitHub Actions to
+  create and approve pull requests"**. Both are already set, and the Version Packages PR needs them.
+- The Version Packages PR is opened with `GITHUB_TOKEN`, so GitHub doesn't run CI on it. To get checks, close and
+  reopen the PR, or push a commit to its branch (`changeset-release/main`).
+
+### 3. Provenance
+npm only generates provenance for a **public** repository. While `Zetaduo/pagekit` is private, the workflow publishes
+without it (it sets `NPM_CONFIG_PROVENANCE=false` and logs a warning, because `--provenance` would make npm reject the
+publish). Trusted publishing works either way. After the repository is made public, provenance is attached
+automatically with no change.
+
+## Branches
+`main` carries the released line. Work happens on feature branches (or an integration branch such as `v0.2.0`) and
+merges into `main`. The release happens on `main` through the Version Packages PR.
+
+## Manual fallback (not the normal path)
+From a clean checkout of `main`: `bun run version-packages` (if needed), `npm login`, `bun run release`. With passkey 2FA,
+npm prints an "Authenticate your account at" link for each package. `NPM_OTP=<code>` works for authenticator-app codes.
+Without provenance. Agents never run this.
+
+## GitHub Release tarballs only
+`.github/workflows/release-tarballs.yml` attaches every public package as a `.tgz` to a GitHub Release. `release.yml`
+calls it after a publish. It also runs on a pushed `v*` tag, or manually (Actions → Release tarballs → Run workflow;
+`tag` defaults to `v<version of @pagekitjs/kit>`), and those runs write install-from-tarball notes. Locally:
+`bun run release:pack && bun tooling/scripts/release-notes.ts v0.1.0 > .release/NOTES.md`
+(`--npm "<name@version> …"` writes the npm-style notes).

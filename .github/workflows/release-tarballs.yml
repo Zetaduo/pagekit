@@ -1,10 +1,22 @@
 name: Release tarballs
-# Until npm is available: pack every public package (same workspace:/catalog: guard as release.ts) and attach the
-# .tgz files to the GitHub Release for the tag. Creates the release if it doesn't exist, otherwise re-uploads
-# (--clobber). Publishes nothing to npm.
+# Packs every public package (same workspace:/catalog: guard as release.ts) and attaches the .tgz files to the GitHub
+# Release for the tag. Creates the release if it doesn't exist, otherwise re-uploads (--clobber). Publishes nothing to npm.
+# - called by release.yml after an npm publish (inputs.published set → npm-style notes with the CHANGELOG sections)
+# - a pushed v* tag or a manual run → tarball install notes (for versions that aren't on npm)
 on:
   push:
     tags: ["v*"]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (already pushed)
+        required: true
+        type: string
+      published:
+        description: Space-separated name@version list that was just published to npm
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
     inputs:
       tag:
@@ -34,15 +46,20 @@ jobs:
         env:
           INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = push ]; then tag="$GITHUB_REF_NAME"
-          elif [ -n "$INPUT_TAG" ]; then tag="$INPUT_TAG"
+          # Under workflow_call the github context is the caller's (event push, ref main), so inputs win.
+          if [ -n "$INPUT_TAG" ]; then tag="$INPUT_TAG"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"
           else tag="v$(jq -r .version packages/kit/package.json)"; fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       # release:pack builds the packages (turbo) and packs them into .release/ (no npm calls).
       - run: bun run release:pack
-      - run: bun tooling/scripts/release-notes.ts "$TAG" > .release/NOTES.md
+      - name: Release notes
         env:
           TAG: ${{ steps.tag.outputs.tag }}
+          PUBLISHED: ${{ inputs.published }}
+        run: |
+          if [ -n "$PUBLISHED" ]; then bun tooling/scripts/release-notes.ts "$TAG" --npm "$PUBLISHED" > .release/NOTES.md
+          else bun tooling/scripts/release-notes.ts "$TAG" > .release/NOTES.md; fi
       - name: Create or update the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

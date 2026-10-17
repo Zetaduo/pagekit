@@ -287,7 +287,7 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 - Report zod issues with `flattenIssues`, not `issue.message`.
 
 ## Release & docs notes (Phase 8)
-- Publishing goes ONLY through `.github/workflows/release.yml` → `tooling/scripts/release.ts` (pack → publish). It is dry-run until Steve flips `release:dry` to `release`. Never run `npm publish` by hand from an agent.
+- Publishing goes ONLY through `.github/workflows/release.yml` → `tooling/scripts/release.ts` (pack → publish), triggered by merging the Changesets "Version Packages" PR on `main` (npm trusted publishing, `npm` environment; see RELEASING.md). Its `workflow_dispatch` is a dry run. Never run `npm publish` by hand from an agent.
 - A new public package must be added to `packages/kit` (umbrella subpath and test) if it is user-facing, to the Changesets `linked` group, and to `apps/docs/typedoc.json` (with an `@module` tag in its entry).
 - Docs pages are registered in `apps/docs/site.ts` (`SECTIONS`). The docs test fails on broken relative links and anchors.
 - `create-pagekit/template` must keep passing `bun run check:template`.

@@ -1,0 +1,8 @@
+# Keep LF everywhere (a CRLF shebang breaks the create-pagekit bin on macOS/Linux; bun install rewrites it in place).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.tgz binary

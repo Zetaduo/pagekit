@@ -49,6 +49,8 @@ test("legacy plain text becomes a document; toolbar formatting renders in the ca
   // Undo inside the field reverts the last steps (heading + alignment, grouped) and keeps the text.
   await page.keyboard.press("ControlOrMeta+z");
   await expect(text.locator("h2")).toHaveCount(0);
+  // Only the field's history ran: Puck's document-level Ctrl/Cmd+Z must not also fire (it would deselect the block).
+  await expect(editor).toBeVisible();
   await expect(text.locator("p strong")).toHaveText("bold");
   await expect(text.locator("ul li")).toHaveText(["one", "two"]);
 });

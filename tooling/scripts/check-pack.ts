@@ -89,13 +89,18 @@ try {
     const exclude = cssEntries.length ? ["--exclude-entrypoints", ...cssEntries] : [];
     const attw = await $`${bin("attw")} ${tgz} --profile ${dual ? "node16" : "esm-only"} --format table-flipped ${exclude}`.nothrow().quiet();
     if (attw.exitCode !== 0) fail(`${pkg.name}: are-the-types-wrong (${dual ? "node16" : "esm-only"})\n${attw.stdout}${attw.stderr}`);
-    const dry = await $`npm publish ${tgz} --dry-run --access public --tag latest`.cwd(tmp).nothrow().quiet();
-    if (dry.exitCode !== 0) fail(`${pkg.name}: npm publish --dry-run failed\n${dry.stderr}`);
-    else ok(`${pkg.name}@${packed.version}: ranges rewritten, publint + attw clean, npm publish --dry-run OK`);
+    // A package this changeset doesn't bump is already on npm at its current version, so a publish dry-run would
+    // always fail with "cannot publish over the previously published version". release.ts skips such packages too.
+    const unchanged = packed.version === oldVersions[pkg.name];
+    const dry = unchanged ? undefined : await $`npm publish ${tgz} --dry-run --access public --tag latest`.cwd(tmp).nothrow().quiet();
+    if (dry && dry.exitCode !== 0) fail(`${pkg.name}: npm publish --dry-run failed\n${dry.stderr}`);
+    else ok(`${pkg.name}@${packed.version}: ranges rewritten, publint + attw clean${unchanged ? " (version unchanged, publish dry-run skipped)" : ", npm publish --dry-run OK"}`);
   }
 
   // Canary installs: fresh consumer projects outside the workspace, installing ONLY the tarballs + peers.
-  const peers = ["@puckeditor/core@^0.23.0", "react@^19", "react-dom@^19"];
+  // No "^" here: on Windows npm/bun are .cmd batch files and refuse arguments containing cmd.exe special characters.
+  // "@0.23" / "@19" resolve to the same ranges as "^0.23.0" / "^19".
+  const peers = ["@puckeditor/core@0.23", "react@19", "react-dom@19"];
   const smoke = path.join(repo, "tooling/scripts/canary/smoke.mjs");
   for (const pm of ["npm", "bun"] as const) {
     const dir = path.join(tmp, `.canary-${pm}`);

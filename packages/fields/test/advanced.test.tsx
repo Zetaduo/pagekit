@@ -148,7 +148,11 @@ describe("gradient", () => {
     const seen = harness<unknown>(GradientInput as never, { type: "gradient", label: "Bg" }, null);
     fireEvent.click(screen.getByRole("button", { name: "Add gradient" }));
     expect(gradientCss(seen.value as never)).toBe("linear-gradient(135deg, var(--pagekit-color-primary) 0%, var(--pagekit-color-accent) 100%)");
-    fireEvent.change(screen.getByLabelText("Bg: angle"), { target: { value: "90" } });
+    // fireEvent.change(screen.getByLabelText("Bg: angle"), { target: { value: "90" } });
+    const angle = within(screen.getByLabelText("Bg: angle")).getByRole("combobox");
+    fireEvent.click(angle);
+    fireEvent.click(screen.getByRole("option", { name: "90°" }));
+    expect((seen.value as { angle: number }).angle).toBe(90);
     fireEvent.click(screen.getByRole("button", { name: "Add stop" }));
     expect((seen.value as { stops: unknown[] }).stops).toHaveLength(3);
     fireEvent.change(screen.getByLabelText("Stop 2 position"), { target: { value: "30" } });

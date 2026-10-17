@@ -44,9 +44,15 @@ export function GradientInput({ field, name, value, onChange, readOnly, ctx }: F
       <div className="mt-1 flex items-center gap-2">
         <Segmented size="sm" label={`${label}: type`} value={g.kind} disabled={readOnly} onChange={(kind) => set({ kind })} options={[{ value: "linear", label: "Linear" }, { value: "radial", label: "Radial" }]} />
         {g.kind === "linear" ? (
-          <SelectField field={{ type: "select", options: ANGLES.map((a) => ({ value: a, label: `${a}°` })) }} name={`${name}.angle`} value={g.angle} readOnly={readOnly} onChange={angle => set({ angle: Number(angle) })}
-            // className={cx(monoInputClass, "h-6 w-20 shrink-0 text-ui-helper")} 
+          <div role="group" aria-label={`${label}: angle`}>
+            <SelectField
+              field={{ type: "select", options: ANGLES.map((a) => ({ value: a, label: `${a}°` })) }}
+              name={`${name}.angle`}
+              value={g.angle}
+              readOnly={readOnly}
+              onChange={(angle) => set({ angle: Number(angle) })}
             />
+          </div>
         ) : null}
       </div>
       <div className="flex flex-col gap-2 rounded-ui-sm border border-ui-divider p-2">

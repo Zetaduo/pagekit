@@ -17,6 +17,7 @@ import Text from "@tiptap/extension-text";
 import TextAlign from "@tiptap/extension-text-align";
 import Underline from "@tiptap/extension-underline";
 import { history, redo, undo } from "@tiptap/pm/history";
+import { Plugin } from "@tiptap/pm/state";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import {
   AlignCenter, AlignLeft, AlignRight, Bold as BoldIcon, Code as CodeIcon, Image as ImageIcon, Italic as ItalicIcon,
@@ -39,15 +40,36 @@ const Image = Node.create({
   renderHTML: ({ HTMLAttributes }) => ["img", mergeAttributes(HTMLAttributes)],
 });
 
-/** Undo/redo inside the field (Puck's own history still records each committed value). */
+/** The field-level history command for an undo/redo key press (Ctrl or Cmd, like Puck's own hotkeys), if any. */
+function historyCommand(e: Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey">) {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
+  const key = e.key.toLowerCase();
+  if (key === "z") return e.shiftKey ? redo : undo;
+  if (key === "y" && !e.shiftKey) return redo;
+  return null;
+}
+
+/**
+ * Undo/redo inside the field (Puck's own history still records each committed value). Puck listens for Ctrl/Cmd+Z
+ * on the whole document, so a key press the field handles must not bubble there: otherwise one press undoes the
+ * field step AND a Puck history entry (which can drop the selection and revert unrelated edits). With nothing left
+ * to undo in the field, the key bubbles and Puck's undo runs as usual.
+ */
 const History = Extension.create({
   name: "pkHistory",
-  addProseMirrorPlugins: () => [history()],
-  addKeyboardShortcuts: () => ({
-    "Mod-z": ({ editor }) => undo(editor.state, editor.view.dispatch),
-    "Mod-Shift-z": ({ editor }) => redo(editor.state, editor.view.dispatch),
-    "Mod-y": ({ editor }) => redo(editor.state, editor.view.dispatch),
-  }),
+  addProseMirrorPlugins: () => [
+    history(),
+    new Plugin({
+      props: {
+        handleKeyDown(view, event) {
+          const cmd = historyCommand(event);
+          if (!cmd || !cmd(view.state, view.dispatch)) return false;
+          event.stopPropagation();
+          return true;
+        },
+      },
+    }),
+  ],
 });
 
 const toContent = (v: RichTextValue) => (!v ? "" : typeof v === "string" ? plainTextToDoc(v) : v);

@@ -40,6 +40,32 @@ describe("rich-text field", () => {
     expect(screen.getByRole("button", { name: "Bulleted list" }).getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("handles Ctrl/Cmd+Z in the field without also triggering Puck's document-level undo", async () => {
+    const onChange = vi.fn();
+    const outside = vi.fn();
+    document.addEventListener("keydown", outside);
+    try {
+      render(<RichTextInput field={field} name="body" value={doc("Hello")} onChange={onChange} ctx={ctx} />);
+      const box = await content();
+      fireEvent.change(screen.getByRole("combobox", { name: "Text style" }), { target: { value: "2" } });
+      await waitFor(() => expect(box.querySelector("h2")).not.toBeNull());
+      fireEvent.keyDown(box, { key: "z", code: "KeyZ", ctrlKey: true });
+      await waitFor(() => expect(box.querySelector("h2")).toBeNull());
+      expect(box.querySelector("p")?.textContent).toBe("Hello");
+      expect(outside).not.toHaveBeenCalled(); // the field's undo ran; Puck's must not run as well
+      fireEvent.keyDown(box, { key: "y", code: "KeyY", ctrlKey: true });
+      await waitFor(() => expect(box.querySelector("h2")).not.toBeNull());
+      expect(outside).not.toHaveBeenCalled();
+      fireEvent.keyDown(box, { key: "z", code: "KeyZ", ctrlKey: true });
+      await waitFor(() => expect(box.querySelector("h2")).toBeNull());
+      // Nothing left to undo in the field: the key press bubbles so Puck's history can take it.
+      fireEvent.keyDown(box, { key: "z", code: "KeyZ", metaKey: true });
+      expect(outside).toHaveBeenCalledTimes(1);
+    } finally {
+      document.removeEventListener("keydown", outside);
+    }
+  });
+
   it("applies outside value changes and hides the toolbar when read-only", async () => {
     const { rerender } = render(<RichTextInput field={field} name="body" value={doc("A")} onChange={() => {}} ctx={ctx} />);
     expect((await content()).textContent).toBe("A");

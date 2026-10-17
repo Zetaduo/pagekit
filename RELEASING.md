@@ -21,6 +21,14 @@ published by hand on 2026-10-14, without provenance.
    --provenance`) → `changeset tag`. Then it adds the `v<@pagekitjs/kit version>` tag and pushes all new tags.
    Versions already on npm are skipped, so a re-run continues where a failed run stopped. Prerelease versions publish
    under their preid tag.
+
+   `release.ts` publishes in **dependency order** (`dependencies`, `peerDependencies` and `optionalDependencies` between
+   workspace packages, plus the packages `create-pagekit`'s template installs): `@pagekitjs/core` first, `@pagekitjs/kit`
+   and `create-pagekit` last. A dependency cycle fails the run. Before anything is published, a **preflight** packs every
+   tarball, checks that no `workspace:`/`catalog:` range is left and, in CI, that npm is ≥ 11.5.1. If one `npm publish`
+   fails, the packages that don't depend on it are still published, its dependents are skipped ("skipped because X
+   failed"), a summary table (published / already on npm / failed / skipped, also in the job summary) is printed and the
+   job fails, so `changeset tag`, the tags and the GitHub Release only happen after a fully successful publish.
 4. The `github-release` job calls `release-tarballs.yml`, which creates the GitHub Release `v<kit version>` with the
    CHANGELOG section of every published package and attaches all nine tarballs.
 
@@ -30,8 +38,13 @@ Pushes to `main` that don't bump anything are no-ops (the publish job is skipped
 `bun run release:dry` (build, pack, `npm publish --dry-run`) and uploads the tarballs and a release-notes preview as the
 `release-dry-run` artifact. It publishes, tags and opens nothing.
 
-**Retry a failed publish:** open the failed Release run and use "Re-run failed jobs". Don't use the Run workflow
-button for this, since that only does the dry run.
+**Retry a failed publish:** fix the cause shown in the summary table (an `E404`/`E403`/`ENEEDAUTH` usually means that
+package's trusted publisher is missing or mismatched, see below), then open the failed Release run and use "Re-run failed
+jobs". It skips what is already on npm and publishes the failed and skipped packages. Don't use the Run workflow button
+for this, since that only does the dry run.
+
+In 0.2.0 the old script stopped at the first failure in file-system order: `@pagekitjs/kit@0.2.0` was on npm while
+`@pagekitjs/core@0.2.0` wasn't, until the re-run. Dependency order plus skipping dependents prevents that.
 
 ## One-time setup (Steve)
 

@@ -429,6 +429,9 @@
     "tooling/scripts": {
       "name": "@pagekitjs/scripts",
       "version": "0.0.0",
+      "devDependencies": {
+        "vitest": "catalog:testing",
+      },
     },
     "tooling/tokens": {
       "name": "@pagekitjs/tokens",

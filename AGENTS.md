@@ -53,7 +53,7 @@ Puck is always a **peer dependency** (single instance: its store/context are sha
 | `tooling/tsconfig` | `@pagekitjs/tsconfig` | – | private | `base.json`, `library.json`, `react.json`, `node.json`. |
 | `tooling/vite-config` | `@pagekitjs/vite-config` | – | private | `pagekitLibrary()` preset: Tailwind → prefixwrap PostCSS chain, preserveModules, directive preservation, externals. |
 | `tooling/tokens` | `@pagekitjs/tokens` | – | private | `tokens.css`: SITE theme tokens (`--pagekit-color-*` …, `pk-*` utilities). `editor-ui.css`: EDITOR UI tokens (`--pagekit-ui-*`, `ui-*` utilities) from `docs/design/DESIGN.md`; imported by editor/fields only. |
-| `tooling/scripts` | `@pagekitjs/scripts` | – | private | `check-css-scope.ts`, `emit-schema.ts`, `release.ts`. |
+| `tooling/scripts` | `@pagekitjs/scripts` | – | private | `check-css-scope.ts`, `emit-schema.ts`, `release.ts` (+ pure `release-plan.ts`: publish order, skip-dependents, summary; `test/`). |
 | `apps/catalogue` | `@pagekitjs/catalogue` | – | private | Block/field catalogue: Playwright pages (render + editor at 3 viewports, host isolation, visual baselines) and the Storybook (`bun run --filter @pagekitjs/catalogue storybook`). |
 | `apps/spikes` | `@pagekitjs/spikes` | – | private | Phase 0 spikes kept as regression tests: CSS-scoping E2E (Playwright), directive and RSC-graph checks, legacy shell compile. |
 | `apps/` (others) | – | – | private | Example apps, docs site, Storybook (later phases). The ONLY place Hono/Next code may live. |

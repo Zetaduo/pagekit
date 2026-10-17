@@ -1,6 +1,6 @@
 {
   "name": "@pagekitjs/kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "pagekit in one install: re-exports @pagekitjs/* as subpaths (@pagekitjs/kit/editor, @pagekitjs/kit/render, @pagekitjs/kit/styles.css\u2026).",
   "license": "MIT",
   "type": "module",

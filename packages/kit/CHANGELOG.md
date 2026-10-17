@@ -1,5 +1,37 @@
 # @pagekitjs/kit
 
+## 0.2.0
+
+### Minor Changes
+
+- 769e939: 0.2.0: second minor release of Pagekit. First release published through GitHub Actions with npm trusted publishing and provenance.
+
+### Patch Changes
+
+- Updated dependencies [8217fc1]
+- Updated dependencies [ceda573]
+- Updated dependencies [91113d4]
+- Updated dependencies [8b776bb]
+- Updated dependencies [15cde4b]
+- Updated dependencies [6812ff1]
+- Updated dependencies [59fb5d8]
+- Updated dependencies [769e939]
+- Updated dependencies [c3192b2]
+- Updated dependencies [bb705d9]
+- Updated dependencies [06d0efa]
+- Updated dependencies [428d9be]
+- Updated dependencies [1154fd2]
+- Updated dependencies [6a48ecb]
+- Updated dependencies [81a50ca]
+- Updated dependencies [03c8c8c]
+- Updated dependencies [817158c]
+  - @pagekitjs/fields@0.2.0
+  - @pagekitjs/editor@0.2.0
+  - @pagekitjs/core@0.2.0
+  - @pagekitjs/persistence@0.2.0
+  - @pagekitjs/blocks@0.2.0
+  - @pagekitjs/render@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@pagekitjs/render",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "RSC-safe page rendering for pagekit (no editor code).",
   "license": "MIT",
   "type": "module",

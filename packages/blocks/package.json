@@ -1,6 +1,6 @@
 {
   "name": "@pagekitjs/blocks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Default block library for pagekit (precompiled, scoped Tailwind CSS).",
   "license": "MIT",
   "type": "module",

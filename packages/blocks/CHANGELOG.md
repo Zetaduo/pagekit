@@ -1,5 +1,30 @@
 # @pagekitjs/blocks
 
+## 0.2.0
+
+### Minor Changes
+
+- 91113d4: Motion (#27): an `animation` field (entrance preset, load / in-view / scroll trigger, duration, delay, easing presets or a cubic-bezier editor, stagger, parallax, hover/tap micro-interactions, opt-in spring physics, replay button) and a CSS-first runtime. `animationAttrs()` (core) emits data attributes and CSS variables only; `@pagekitjs/blocks` animates them with native scroll-driven animations under `prefers-reduced-motion: no-preference`, with a lazy fallback / spring island (`motion`) loaded by `MotionRuntime` only when needed. `Section` and `Box` gain the field (Motion section). The editor canvas keeps blocks static while editing; "Play animations" in the header plays them.
+- 15cde4b: Rich-text field (#29). `@pagekitjs/fields` adds a `rich-text` field type (in `defaultFields`): a Tiptap 3 editor, reusing the Tiptap packages Puck already depends on, loaded as a lazy chunk. Its fields-v2 toolbar has text style (paragraph / headings), bold, italic, underline, strike, inline code, link (the link field with its providers), bulleted and numbered lists, quote, code block, alignment, image (media modal) and clear formatting. Values are ProseMirror JSON; plain strings stay valid and render unchanged. `@pagekitjs/core` adds `renderRichText` / `<RichText>`, a server-safe renderer with an allow-list of nodes, marks and attributes (safe links and image sources only, no HTML injection), plus `plainTextToDoc`, `richTextToPlainText`, `isRichTextDoc`, `isRichTextEmpty` and `isSafeImageSrc`. `@pagekitjs/blocks`: the `Text` block's `text` prop is now a `rich-text` field; existing string values render exactly as before (no migration), and `BLOCK_FIELD_TYPES` includes `rich-text`.
+- 769e939: 0.2.0: second minor release of Pagekit. First release published through GitHub Actions with npm trusted publishing and provenance.
+- c3192b2: Empty images show a built-in inline-SVG placeholder (`placeholderSrc`) instead of "No image"; configurable or disabled via `metadata.placeholderImage`.
+- 1154fd2: Animated blocks (#28): band blocks, Gallery, Section and Box get the `animation` field with tasteful defaults (staggered in-view reveals, Hero fade-up on load, hover lift on Cards); Hero layered parallax; LogoCloud marquee (CSS, paused on hover, static under reduced motion); Stats count-up island (server renders the final number); new `Testimonials` block (grid or scroll-snap carousel with an optional autoplay island); Accordion/FAQ height transitions and a Tabs panel fade. Theme: motion tokens (`--pagekit-duration-*`, `--pagekit-ease-*`) with a "Motion" section in the Theme tab; `animationItemAttrs(i, value)` and `interactionAttrs(value)` in core.
+
+### Patch Changes
+
+- 428d9be: Selected-block chrome (#16): solid 2px accent outline with a label tab (block icon + label) on the top-left corner, a floating toolbar pill centred on the top edge (insert after, select parent, duplicate, delete) and a reorder rail on the left edge (move up / down). Hover is a thin 1px outline without the toolbar; a nested selection outlines its parent dashed; the page is no longer dimmed. The pieces flip inside at the page top, avoid each other and stay inside the canvas. Blocks: `Section` spaces its children (`space-y-4`) and headings use tight leading, so stacked blocks no longer touch. Fields: the responsive field's inner control is stacked, so its breakpoint label isn't truncated.
+- 6a48ecb: Fields v2 (#25): a design-tool inspector. Block title row with a ⋯ block menu; collapsible caret sections (Content, Layout, Size, Spacing, Typography, Background, Border, Effects) with collapse state persisted in the UI state store; fields pick a section with the new manifest `section` key (or `metadata.pagekit.section`), otherwise one is inferred. Compact inline label-left rows (`layout`), half-width pairs with in-input labels (`width: "half"`), icon and text segmented controls (option `icon`), a redesigned switch, slider (`metadata.pagekit.control: "slider"`), select, colour row with token chip, typography row and "+" shadow effect rows, and a new box-model spacing editor (dashed margin box, padding box, Auto, edge handles, centre link). New violet accent and neutral dark palette (`--pagekit-ui-*`), 28px controls. Field APIs and stored values are unchanged.
+- Updated dependencies [8217fc1]
+- Updated dependencies [91113d4]
+- Updated dependencies [15cde4b]
+- Updated dependencies [6812ff1]
+- Updated dependencies [769e939]
+- Updated dependencies [c3192b2]
+- Updated dependencies [1154fd2]
+- Updated dependencies [6a48ecb]
+- Updated dependencies [817158c]
+  - @pagekitjs/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

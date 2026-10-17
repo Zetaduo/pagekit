@@ -1,6 +1,6 @@
 {
   "name": "create-pagekit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scaffold a Vite + React app with the pagekit editor (npm create pagekit).",
   "license": "MIT",
   "type": "module",

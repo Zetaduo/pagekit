@@ -1,5 +1,25 @@
 # @pagekitjs/render
 
+## 0.2.0
+
+### Minor Changes
+
+- 6812ff1: Link providers (#36): a framework-free `LinkProvider` API (`search` with query, cursor and `AbortSignal`; optional `resolve`) so a host CMS can offer categorised link sources (pages, posts, products…). The link field's picker shows a tab per provider, debounced async search, grouped results and Load more, and manual URL entry still works. `PageEditor linkProviders` registers providers; a built-in `pagesLinkProvider` wraps `transport.listPages`; the field option `providers` restricts and orders them. Link values gain an optional `ref` (`{ provider, id }`); `href` stays the rendered source of truth, and existing values are unchanged. `resolveLinks(tree, providers)` and `resolvePage(..., { links })` refresh hrefs from `resolve` at render or publish time (renamed slugs). Unsafe hrefs from providers are never offered or applied.
+- 769e939: 0.2.0: second minor release of Pagekit. First release published through GitHub Actions with npm trusted publishing and provenance.
+
+### Patch Changes
+
+- Updated dependencies [8217fc1]
+- Updated dependencies [91113d4]
+- Updated dependencies [15cde4b]
+- Updated dependencies [6812ff1]
+- Updated dependencies [769e939]
+- Updated dependencies [c3192b2]
+- Updated dependencies [1154fd2]
+- Updated dependencies [6a48ecb]
+- Updated dependencies [817158c]
+  - @pagekitjs/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

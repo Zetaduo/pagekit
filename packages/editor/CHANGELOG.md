@@ -1,5 +1,43 @@
 # @pagekitjs/editor
 
+## 0.2.0
+
+### Minor Changes
+
+- 8217fc1: Media modal: image fields open a media library (Library with search, load more and a details pane for alt text and focal point; Upload with per-file progress and cancel; From link; custom tabs via `mediaSources`) when a `MediaAdapter` is available (`PageEditor media` or `transport.media`). `useMediaPicker()` and `MediaSourcesProvider` are exported; the media contract types now live in `@pagekitjs/core`. The modal is a lazy chunk. `Modal` no longer re-traps focus on every render when given an inline `onClose`.
+- ceda573: Insert panel list/grid toggle (persisted through the UI state store) with 2D keyboard navigation, and a thin token-driven `pk-scroll` scrollbar on every panel scroll area.
+- 91113d4: Motion (#27): an `animation` field (entrance preset, load / in-view / scroll trigger, duration, delay, easing presets or a cubic-bezier editor, stagger, parallax, hover/tap micro-interactions, opt-in spring physics, replay button) and a CSS-first runtime. `animationAttrs()` (core) emits data attributes and CSS variables only; `@pagekitjs/blocks` animates them with native scroll-driven animations under `prefers-reduced-motion: no-preference`, with a lazy fallback / spring island (`motion`) loaded by `MotionRuntime` only when needed. `Section` and `Box` gain the field (Motion section). The editor canvas keeps blocks static while editing; "Play animations" in the header plays them.
+- 8b776bb: Canvas context menu (#17): right-click, Shift+F10 or the Menu key on blocks (select parent, duplicate, copy, paste after, paste properties, insert before/after, move up/down, delete) and on empty drop areas (insert block here, paste here), inside the canvas iframe. Hosts customise it with the `contextMenu` prop. `Popover` now accepts a virtual anchor, `role="menu"`, `width="auto"` and a padding `className`.
+- 6812ff1: Link providers (#36): a framework-free `LinkProvider` API (`search` with query, cursor and `AbortSignal`; optional `resolve`) so a host CMS can offer categorised link sources (pages, posts, products…). The link field's picker shows a tab per provider, debounced async search, grouped results and Load more, and manual URL entry still works. `PageEditor linkProviders` registers providers; a built-in `pagesLinkProvider` wraps `transport.listPages`; the field option `providers` restricts and orders them. Link values gain an optional `ref` (`{ provider, id }`); `href` stays the rendered source of truth, and existing values are unchanged. `resolveLinks(tree, providers)` and `resolvePage(..., { links })` refresh hrefs from `resolve` at render or publish time (renamed slugs). Unsafe hrefs from providers are never offered or applied.
+- 769e939: 0.2.0: second minor release of Pagekit. First release published through GitHub Actions with npm trusted publishing and provenance.
+- c3192b2: Empty images show a built-in inline-SVG placeholder (`placeholderSrc`) instead of "No image"; configurable or disabled via `metadata.placeholderImage`.
+- 428d9be: Selected-block chrome (#16): solid 2px accent outline with a label tab (block icon + label) on the top-left corner, a floating toolbar pill centred on the top edge (insert after, select parent, duplicate, delete) and a reorder rail on the left edge (move up / down). Hover is a thin 1px outline without the toolbar; a nested selection outlines its parent dashed; the page is no longer dimmed. The pieces flip inside at the page top, avoid each other and stay inside the canvas. Blocks: `Section` spaces its children (`space-y-4`) and headings use tight leading, so stacked blocks no longer touch. Fields: the responsive field's inner control is stacked, so its breakpoint label isn't truncated.
+- 1154fd2: Animated blocks (#28): band blocks, Gallery, Section and Box get the `animation` field with tasteful defaults (staggered in-view reveals, Hero fade-up on load, hover lift on Cards); Hero layered parallax; LogoCloud marquee (CSS, paused on hover, static under reduced motion); Stats count-up island (server renders the final number); new `Testimonials` block (grid or scroll-snap carousel with an optional autoplay island); Accordion/FAQ height transitions and a Tabs panel fade. Theme: motion tokens (`--pagekit-duration-*`, `--pagekit-ease-*`) with a "Motion" section in the Theme tab; `animationItemAttrs(i, value)` and `interactionAttrs(value)` in core.
+- 6a48ecb: Fields v2 (#25): a design-tool inspector. Block title row with a ⋯ block menu; collapsible caret sections (Content, Layout, Size, Spacing, Typography, Background, Border, Effects) with collapse state persisted in the UI state store; fields pick a section with the new manifest `section` key (or `metadata.pagekit.section`), otherwise one is inferred. Compact inline label-left rows (`layout`), half-width pairs with in-input labels (`width: "half"`), icon and text segmented controls (option `icon`), a redesigned switch, slider (`metadata.pagekit.control: "slider"`), select, colour row with token chip, typography row and "+" shadow effect rows, and a new box-model spacing editor (dashed margin box, padding box, Auto, edge handles, centre link). New violet accent and neutral dark palette (`--pagekit-ui-*`), 28px controls. Field APIs and stored values are unchanged.
+- 03c8c8c: Persisted editor UI state on nanostores: the left panel, left and inspector tabs, collapsed Insert categories and Theme sections survive reloads. `PageEditor uiState={{ id, storage, initial, onChange }}` namespaces, swaps or disables (`storage: null`) the storage; `useUiState` is exported for custom panels.
+- 817158c: Image fields always use the media modal. Transports with only `uploadAsset` (now deprecated) are wrapped with `mediaFromTransport`, so they keep working. Library picks store an optional `mediaId` on the image value; no migration is needed.
+
+### Patch Changes
+
+- 81a50ca: The header preview toggle is icon-only (eye / eye-off). "Preview" / "Back to editing" stay as its accessible name and tooltip, and `aria-pressed` reflects preview mode.
+- Updated dependencies [8217fc1]
+- Updated dependencies [91113d4]
+- Updated dependencies [8b776bb]
+- Updated dependencies [15cde4b]
+- Updated dependencies [6812ff1]
+- Updated dependencies [59fb5d8]
+- Updated dependencies [769e939]
+- Updated dependencies [c3192b2]
+- Updated dependencies [bb705d9]
+- Updated dependencies [06d0efa]
+- Updated dependencies [428d9be]
+- Updated dependencies [1154fd2]
+- Updated dependencies [6a48ecb]
+- Updated dependencies [817158c]
+  - @pagekitjs/fields@0.2.0
+  - @pagekitjs/core@0.2.0
+  - @pagekitjs/persistence@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

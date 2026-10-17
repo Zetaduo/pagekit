@@ -1,5 +1,27 @@
 # @pagekitjs/persistence
 
+## 0.2.0
+
+### Minor Changes
+
+- 59fb5d8: Media library contract: `MediaAdapter` and `MediaItem`, reference adapters `memoryMedia`, `localStorageMedia`, `httpMedia` (custom endpoints, upload progress, presigned S3/R2 uploads) and the `mediaFromTransport` shim, `/media` routes in `createRequestHandler` (new `media` authorize action, SSRF gate on add-from-URL), `fetchTransport({ media: true })`, and `runMediaContract` in `/testing`.
+- 769e939: 0.2.0: second minor release of Pagekit. First release published through GitHub Actions with npm trusted publishing and provenance.
+
+### Patch Changes
+
+- 8217fc1: Media modal: image fields open a media library (Library with search, load more and a details pane for alt text and focal point; Upload with per-file progress and cancel; From link; custom tabs via `mediaSources`) when a `MediaAdapter` is available (`PageEditor media` or `transport.media`). `useMediaPicker()` and `MediaSourcesProvider` are exported; the media contract types now live in `@pagekitjs/core`. The modal is a lazy chunk. `Modal` no longer re-traps focus on every render when given an inline `onClose`.
+- 817158c: Image fields always use the media modal. Transports with only `uploadAsset` (now deprecated) are wrapped with `mediaFromTransport`, so they keep working. Library picks store an optional `mediaId` on the image value; no migration is needed.
+- Updated dependencies [8217fc1]
+- Updated dependencies [91113d4]
+- Updated dependencies [15cde4b]
+- Updated dependencies [6812ff1]
+- Updated dependencies [769e939]
+- Updated dependencies [c3192b2]
+- Updated dependencies [1154fd2]
+- Updated dependencies [6a48ecb]
+- Updated dependencies [817158c]
+  - @pagekitjs/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

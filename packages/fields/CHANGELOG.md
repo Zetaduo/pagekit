@@ -1,5 +1,35 @@
 # @pagekitjs/fields
 
+## 0.2.0
+
+### Minor Changes
+
+- 8217fc1: Media modal: image fields open a media library (Library with search, load more and a details pane for alt text and focal point; Upload with per-file progress and cancel; From link; custom tabs via `mediaSources`) when a `MediaAdapter` is available (`PageEditor media` or `transport.media`). `useMediaPicker()` and `MediaSourcesProvider` are exported; the media contract types now live in `@pagekitjs/core`. The modal is a lazy chunk. `Modal` no longer re-traps focus on every render when given an inline `onClose`.
+- 91113d4: Motion (#27): an `animation` field (entrance preset, load / in-view / scroll trigger, duration, delay, easing presets or a cubic-bezier editor, stagger, parallax, hover/tap micro-interactions, opt-in spring physics, replay button) and a CSS-first runtime. `animationAttrs()` (core) emits data attributes and CSS variables only; `@pagekitjs/blocks` animates them with native scroll-driven animations under `prefers-reduced-motion: no-preference`, with a lazy fallback / spring island (`motion`) loaded by `MotionRuntime` only when needed. `Section` and `Box` gain the field (Motion section). The editor canvas keeps blocks static while editing; "Play animations" in the header plays them.
+- 8b776bb: Canvas context menu (#17): right-click, Shift+F10 or the Menu key on blocks (select parent, duplicate, copy, paste after, paste properties, insert before/after, move up/down, delete) and on empty drop areas (insert block here, paste here), inside the canvas iframe. Hosts customise it with the `contextMenu` prop. `Popover` now accepts a virtual anchor, `role="menu"`, `width="auto"` and a padding `className`.
+- 15cde4b: Rich-text field (#29). `@pagekitjs/fields` adds a `rich-text` field type (in `defaultFields`): a Tiptap 3 editor, reusing the Tiptap packages Puck already depends on, loaded as a lazy chunk. Its fields-v2 toolbar has text style (paragraph / headings), bold, italic, underline, strike, inline code, link (the link field with its providers), bulleted and numbered lists, quote, code block, alignment, image (media modal) and clear formatting. Values are ProseMirror JSON; plain strings stay valid and render unchanged. `@pagekitjs/core` adds `renderRichText` / `<RichText>`, a server-safe renderer with an allow-list of nodes, marks and attributes (safe links and image sources only, no HTML injection), plus `plainTextToDoc`, `richTextToPlainText`, `isRichTextDoc`, `isRichTextEmpty` and `isSafeImageSrc`. `@pagekitjs/blocks`: the `Text` block's `text` prop is now a `rich-text` field; existing string values render exactly as before (no migration), and `BLOCK_FIELD_TYPES` includes `rich-text`.
+- 6812ff1: Link providers (#36): a framework-free `LinkProvider` API (`search` with query, cursor and `AbortSignal`; optional `resolve`) so a host CMS can offer categorised link sources (pages, posts, products…). The link field's picker shows a tab per provider, debounced async search, grouped results and Load more, and manual URL entry still works. `PageEditor linkProviders` registers providers; a built-in `pagesLinkProvider` wraps `transport.listPages`; the field option `providers` restricts and orders them. Link values gain an optional `ref` (`{ provider, id }`); `href` stays the rendered source of truth, and existing values are unchanged. `resolveLinks(tree, providers)` and `resolvePage(..., { links })` refresh hrefs from `resolve` at render or publish time (renamed slugs). Unsafe hrefs from providers are never offered or applied.
+- 769e939: 0.2.0: second minor release of Pagekit. First release published through GitHub Actions with npm trusted publishing and provenance.
+- c3192b2: Empty images show a built-in inline-SVG placeholder (`placeholderSrc`) instead of "No image"; configurable or disabled via `metadata.placeholderImage`.
+- 6a48ecb: Fields v2 (#25): a design-tool inspector. Block title row with a ⋯ block menu; collapsible caret sections (Content, Layout, Size, Spacing, Typography, Background, Border, Effects) with collapse state persisted in the UI state store; fields pick a section with the new manifest `section` key (or `metadata.pagekit.section`), otherwise one is inferred. Compact inline label-left rows (`layout`), half-width pairs with in-input labels (`width: "half"`), icon and text segmented controls (option `icon`), a redesigned switch, slider (`metadata.pagekit.control: "slider"`), select, colour row with token chip, typography row and "+" shadow effect rows, and a new box-model spacing editor (dashed margin box, padding box, Auto, edge handles, centre link). New violet accent and neutral dark palette (`--pagekit-ui-*`), 28px controls. Field APIs and stored values are unchanged.
+- 817158c: Image fields always use the media modal. Transports with only `uploadAsset` (now deprecated) are wrapped with `mediaFromTransport`, so they keep working. Library picks store an optional `mediaId` on the image value; no migration is needed.
+
+### Patch Changes
+
+- bb705d9: Popovers are collision-aware: the shared `Popover` uses `@floating-ui/react-dom` (flip, shift, size, autoUpdate), so selects and pickers near the bottom of the panel open upward, shift away from edges, and cap their height to the available space. Portal scoping, keyboard and focus behaviour are unchanged.
+- 06d0efa: rich-text: Ctrl/Cmd+Z and Ctrl/Cmd+Y (Shift+Z) handled by the field's own history no longer bubble to Puck's document-level undo, so one key press undoes one field step instead of also reverting a Puck history entry (which could drop the selection and other edits). With nothing left to undo in the field, the key press reaches Puck as before.
+- 428d9be: Selected-block chrome (#16): solid 2px accent outline with a label tab (block icon + label) on the top-left corner, a floating toolbar pill centred on the top edge (insert after, select parent, duplicate, delete) and a reorder rail on the left edge (move up / down). Hover is a thin 1px outline without the toolbar; a nested selection outlines its parent dashed; the page is no longer dimmed. The pieces flip inside at the page top, avoid each other and stay inside the canvas. Blocks: `Section` spaces its children (`space-y-4`) and headings use tight leading, so stacked blocks no longer touch. Fields: the responsive field's inner control is stacked, so its breakpoint label isn't truncated.
+- Updated dependencies [8217fc1]
+- Updated dependencies [91113d4]
+- Updated dependencies [15cde4b]
+- Updated dependencies [6812ff1]
+- Updated dependencies [769e939]
+- Updated dependencies [c3192b2]
+- Updated dependencies [1154fd2]
+- Updated dependencies [6a48ecb]
+- Updated dependencies [817158c]
+  - @pagekitjs/core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

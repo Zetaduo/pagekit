@@ -27,6 +27,7 @@ export { gradientField, GradientInput, gradientValue, gradientCss, type Gradient
 export { animationField, AnimationInput, animationValue, MOTION_REPLAY_EVENT, type AnimationOptions, type AnimationValue } from "./animation";
 export { shadowField, ShadowInput, shadowValue, shadowCss, type ShadowOptions, type ShadowValue } from "./shadow";
 export { imageField, ImageInput, imageValue, type ImageValue, type ImageOptions } from "./image";
+export { useMediaPicker, MediaSourcesProvider, mediaMimeAccept, type MediaPickOptions, type MediaSource, type MediaFieldAccept } from "./media";
 export { linkField, LinkInput, linkValue, isSafeHref, linkProps, pagePath, type LinkValue, type LinkOptions } from "./link";
 export { richTextField, RichTextInput, richTextValue, type RichTextOptions, type RichTextValue } from "./rich-text";
 export { iconField, IconInput, type IconOptions } from "./icon";
@@ -40,4 +41,3 @@ export const defaultFields: PagekitRegistry = {
 export { Modal, cx, helperClass, inputClass, monoInputClass } from "./ui";
 export { FieldShell, rowLayout, FieldResetProvider, useFieldReset, type FieldReset, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
 export * from "./builtin";
-export { useMediaPicker, MediaSourcesProvider, type MediaPickOptions, type MediaSource } from "./media";

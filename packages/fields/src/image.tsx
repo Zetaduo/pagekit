@@ -1,8 +1,9 @@
 "use client";
 import { defineField, focalPosition, placeholderImageSrc, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekitjs/core";
+import { X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { z } from "zod";
-import { useMediaPicker } from "./media";
+import { mediaMimeAccept, useMediaPicker, type MediaFieldAccept } from "./media";
 import { cx, helperClass, inputClass, Labeled, monoInputClass } from "./ui";
 
 export type ImageValue = MediaValue;
@@ -13,6 +14,33 @@ export interface ImageOptions {
   focal?: boolean;
   /** Empty preview shows a placeholder image from `ctx.placeholderImage` (default true; false = "No image" text). */
   placeholder?: boolean;
+  /**
+   * Which media the picker, library filter and upload control accept.
+   * Omit or `"image"` for images only. `"video"` for video only. `"both"` for images and videos.
+   */
+  accept?: MediaFieldAccept;
+}
+
+const VIDEO_URL = /\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i;
+
+/** Preview as video only when the field opted into video. Omitted `accept` stays an image, as before. */
+function previewIsVideo(src: string, accept?: MediaFieldAccept): boolean {
+  if (accept === "video") return true;
+  if (accept === "both") return src.startsWith("data:video/") || VIDEO_URL.test(src);
+  return false;
+}
+
+function mediaLabels(accept?: MediaFieldAccept) {
+  if (accept === "video") return { choose: "Choose video", replace: "Replace video", remove: "Remove video" };
+  if (accept === "both") return { choose: "Choose media", replace: "Replace media", remove: "Remove media" };
+  return { choose: "Choose image", replace: "Replace image", remove: "Remove image" };
+}
+
+const fileAccept = (accept?: MediaFieldAccept) => mediaMimeAccept(accept).map((a) => (a.endsWith("/") ? `${a}*` : a)).join(",");
+
+function PreviewFrame({ src, alt, focal, video }: { src: string; alt: string; focal?: FocalPoint; video: boolean }) {
+  if (video) return <video src={src} muted playsInline className="pointer-events-none size-full object-cover" />;
+  return <img src={src} alt={alt} draggable={false} className="pointer-events-none size-full object-cover" style={focal ? { objectPosition: focalPosition(focal) } : undefined} />;
 }
 
 const clamp01 = (n: number) => Math.round(Math.max(0, Math.min(1, n)) * 100) / 100;
@@ -53,13 +81,19 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
   const [error, setError] = useState<string | null>(null);
   const media = ctx.transport?.media;
   const { pick, modal } = useMediaPicker(media, ctx.portalContainer);
+  const v = value ?? { src: "" };
+  const labels = mediaLabels(field.accept);
+  const video = !!v.src && previewIsVideo(v.src, field.accept);
   const choose = async () => {
-    const [it] = (await pick({ accept: ["image/"], ...(field.focal === false ? { focal: false } : {}) })) ?? [];
+    const [it] = (await pick({ accept: mediaMimeAccept(field.accept), ...(field.focal === false || field.accept === "video" ? { focal: false } : {}) })) ?? [];
     if (!it) return;
     // The library's alt/focal are defaults; keep alt the editor already typed for this placement.
-    onChange({ src: it.src, alt: v.alt || it.alt || "", ...(it.width ? { width: it.width } : {}), ...(it.height ? { height: it.height } : {}), ...(it.focal ? { focal: it.focal } : {}), mediaId: it.id });
+    onChange({
+      src: it.src, alt: v.alt || it.alt || "", ...(it.width ? { width: it.width } : {}), ...(it.height ? { height: it.height } : {}),
+      ...(it.type === "image" && it.focal ? { focal: it.focal } : {}), mediaId: it.id,
+    });
   };
-  // With a media library the modal replaces the bare upload button (#22/#23). The bare button only remains for
+  // With a media library the preview opens the modal (#22/#23). The bare upload button only remains for
   // contexts without a library (raw Puck, custom field hosts); the editor always provides one.
   const upload = media ? undefined : ctx.transport?.uploadAsset;
   const onFile = async (file: File | undefined) => {
@@ -77,41 +111,52 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
       if (fileRef.current) fileRef.current.value = "";
     }
   };
-  const v = value ?? { src: "" };
   const set = (patch: Partial<ImageValue>) => {
     const next = { ...v, ...patch };
     onChange(next.src ? next : null);
   };
-  const emptySrc = field.placeholder === false ? null : placeholderImageSrc(ctx.placeholderImage, { width: 640, height: 360, text: "Image" }, true);
+  const emptySrc = field.placeholder === false ? null : placeholderImageSrc(ctx.placeholderImage, { width: 640, height: 360, text: field.accept === "video" ? "Video" : "Image" }, true);
   const num = (s: string) => (s === "" ? undefined : Math.max(0, Math.round(Number(s)) || 0));
+  const previewBtn = "block aspect-video w-full overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent";
   return (
     <div className="flex flex-col gap-3" data-pk-field="image">
-      {v.src && field.focal !== false ? (
+      {media && !readOnly ? (
+        v.src ? (
+          <div className="relative">
+            <button type="button" data-pk-media-open="" data-pk-media-preview="" aria-label={labels.replace} onClick={() => void choose()} className={previewBtn}>
+              <PreviewFrame src={v.src} alt="" focal={video ? undefined : v.focal} video={video} />
+            </button>
+            <button type="button" aria-label={labels.remove} data-pk-media-clear="" onClick={() => onChange(null)}
+              className="absolute top-1.5 right-1.5 inline-flex size-6 items-center justify-center rounded-ui-full border border-ui-divider bg-ui-panel text-ui-text shadow-ui-popover hover:bg-ui-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">
+              <X size={14} strokeWidth={1.5} aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <button type="button" data-pk-media-open="" data-pk-media-preview="" onClick={() => void choose()}
+            className="flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-ui-sm border border-dashed border-ui-border-input bg-ui-subtle text-ui-body font-medium text-ui-secondary hover:border-ui-tertiary hover:text-ui-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">
+            {labels.choose}
+          </button>
+        )
+      ) : v.src && !video && field.focal !== false ? (
         <FocalPicker src={v.src} alt={v.alt ?? ""} focal={v.focal} disabled={readOnly} label={field.label ?? name} onChange={(focal) => set({ focal })} />
       ) : (
         <div className="flex aspect-video items-center justify-center overflow-hidden rounded-ui-sm border border-ui-divider bg-ui-subtle">
-          {v.src ? <img src={v.src} alt={v.alt ?? ""} className="size-full object-cover" /> : emptySrc ? <img src={emptySrc} alt="Placeholder image" data-pk-placeholder="" className="size-full object-cover" /> : <span className="text-ui-helper text-ui-secondary">No image</span>}
+          {v.src ? <PreviewFrame src={v.src} alt={v.alt ?? ""} focal={video ? undefined : v.focal} video={video} /> : emptySrc ? <img src={emptySrc} alt="Placeholder image" data-pk-placeholder="" className="size-full object-cover" /> : <span className="text-ui-helper text-ui-secondary">{field.accept === "video" ? "No video" : "No image"}</span>}
         </div>
       )}
-      {v.src && field.focal !== false && v.focal ? (
+      {v.src && !video && field.focal !== false && v.focal ? (
         <div className="-mt-1 flex items-center justify-between">
           <span className={helperClass} data-pk-focal-value="">Focal {Math.round(v.focal.x * 100)}% × {Math.round(v.focal.y * 100)}%</span>
           {!readOnly ? <button type="button" className="text-ui-helper font-medium text-ui-accent-text hover:underline" onClick={() => { const { focal: _f, ...rest } = v; onChange(rest.src ? rest : null); }}>Center</button> : null}
         </div>
       ) : null}
-      {media && !readOnly ? (
-        <button type="button" onClick={() => void choose()} data-pk-media-open=""
-          className="h-8 rounded-ui-sm border border-ui-border-input bg-ui-panel px-3 text-ui-body font-medium text-ui-text hover:border-ui-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent">
-          {v.src ? "Replace image" : "Choose image"}
-        </button>
-      ) : null}
       {modal}
       {upload && !readOnly ? (
         <div className="flex flex-col gap-1">
-          <input ref={fileRef} type="file" accept="image/*" hidden aria-label={`${field.label ?? name} file`} onChange={(e) => void onFile(e.currentTarget.files?.[0])} />
+          <input ref={fileRef} type="file" accept={fileAccept(field.accept)} hidden aria-label={`${field.label ?? name} file`} onChange={(e) => void onFile(e.currentTarget.files?.[0])} />
           <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}
             className="h-8 rounded-ui-sm border border-ui-border-input bg-ui-panel px-3 text-ui-body font-medium text-ui-text hover:border-ui-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-60">
-            {busy ? "Uploading…" : v.src ? "Replace image" : "Upload image"}
+            {busy ? "Uploading…" : v.src ? `Replace ${field.accept === "video" ? "video" : field.accept === "both" ? "media" : "image"}` : `Upload ${field.accept === "video" ? "video" : field.accept === "both" ? "media" : "image"}`}
           </button>
           {error ? <span role="alert" className={cx("text-ui-helper text-ui-danger")}>{error}</span> : null}
         </div>
@@ -146,7 +191,12 @@ export const imageField = defineField<ImageValue | null, ImageOptions>({
   type: "image",
   label: "Image",
   defaultValue: null,
-  options: z.object({ dimensions: z.boolean().optional(), focal: z.boolean().optional(), placeholder: z.boolean().optional() }),
+  options: z.object({
+    dimensions: z.boolean().optional(),
+    focal: z.boolean().optional(),
+    placeholder: z.boolean().optional(),
+    accept: z.enum(["image", "video", "both"]).optional(),
+  }),
   value: imageValue,
   render: ImageInput,
 });

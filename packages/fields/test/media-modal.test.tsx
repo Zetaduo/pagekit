@@ -112,6 +112,75 @@ describe("media modal (#22)", () => {
     expect((await screen.findByRole("option", { name: "new" })).getAttribute("aria-selected")).toBe("true");
   });
 
+  it("uploads every file at once, even for a single pick, and reports each error", async () => {
+    const upload = vi.fn(async (file: File, o: { onProgress?(p: number): void } = {}) => {
+      o.onProgress?.(0.4);
+      if (file.type === "text/plain") throw new Error("nope");
+      return item(file.name.length, { id: file.name, name: file.name, alt: file.name });
+    });
+    render(<Harness media={lib([], { upload })} onPicked={() => {}} />);
+    await open();
+    fireEvent.click(screen.getByRole("tab", { name: "Upload" }));
+    const input = screen.getByLabelText("Choose files");
+    expect((input as HTMLInputElement).multiple).toBe(true);
+    expect(input.getAttribute("accept")).toBe("image/*");
+    fireEvent.change(input, { target: { files: [new File(["a"], "a.png", { type: "image/png" }), new File(["b"], "b.png", { type: "image/png" }), new File(["c"], "c.txt", { type: "text/plain" })] } });
+    expect(await screen.findByText('Unsupported file type "text/plain"')).toBeTruthy();
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(2));
+    expect(screen.getAllByRole("progressbar")).toHaveLength(3);
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Library" }).getAttribute("aria-selected")).not.toBe("true"));
+    fireEvent.click(screen.getByRole("tab", { name: "Library" }));
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    expect(screen.getAllByRole("option").filter((o) => o.getAttribute("aria-selected") === "true")).toHaveLength(1);
+    expect(screen.getByRole("option", { name: "b.png" }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("drops files anywhere in the modal, including the library, and shows an overlay", async () => {
+    const upload = vi.fn(async (file: File) => item(3, { id: file.name, name: file.name, alt: file.name }));
+    render(<Harness media={lib([item(1)], { upload })} options={{ multiple: true }} onPicked={() => {}} />);
+    const dialog = await open();
+    const root = dialog.querySelector("[data-pk-media-modal]")!;
+    const files = [new File(["a"], "one.png", { type: "image/png" }), new File(["b"], "two.png", { type: "image/png" })];
+    const fileList = Object.assign([...files], { item: (i: number) => files[i] ?? null });
+    const dt = { types: ["Files"], files: fileList, dropEffect: "none", effectAllowed: "all" };
+    fireEvent.dragEnter(screen.getByRole("searchbox", { name: "Search media" }), { dataTransfer: dt });
+    expect(root.querySelector("[data-pk-media-overlay]")).toBeTruthy();
+    expect(dialog.style.maxWidth).toBe("1040px");
+    fireEvent.dragLeave(root, { dataTransfer: dt, relatedTarget: document.body });
+    expect(root.querySelector("[data-pk-media-overlay]")).toBeNull();
+    fireEvent.dragEnter(root, { dataTransfer: dt });
+    fireEvent.drop(root, { dataTransfer: dt });
+    expect(root.querySelector("[data-pk-media-overlay]")).toBeNull();
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(3));
+    expect(screen.getAllByRole("option").filter((o) => o.getAttribute("aria-selected") === "true")).toHaveLength(2);
+  });
+
+  it("video accept filters the library and the file picker; both keeps images and videos", async () => {
+    const media = lib([
+      item(1),
+      item(2, { id: "vid", type: "video", mime: "video/mp4", name: "clip.mp4", alt: "", src: "https://cdn.test/c.mp4" }),
+      item(3, { id: "pdf", type: "file", mime: "application/pdf", name: "notes.pdf", alt: "", src: "https://cdn.test/a.pdf" }),
+    ], { upload: vi.fn(async () => item(1)) });
+    const { unmount } = render(<Harness media={media} options={{ accept: ["video/"] }} onPicked={() => {}} />);
+    await open();
+    await waitFor(() => expect(media.list).toHaveBeenCalledWith(expect.objectContaining({ type: "video" })));
+    expect(screen.getByRole("option", { name: "clip.mp4" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "Photo 1" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "notes.pdf" })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Upload" }));
+    expect(screen.getByLabelText("Choose files").getAttribute("accept")).toBe("video/*");
+    unmount();
+    (media.list as ReturnType<typeof vi.fn>).mockClear();
+    render(<Harness media={media} options={{ accept: ["image/", "video/"] }} onPicked={() => {}} />);
+    await open();
+    await screen.findByRole("option", { name: "Photo 1" });
+    expect(screen.getByRole("option", { name: "clip.mp4" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "notes.pdf" })).toBeNull();
+    expect(media.list).toHaveBeenCalled();
+    expect(media.list).not.toHaveBeenCalledWith(expect.objectContaining({ type: expect.any(String) }));
+  });
+
   it("custom sources render as tabs and can resolve the pick", async () => {
     const onPicked = vi.fn();
     render(

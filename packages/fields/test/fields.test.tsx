@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createPagekit, parseStandard, placeholderSrc, type LinkProvider } from "@pagekitjs/core";
+import { createPagekit, defineComponent, parseStandard, placeholderSrc, type LinkProvider } from "@pagekitjs/core";
 import { basicBlocks } from "@pagekitjs/blocks";
 import { defaultFields, IconInput, ImageInput, imageField, LinkInput, linkField, linkValue, SpacingInput, spacingField, spacingStyle } from "../src";
 
@@ -50,6 +50,83 @@ describe("image", () => {
     fireEvent.change(screen.getByLabelText("Hero URL"), { target: { value: "/other.png" } });
     expect(onChange).toHaveBeenLastCalledWith({ src: "/other.png", alt: "A" });
     expect(parseStandard(imageField.value!, { src: "/a", mediaId: "m1" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove image" }));
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    rerender(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={onChange} ctx={withMedia} />);
+    expect(screen.getByRole("button", { name: "Choose image" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Remove image" })).toBeNull();
+  });
+
+  it("accept limits the picker to video, both, or images when omitted", async () => {
+    const items = [
+      { id: "i", src: "https://cdn.test/a.png", type: "image" as const, mime: "image/png", alt: "Pic", createdAt: "2026-01-01T00:00:00Z" },
+      { id: "v", src: "https://cdn.test/a.mp4", type: "video" as const, mime: "video/mp4", name: "clip.mp4", createdAt: "2026-01-01T00:00:00Z" },
+      { id: "f", src: "https://cdn.test/a.pdf", type: "file" as const, mime: "application/pdf", name: "notes.pdf", createdAt: "2026-01-01T00:00:00Z" },
+    ];
+    const list = vi.fn(async (_q?: { type?: string }) => ({ items }));
+    const media = { list };
+    const open = async (accept?: "image" | "video" | "both") => {
+      const onChange = vi.fn();
+      const view = render(<ImageInput field={{ type: "image", label: "Hero", ...(accept ? { accept } : {}) }} name="img" value={null} onChange={onChange} ctx={{ ...ctx, transport: { media } }} />);
+      fireEvent.click(screen.getByRole("button", { name: accept === "video" ? "Choose video" : accept === "both" ? "Choose media" : "Choose image" }));
+      await screen.findByRole("dialog", { name: "Media library" }, { timeout: 10_000 });
+      return { onChange, view };
+    };
+    const images = await open();
+    expect(await screen.findByRole("option", { name: "Pic" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "clip.mp4" })).toBeNull();
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ type: "image" }));
+    images.view.unmount();
+
+    list.mockClear();
+    const videos = await open("video");
+    expect(await screen.findByRole("option", { name: "clip.mp4" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "Pic" })).toBeNull();
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ type: "video" }));
+    videos.view.unmount();
+
+    list.mockClear();
+    const both = await open("both");
+    expect(await screen.findByRole("option", { name: "Pic" })).toBeTruthy();
+    expect(screen.getByRole("option", { name: "clip.mp4" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "notes.pdf" })).toBeNull();
+    expect(list.mock.calls.at(-1)?.[0]?.type).toBeUndefined();
+    both.view.unmount();
+  });
+
+  it("types accept on a field, page meta, and nested component fields", () => {
+    const kit = createPagekit({
+      presets: [defaultFields],
+      pageMeta: { ogImage: { type: "image", accept: "both" } },
+      components: [defineComponent({
+        name: "Card",
+        fields: {
+          clip: { type: "image", accept: "video" } as never,
+          items: { type: "array", arrayFields: { media: { type: "image", accept: "image" } as never }, defaultItemProps: { media: null } } as never,
+          meta: { type: "object", objectFields: { poster: { type: "image" } as never } } as never,
+        },
+        defaultProps: { clip: null, items: [], meta: { poster: null } },
+        render: () => <div />,
+      })],
+      registry: {
+        manifests: [{
+          manifest: { name: "Hero", fields: { shot: { type: "image", accept: "both" }, group: { type: "object", fields: { clip: { type: "image", accept: "video" } } } } },
+          component: () => null,
+        }],
+      },
+    });
+    const card = kit.editorConfig.components.Card!.fields as Record<string, { accept?: string; arrayFields?: Record<string, { accept?: string }>; objectFields?: Record<string, { accept?: string }> }>;
+    expect(card.clip?.accept).toBe("video");
+    expect(card.items?.arrayFields?.media?.accept).toBe("image");
+    expect(card.meta?.objectFields?.poster?.accept).toBeUndefined();
+    expect((kit.pageMeta.fields.ogImage as { accept?: string }).accept).toBe("both");
+    const hero = kit.editorConfig.components.Hero!.fields as Record<string, { accept?: string; objectFields?: Record<string, { accept?: string }> }>;
+    expect(hero.shot?.accept).toBe("both");
+    expect(hero.group?.objectFields?.clip?.accept).toBe("video");
+    expect(() => createPagekit({
+      presets: [defaultFields],
+      components: [defineComponent({ name: "Bad", fields: { clip: { type: "image", accept: "pdf" } as never }, render: () => <div /> })],
+    })).toThrow(/Bad\.clip/);
   });
 });
 
@@ -120,6 +197,9 @@ describe("transport-backed UIs", () => {
     unmount();
     render(<ImageInput field={{ type: "image", label: "Hero" }} name="img" value={null} onChange={() => {}} ctx={{ portalContainer: null }} />);
     expect(screen.queryByText("Upload image")).toBeNull();
+    const { unmount: unmountVideo } = render(<ImageInput field={{ type: "image", label: "Clip", accept: "video" }} name="clip" value={null} onChange={() => {}} ctx={{ portalContainer: null, transport: { uploadAsset: async () => ({ src: "/v.mp4" }) } }} />);
+    expect(screen.getByLabelText("Clip file").getAttribute("accept")).toBe("video/*");
+    unmountVideo();
   });
 
   it("link page picker lists pages from ctx.transport.listPages and sets the path", async () => {

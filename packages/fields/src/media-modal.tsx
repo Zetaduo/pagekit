@@ -8,8 +8,9 @@ import { cx, helperClass, iconButtonClass, inputClass, Labeled, Modal } from "./
 
 /*
  * Media library modal (#22). Lazy chunk: loaded the first time a picker opens.
- * Tabs: Library (search, grid, load more, details pane with alt/focal/delete), Upload (drop or pick, per-file
- * progress + cancel), From link (URL + preview), plus host-supplied sources. Selection resolves `pick()`.
+ * Tabs: Library (search, grid, load more, details pane with alt/focal/delete), Upload (pick or drop, per-file
+ * progress + cancel), From link (URL + preview), plus host-supplied sources. Files can be dropped anywhere in
+ * the dialog. Selection resolves `pick()`.
  */
 
 const btn = "inline-flex h-8 items-center justify-center gap-1.5 rounded-ui-sm px-3 text-ui-body font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-accent disabled:opacity-50";
@@ -19,7 +20,15 @@ const outline = cx(btn, "border border-ui-border-input bg-ui-panel text-ui-text 
 const kb = (n?: number) => (n === undefined ? "" : n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${Math.round(n / 1024)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 const accepts = (accept: string[] | undefined, item: MediaItem) =>
   !accept?.length || accept.some((a) => (a.endsWith("/") ? (item.mime ?? `${item.type}/`).startsWith(a) || `${item.type}/` === a : item.mime === a || a === `${item.type}/*`));
+const fileMatches = (accept: string[], file: File) => {
+  const t = file.type || "";
+  return !accept.length || accept.some((a) => (a.endsWith("/") ? t.startsWith(a) : a.endsWith("/*") ? t.startsWith(a.slice(0, -1)) : t === a));
+};
 const errText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
+const dragHasFiles = (dt: DataTransfer | null) => {
+  const types = dt ? Array.from(dt.types) : [];
+  return types.includes("Files") || types.includes("application/x-moz-file");
+};
 
 interface UploadRow { key: string; name: string; progress: number; status: "uploading" | "done" | "error" | "cancelled"; error?: string; abort: AbortController }
 
@@ -95,11 +104,18 @@ export default function MediaModal({ open, media, container, options, sources = 
   const fileRef = useRef<HTMLInputElement>(null);
   const setRow = (key: string, patch: Partial<UploadRow>) => setUploads((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const uploadFiles = async (files: File[]) => {
-    if (!media.upload) return;
-    const list = options.multiple ? files : files.slice(0, 1);
-    await Promise.all(list.map(async (file, i) => {
+    if (!media.upload || !files.length) return;
+    setTab("upload");
+    const results: Array<MediaItem | null> = new Array(files.length).fill(null);
+    await Promise.all(files.map(async (file, i) => {
       const key = `${Date.now()}-${i}-${file.name}`;
       const abort = new AbortController();
+      if (!fileMatches(accept, file)) {
+        const error = `Unsupported file type "${file.type || "unknown"}"`;
+        setUploads((rows) => [{ key, name: file.name, progress: 1, status: "error", error, abort }, ...rows]);
+        setStatus(`${file.name} failed`);
+        return;
+      }
       setUploads((rows) => [{ key, name: file.name, progress: 0, status: "uploading", abort }, ...rows]);
       setStatus(`Uploading ${file.name}`);
       try {
@@ -107,13 +123,39 @@ export default function MediaModal({ open, media, container, options, sources = 
         setRow(key, { status: "done", progress: 1 });
         setStatus(`${file.name} uploaded`);
         added(it);
-        if (list.length === 1) setTab("library");
+        results[i] = it;
       } catch (e) {
         const cancelled = (e as { name?: string })?.name === "AbortError";
         setRow(key, { status: cancelled ? "cancelled" : "error", ...(cancelled ? {} : { error: errText(e) }) });
         setStatus(cancelled ? `${file.name} cancelled` : `${file.name} failed`);
       }
     }));
+    const done = results.filter((it): it is MediaItem => !!it);
+    if (done.length) {
+      const ids = done.map((it) => it.id);
+      setSelected((s) => (options.multiple ? [...new Set([...s, ...ids])] : [ids[ids.length - 1]!]));
+    }
+    if (done.length === files.length) setTab("library");
+  };
+
+  const onDragEnter = (e: React.DragEvent) => {
+    if (!media.upload || !dragHasFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(true);
+  };
+  const onDragOver = (e: React.DragEvent) => {
+    if (!media.upload || !dragHasFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  };
+  const onDragLeave = (e: React.DragEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false);
+  };
+  const onDrop = (e: React.DragEvent) => {
+    if (!media.upload) return;
+    e.preventDefault();
+    setDrag(false);
+    void uploadFiles(Array.from(e.dataTransfer.files ?? []));
   };
 
   // Link tab
@@ -151,8 +193,16 @@ export default function MediaModal({ open, media, container, options, sources = 
   );
 
   return (
-    <Modal open={open} onClose={onClose} title={options.title ?? "Media library"} container={container} width={880} footer={footer}>
-      <div className="flex h-[min(560px,64vh)] min-h-0 flex-col" data-pk-media-modal="">
+    <Modal open={open} onClose={onClose} title={options.title ?? "Media library"} container={container} width={1040} footer={footer}>
+      <div className="relative flex h-[min(640px,calc(80vh-6.5rem))] min-h-0 flex-col" data-pk-media-modal=""
+        onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+        {drag ? (
+          <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-ui-accent bg-ui-accent-soft/95 px-6 text-center" data-pk-media-overlay="" aria-hidden>
+            <Upload size={28} strokeWidth={1.5} />
+            <p className="text-ui-body font-medium text-ui-text">Drop to upload</p>
+            <p className="text-ui-helper text-ui-secondary">{accept.map((a) => a.replace(/\/$/, "")).join(", ")}</p>
+          </div>
+        ) : null}
         <div role="tablist" aria-label="Media sources" className="flex h-10 shrink-0 items-end gap-4 border-b border-ui-divider px-4">
           {tabs.map((t) => (
             <button key={t.id} type="button" role="tab" id={`${id}-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`${id}-panel`} tabIndex={tab === t.id ? 0 : -1}
@@ -220,15 +270,13 @@ export default function MediaModal({ open, media, container, options, sources = 
             </>
           ) : tab === "upload" ? (
             <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
-              <input ref={fileRef} type="file" hidden multiple={options.multiple} accept={accept.map((a) => (a.endsWith("/") ? `${a}*` : a)).join(",")} aria-label="Choose files"
+              <input ref={fileRef} type="file" hidden multiple accept={accept.map((a) => (a.endsWith("/") ? `${a}*` : a)).join(",")} aria-label="Choose files"
                 onChange={(e) => { const f = Array.from(e.currentTarget.files ?? []); e.currentTarget.value = ""; void uploadFiles(f); }} />
               <div data-pk-media-drop="" data-drag={drag || undefined}
-                onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
-                onDrop={(e) => { e.preventDefault(); setDrag(false); void uploadFiles(Array.from(e.dataTransfer.files)); }}
                 className="flex flex-1 flex-col items-center justify-center gap-2 rounded-ui-lg border-2 border-dashed border-ui-border-input bg-ui-subtle p-6 text-center data-drag:border-ui-accent data-drag:bg-ui-accent-soft">
                 <Upload size={24} strokeWidth={1.5} aria-hidden className="text-ui-secondary" />
                 <p className="text-ui-body text-ui-text">Drop files here, or</p>
-                <button type="button" className={outline} onClick={() => fileRef.current?.click()}>Choose {options.multiple ? "files" : "a file"}</button>
+                <button type="button" className={outline} onClick={() => fileRef.current?.click()}>Choose files</button>
                 <p className="text-ui-helper text-ui-secondary">{accept.map((a) => a.replace(/\/$/, "")).join(", ")}{media.capabilities?.maxBytes ? ` · up to ${kb(media.capabilities.maxBytes)}` : ""}</p>
               </div>
               {uploads.length ? (

@@ -75,8 +75,9 @@ const media = httpMedia({ baseUrl: "/api", presigned: true });
 ```
 
 ## The media modal
-When the editor has a media library, image fields show **Choose image**, which opens the media modal
-instead of the bare upload button:
+When the editor has a media library, the image field's preview opens the media modal instead of a separate
+button. An empty field shows **Choose image** (or **Choose video** / **Choose media**). Clicking the preview
+replaces the file; the X on the preview clears it back to that empty state.
 
 ```tsx
 <PageEditor kit={kit} transport={fetchTransport({ baseUrl: "/api", media: true })} pageId={id} />
@@ -85,8 +86,11 @@ instead of the bare upload button:
 ```
 
 - **Library:** search, a thumbnail grid (arrow keys move, Space toggles, Enter selects), *Load more* paging,
-  and a details pane for alt text, the focal point and deletion.
-- **Upload:** drag and drop or a file picker, with per-file progress, cancel and errors (announced in a live region).
+  and a details pane for alt text, the focal point and deletion. Dropped files upload from here too: while a
+  drag is over the dialog an upload overlay is shown, and every dropped file is uploaded.
+- **Upload:** a multi-file picker or drag and drop, with per-file progress, cancel and errors (announced in a live region).
+  The field option `accept` (`"image"` default, `"video"`, or `"both"`) filters the library and the picker's accept list,
+  on the field itself and on fields nested in a component (`{ type: "image", accept: "video" }`). Omitting it keeps images only.
 - **From link:** URL, alt text and a preview, added through `addFromUrl`.
 - **Custom tabs:** each `MediaSource` (`{ id, label, icon?, render({ select, add, close, options }) }`)
   becomes a tab, e.g. a stock-photo search or a DAM.

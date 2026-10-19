@@ -67,6 +67,19 @@ test("upload with progress lands in the library and is selected; cancel and erro
   await expect(frame(page).locator('[data-pk="Image"] img[src^="data:image/png"]').first()).toBeAttached();
 });
 
+test("several files upload together from one picker", async ({ page }) => {
+  const modal = await openModal(page);
+  await modal.getByRole("tab", { name: "Upload" }).click();
+  await expect(modal.locator("input[type=file]")).toHaveJSProperty("multiple", true);
+  await modal.locator("input[type=file]").setInputFiles([
+    { name: "one.png", mimeType: "image/png", buffer: PNG },
+    { name: "two.png", mimeType: "image/png", buffer: PNG },
+  ]);
+  await expect(modal.getByRole("tab", { name: "Library" })).toHaveAttribute("aria-selected", "true");
+  await expect(modal.locator("[data-pk-media-item]")).toHaveCount(8);
+  await expect(modal.getByRole("option", { selected: true })).toHaveCount(1);
+});
+
 test("add from a link, delete from the library, and a custom source tab", async ({ page }) => {
   const modal = await openModal(page);
   await modal.getByRole("tab", { name: "From link" }).click();

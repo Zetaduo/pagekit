@@ -2,6 +2,20 @@
 import type { MediaAdapter, MediaItem } from "@pagekitjs/core";
 import { createContext, lazy, Suspense, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
+/**
+ * Which media an image/media field accepts.
+ * Omit or `"image"` for images only (the historical default). `"video"` is video only.
+ * `"both"` is images and videos.
+ */
+export type MediaFieldAccept = "image" | "video" | "both";
+
+/** MIME prefixes for {@link MediaFieldAccept}. Omitted and `"image"` stay images only. */
+export function mediaMimeAccept(accept?: MediaFieldAccept): string[] {
+  if (accept === "video") return ["video/"];
+  if (accept === "both") return ["image/", "video/"];
+  return ["image/"];
+}
+
 /** Options for one media pick. */
 export interface MediaPickOptions {
   /** MIME types or prefixes. Default images only (`["image/"]`). */

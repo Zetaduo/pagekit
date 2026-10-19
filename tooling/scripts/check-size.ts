@@ -24,7 +24,8 @@ const budgets: Array<[string, number, number]> = [
   // Counted recursively since Phase 7 (builtin/ was previously skipped); per-file gzip overstates a bundled total.
   // 40 → 44 kB for fields v2 (#25): box-model spacing, slider, switch, icon segmented, effect rows (~+4 kB gz).
   // 44 → 45 kB when #27 (animation field shell) met #29 (rich-text field shell): 44.6 kB combined; both editors stay lazy.
-  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js", "animation-editor.js", "rich-text-editor.js"]), 45 * KB],
+  // 45 → 46 kB: image field preview (click to replace, X to clear) and the accept option live in the eager field; the modal stays lazy.
+  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js", "animation-editor.js", "rich-text-editor.js"]), 46 * KB],
   ["@pagekitjs/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
   ["@pagekitjs/fields link-picker.js (lazy)", gz(path.join(dist("fields"), "link-picker.js")), 3 * KB],
   ["@pagekitjs/fields animation-editor.js (lazy)", gz(path.join(dist("fields"), "animation-editor.js")), 4 * KB],

@@ -6,8 +6,10 @@ name: Release
 #      (`changeset version && bun install`, so bun.lock carries the new versions). It never publishes.
 #   2. publish (only when no changesets are pending AND some public package version isn't on npm yet, i.e. right
 #      after the Version Packages PR merged): build → `bun pm pack` per package (rewrites workspace:/catalog:) →
-#      `npm publish <tgz>` with OIDC trusted publishing (no NPM_TOKEN) and provenance → `changeset tag` → push tags.
-#      Runs in the `npm` environment, which the npm trusted publisher is bound to.
+#      `npm publish <tgz>` → `changeset tag` → push tags. Runs in the `npm` environment.
+#      GitHub-hosted runner: OIDC trusted publishing (id-token; no NPM_TOKEN) and, once the repo is public, provenance.
+#      Self-hosted runner: npm does not accept OIDC from self-hosted runners, so the job uses the NPM_TOKEN secret
+#      and publishes without provenance. See docs/ci/self-hosted-runner.md.
 #   3. github-release: the GitHub Release v<@pagekitjs/kit version> with CHANGELOG notes and every tarball attached
 #      (release-tarballs.yml).
 # workflow_dispatch: dry run only (pack + `npm publish --dry-run` + release notes preview as an artifact). It publishes,
@@ -24,10 +26,11 @@ concurrency:
 permissions:
   contents: read
 
+# Runner selection: docs/ci/self-hosted-runner.md
 jobs:
   version:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux","x64"]') }}
     permissions:
       contents: write # the Version Packages branch
       pull-requests: write # the Version Packages PR
@@ -59,19 +62,18 @@ jobs:
 
   publish:
     needs: version
-    if: needs.version.outputs.pending == 'false' && needs.version.outputs.unpublished != ''
-    runs-on: ubuntu-latest
+    if: needs.version.outputs.pending == 'false' && needs.version.outputs.unpublished != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux","x64"]') }}
     environment: npm # must match the "Environment" of every package's trusted publisher on npmjs.com
     permissions:
       contents: write # push the release tags
-      id-token: write # npm trusted publishing (OIDC) + provenance
+      id-token: write # OIDC trusted publishing, used only when this job lands on a GitHub-hosted runner
     outputs:
       published: ${{ steps.publish.outputs.published }}
       tag: ${{ steps.tags.outputs.tag }}
     env:
-      # npm can't generate provenance for a private repository and rejects --provenance there; publish without it until
-      # the repository is public (trusted publishing itself works either way).
-      NPM_CONFIG_PROVENANCE: ${{ github.event.repository.private && 'false' || 'true' }}
+      # Provenance requires a public repository AND a GitHub-hosted runner. npm rejects --provenance otherwise.
+      NPM_CONFIG_PROVENANCE: ${{ github.event.repository.private == false && runner.environment == 'github-hosted' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -96,16 +98,38 @@ jobs:
             if (!ge(v(node), [22, 14, 0])) throw new Error(`node ${node} < 22.14.0`);
           ' "$(npm --version)"
           if [ "$NPM_CONFIG_PROVENANCE" = false ]; then
-            echo "::warning::${GITHUB_REPOSITORY} is private: npm can't attach provenance, publishing without it."
+            if [ "$RUNNER_ENVIRONMENT" != "github-hosted" ]; then
+              echo "::warning::Self-hosted runner: publishing with NPM_TOKEN and without provenance. npm trusted publishing (OIDC) is GitHub-hosted only."
+            else
+              echo "::warning::${GITHUB_REPOSITORY} is private: npm can't attach provenance, publishing without it."
+            fi
           fi
       - run: bun install --frozen-lockfile
       - name: Git identity for the release tags
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      # build → release.ts (bun pm pack + npm publish <tgz>, skips versions already on npm) → changeset tag
+      # build → release.ts (bun pm pack + npm publish <tgz>, skips versions already on npm) → changeset tag.
+      # npm trusted publishing (OIDC) is supported on GitHub-hosted runners only
+      # (https://docs.npmjs.com/trusted-publishers/). On a self-hosted runner the CLI would see the Actions
+      # id-token, try OIDC, and fail, so hide that token and use NPM_TOKEN instead.
       - id: publish
-        run: bun run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = "github-hosted" ]; then
+            echo "GitHub-hosted runner: npm trusted publishing (OIDC). NPM_TOKEN is not used."
+            unset NPM_TOKEN NODE_AUTH_TOKEN
+          else
+            if [ -z "$NPM_TOKEN" ]; then
+              echo "::error::npm trusted publishing does not support self-hosted runners. Add the NPM_TOKEN secret to the npm environment (granular access token with bypass 2FA), or set CI_RUNNER to [\"ubuntu-latest\"] once GitHub-hosted Actions can start."
+              exit 1
+            fi
+            echo "Self-hosted runner: publishing with NPM_TOKEN (no OIDC, no provenance)."
+            export NODE_AUTH_TOKEN="$NPM_TOKEN"
+            unset ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL NPM_ID_TOKEN
+          fi
+          bun run release
       - id: tags
         name: Push tags
         env:
@@ -132,8 +156,8 @@ jobs:
       published: ${{ needs.publish.outputs.published }}
 
   dry-run:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux","x64"]') }}
     steps:
       - uses: actions/checkout@v5
         with:

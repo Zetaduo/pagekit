@@ -91,11 +91,23 @@ value to match the publishing repository.
 - The Version Packages PR is opened with `GITHUB_TOKEN`, so GitHub doesn't run CI on it. To get checks, close and
   reopen the PR, or push a commit to its branch (`changeset-release/main`).
 
-### 3. Provenance
-npm only generates provenance for a **public** repository. While `Zetaduo/pagekit` is private, the workflow publishes
-without it (it sets `NPM_CONFIG_PROVENANCE=false` and logs a warning, because `--provenance` would make npm reject the
-publish). Trusted publishing works either way. After the repository is made public, provenance is attached
-automatically with no change.
+### 3. Provenance and where publish runs
+npm trusted publishing (OIDC) supports **GitHub-hosted runners only**. Self-hosted runners are not supported
+([trusted publishers](https://docs.npmjs.com/trusted-publishers/)); the CLI reports `ENEEDAUTH` there. Provenance has
+the same limit, and also requires a **public** repository.
+
+The publish job follows `CI_RUNNER` (self-hosted by default; see
+[docs/ci/self-hosted-runner.md](docs/ci/self-hosted-runner.md)):
+
+- **GitHub-hosted** (`CI_RUNNER` = `["ubuntu-latest"]`): OIDC, no token. Provenance is attached only when the repository
+  is public. While it is private the workflow sets `NPM_CONFIG_PROVENANCE=false`.
+- **Self-hosted** (the default while hosted Actions are billing-locked): the job does not use OIDC. It publishes with
+  the `NPM_TOKEN` secret on the `npm` environment and without provenance. Create a granular access token that can
+  publish `@pagekitjs/*` and `create-pagekit`, with bypass 2FA, and store it as the environment secret `NPM_TOKEN`.
+  If a package's publishing access is "disallow tokens", token publish is rejected; allow tokens again, or switch
+  `CI_RUNNER` back to GitHub-hosted once billing lets those runners start.
+
+Do not restrict the `npm` environment to GitHub's hosted runner group while publishes run on the org runner.
 
 ## Branches
 `main` carries the released line. Work happens on feature branches (or an integration branch such as `v0.2.0`) and

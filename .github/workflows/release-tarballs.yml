@@ -29,9 +29,12 @@ concurrency: release-tarballs-${{ github.ref }}
 permissions:
   contents: write # create the release (and its tag) + upload assets
 
+# Runner selection: docs/ci/self-hosted-runner.md
 jobs:
   tarballs:
-    runs-on: ubuntu-latest
+    # Fork PRs never reach this workflow today; the guard stays so a future pull_request trigger cannot land on our machines.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted","linux","x64"]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2

@@ -12,6 +12,7 @@ import {
   exportSchema,
   fieldSchema,
   parseSchemaDocument,
+  resolveLink,
   runAction,
   validatePage,
 } from "../src";
@@ -155,6 +156,16 @@ describe("adapters", () => {
     const out = await resolve({ props: { id: "p1" } }, { metadata: { pagekitAdapters: kit.adapters, pagekitMode: "draft", pagekitSignal: signal } });
     expect(out.props).toMatchObject({ id: "p1!", product: "loaded:p1" });
     expect(seen).toEqual([{ req: { component: "Product", key: "product", props: { id: "p1" }, args: { id: "p1" } }, mode: "draft", signal }]);
+  });
+
+  it("drops unsafe hrefs returned by a custom LinkAdapter", () => {
+    const kit = createPagekit({
+      adapters: { link: { resolve: (value) => ({ href: value?.href ?? "javascript:alert(1)" }) } },
+    });
+    expect(resolveLink({ href: "javascript:alert(1)" }, kit.adapters).href).toBe("#");
+    expect(resolveLink({ href: "/pricing" }, kit.adapters).href).toBe("/pricing");
+    expect(resolveLink(undefined, kit.adapters).href).toBe("#");
+    expect(resolveLink(null, createPagekit().adapters).href).toBe("");
   });
 
   it("runs an action through the host adapter", async () => {

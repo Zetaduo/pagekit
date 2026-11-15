@@ -4,7 +4,7 @@ Scope: render path (blocks, `PageRender`), editor, persistence handler, theme, a
 
 | Area | Finding | Status |
 |---|---|---|
-| Links | `Button` passed `href` straight to `<a>` / the host `Link`, so `javascript:` relied on React 19's URL blocking only. | **Fixed:** every link goes through `linkProps` (`isSafeHref`: http(s), mailto, tel, `/`, `#`; anything else becomes `#`) with `noopener noreferrer` on new tabs. |
+| Links | `Button` passed `href` straight to `<a>` / the host `Link`, so `javascript:` relied on React 19's URL blocking only. A custom `LinkAdapter` could return the same URL. | **Fixed:** every link goes through `linkProps` (`isSafeHref`: http(s), mailto, tel, `/`, `#`; anything else becomes `#`) with `noopener noreferrer` on new tabs. `resolveLink` and `resolveHostLink` apply the same clamp to adapter results. |
 | Form | `Form.action` wasn't checked (`javascript:` form action). | **Fixed:** unsafe actions are dropped, so the form falls back to the JS handler only. |
 | Raw HTML | `createEmbedBlock` is opt-in and **requires** a host sanitizer. FAQ JSON-LD escapes `<`. Rich text is rendered by Puck, with no `dangerouslySetInnerHTML` in blocks. | OK |
 | CSS injection | Page `tokens` accept only `--pagekit-*` names, with values free of `;{}`. Theme stacks and shadows are regex-limited (no `;{}<>`) and colours are `#rrggbb`. Inline styles go through React (no string CSS). | OK |

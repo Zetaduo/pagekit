@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { twMerge } from "tailwind-merge";
-import { linkProps, type LinkResolution, type PagekitAdapters, type LinkValue } from "@pagekitjs/core";
+import { linkProps, safeLinkResolution, type LinkResolution, type PagekitAdapters, type LinkValue } from "@pagekitjs/core";
 
 /** Merge class lists; later classes win (user `className` passthrough). Literal classes only (Tailwind scanner). */
 export function cn(...parts: Array<string | false | null | undefined>): string {
@@ -71,9 +71,10 @@ export function resolveHostLink(value: LinkValue | null | undefined, puck: any):
   const metadata = (puck?.metadata ?? {}) as { pagekitAdapters?: PagekitAdapters; pagekitMode?: string; components?: InjectedComponents };
   const legacy = metadata.components ?? {};
   const mode = metadata.pagekitMode === "draft" ? "draft" : "published";
-  const resolved = metadata.pagekitAdapters?.link
+  const raw = metadata.pagekitAdapters?.link
     ? metadata.pagekitAdapters.link.resolve(value, { mode, metadata: puck?.metadata })
     : fallbackLink(value);
+  const resolved = safeLinkResolution(raw);
   return { ...resolved, ...(resolved.Link || !legacy.Link ? {} : { Link: legacy.Link }) };
 }
 

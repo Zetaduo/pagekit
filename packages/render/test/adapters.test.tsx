@@ -34,6 +34,25 @@ describe("resolvePage adapters", () => {
     expect(resolved.content[0]!.props).toMatchObject({ product: "draft:p1" });
   });
 
+  it("treats an unpublished envelope as draft data", async () => {
+    const envelope = { schemaVersion: 1, id: "home", draft: page };
+    const resolved = await resolvePage(envelope as never, kit, { migrate: false });
+    expect(resolved.content[0]!.props).toMatchObject({ product: "draft:p1" });
+  });
+
+  it("uses the published snapshot when one exists, and honours an explicit mode", async () => {
+    const envelope = {
+      schemaVersion: 1,
+      id: "home",
+      draft: page,
+      published: { data: { root: { props: {} }, content: [{ type: "Product", props: { id: "pub", product: "" } }] } },
+    };
+    const resolved = await resolvePage(envelope as never, kit, { migrate: false });
+    expect(resolved.content[0]!.props).toMatchObject({ product: "published:pub" });
+    const forced = await resolvePage(envelope as never, kit, { migrate: false, published: false, mode: "published" });
+    expect(forced.content[0]!.props).toMatchObject({ product: "published:p1" });
+  });
+
   it("forwards an AbortSignal and lets resolvePage override the adapter", async () => {
     const signal = new AbortController().signal;
     let seen: AbortSignal | undefined;

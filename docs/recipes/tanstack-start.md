@@ -8,7 +8,7 @@ pagekit packages do not import `@tanstack/*`. The router, the link component and
 
 ```tsx
 // src/editor/kit.ts
-import { createPagekit } from "@pagekitjs/core";
+import { createPagekit, isSafeHref } from "@pagekitjs/core";
 import { basicBlockRenders } from "@pagekitjs/blocks";
 import { basicBlockSchemas } from "@pagekitjs/blocks/schema";
 import { defaultFields } from "@pagekitjs/fields";
@@ -22,7 +22,7 @@ export const editorKit = createPagekit({
   adapters: {
     link: {
       resolve(value) {
-        const href = value?.href ?? "";
+        const href = value?.href && isSafeHref(value.href) ? value.href : "";
         return { href, Link };
       },
     },
@@ -30,7 +30,7 @@ export const editorKit = createPagekit({
 });
 ```
 
-`basicBlockRendersFromAdmin` is your map. You can start from `basicBlockRenders` in `@pagekitjs/blocks` and replace the blocks that must use the admin's design system. The public site does not use this module.
+`basicBlockRenders` is the reference map. Replace the blocks that must use the admin's design system. The public site does not use this module. Reference blocks also drop an unsafe href if this adapter returns one; keep the `isSafeHref` check so other host renders do too.
 
 ## Editor route
 

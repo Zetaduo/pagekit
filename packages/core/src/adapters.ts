@@ -3,7 +3,7 @@
  * Saved pages stay pure data. Nothing here imports a router, a design system or an app.
  */
 import type { ComponentType, ReactNode } from "react";
-import { linkProps, type LinkValue } from "./values";
+import { isSafeHref, linkProps, type LinkValue } from "./values";
 import type { MediaAdapter } from "./media";
 import { themeVars, type Theme, type ThemeMode } from "./theme";
 
@@ -162,8 +162,19 @@ export function mergeAdapters(base: PagekitAdapters, over?: Partial<PagekitAdapt
   };
 }
 
+/**
+ * Replace an unsafe href (`javascript:`, `data:`, …) with `#`, matching `linkProps`.
+ * Reference blocks and {@link resolveLink} apply this after a host adapter returns, so a buggy
+ * adapter cannot put an unsafe URL on an `<a>` or a host link component.
+ */
+export function safeLinkResolution(resolution: LinkResolution): LinkResolution {
+  const href = typeof resolution.href === "string" ? resolution.href : "";
+  if (href && isSafeHref(href)) return { ...resolution, href };
+  return { ...resolution, href: href ? "#" : "" };
+}
+
 export function resolveLink(value: LinkValue | null | undefined, adapters: PagekitAdapters, ctx?: Partial<AdapterContext>): LinkResolution {
-  return adapters.link.resolve(value, { mode: ctx?.mode ?? "published", ...ctx });
+  return safeLinkResolution(adapters.link.resolve(value, { mode: ctx?.mode ?? "published", ...ctx }));
 }
 
 export async function runAction(action: ActionValue | null | undefined, adapters: PagekitAdapters, ctx?: Partial<AdapterContext>): Promise<void> {

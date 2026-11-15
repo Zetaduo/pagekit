@@ -45,6 +45,8 @@ const link: LinkAdapter = {
 
 **Default:** `defaultLinkAdapter` uses `linkProps` (safe http(s), mailto, tel, `/` or `#` only) and no host component, so blocks render an `<a>`. Reference blocks call `resolveHostLink`, which uses the adapter when `<PageRender>` or `<PageEditor>` put it on metadata, and still honours a deprecated `metadata.components.Link`.
 
+`resolveHostLink` and `resolveLink` still replace an unsafe href with `#` after the adapter returns, the same rule as `linkProps`. A host render that calls `adapter.link.resolve` itself should check `isSafeHref` before following the URL.
+
 ## ThemeAdapter
 
 Maps a pagekit `Theme` document onto whatever the host's CSS expects, and can add canvas CSS for the editor iframe.

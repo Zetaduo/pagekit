@@ -27,7 +27,10 @@ export interface ResolvePageOptions {
   links?: readonly LinkProvider[];
   /** Overrides `kit.adapters` for this resolve (draft fetches, a request-scoped signal, …). */
   adapters?: Partial<PagekitAdapters>;
-  /** `"draft"` in the editor, `"published"` on the public site. Default follows `published`. */
+  /**
+   * `"draft"` in the editor, `"published"` on the public site.
+   * Default matches the snapshot actually rendered: draft when `published` is false or the envelope has no published version.
+   */
   mode?: "draft" | "published";
   /** Forwarded to `DataAdapter.load` as `ctx.signal`. */
   signal?: AbortSignal;
@@ -40,13 +43,14 @@ export interface ResolvePageOptions {
  */
 export async function resolvePage(page: PageEnvelope | Data, kit: Pagekit, opts: ResolvePageOptions = {}): Promise<Data> {
   const env = isEnvelope(page) && opts.migrate !== false ? migratePage(page, kit, typeof opts.migrate === "object" ? opts.migrate : {}) : page;
-  let data = isEnvelope(env) ? pickData(env, opts.published) : env;
+  const picked = isEnvelope(env) ? pickSnapshot(env, opts.published) : { data: env, mode: opts.published === false ? "draft" as const : "published" as const };
+  let data = picked.data;
   if (opts.missing !== "keep") {
     const onMissing = opts.onMissing ?? ((t: string) => console.warn(`pagekit: page uses unknown component "${t}"; it is not rendered`));
     data = dropMissingComponents(data, kit.renderConfig.components, onMissing);
   }
   const adapters = opts.adapters ? mergeAdapters(kit.adapters, opts.adapters) : mergeAdapters(kit.adapters, opts.metadata?.pagekitAdapters as Partial<PagekitAdapters> | undefined);
-  const mode = opts.mode ?? (opts.published === false ? "draft" : "published");
+  const mode = opts.mode ?? picked.mode;
   const metadata = {
     ...(opts.metadata ?? {}),
     pagekitAdapters: adapters,
@@ -62,10 +66,14 @@ function isEnvelope(p: PageEnvelope | Data): p is PageEnvelope {
   return typeof (p as PageEnvelope).schemaVersion === "number" && "draft" in p;
 }
 
-function pickData(page: PageEnvelope, published: boolean | undefined): Data {
-  if (published === false) return page.draft;
-  if (published === true && !page.published) throw new Error(`pagekit: page "${page.id}" has no published version`);
-  return page.published?.data ?? page.draft;
+function pickSnapshot(page: PageEnvelope, published: boolean | undefined): { data: Data; mode: "draft" | "published" } {
+  if (published === false) return { data: page.draft, mode: "draft" };
+  if (published === true) {
+    if (!page.published) throw new Error(`pagekit: page "${page.id}" has no published version`);
+    return { data: page.published.data, mode: "published" };
+  }
+  if (page.published) return { data: page.published.data, mode: "published" };
+  return { data: page.draft, mode: "draft" };
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- prop maps are dynamic */

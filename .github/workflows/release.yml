@@ -160,3 +160,4 @@ jobs:
         with:
           name: release-dry-run
           path: .release/
+          retention-days: 3

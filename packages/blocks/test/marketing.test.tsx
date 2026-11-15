@@ -67,7 +67,11 @@ describe("security review (Phase 7)", () => {
     const R = (Button as unknown as { render: (p: Record<string, unknown>) => React.ReactElement }).render;
     const html = renderToStaticMarkup(<R label="x" href={{ href: "javascript:alert(1)" }} variant="primary" size="md" fullWidth={false} puck={{ isEditing: false, metadata: {} }} />);
     expect(html).not.toContain("javascript:");
-    const HostileLink = (p: { href: string; children?: React.ReactNode }) => <a href={p.href}>{p.children}</a>;
+    const seen: string[] = [];
+    const HostileLink = (p: { href: string; children?: React.ReactNode }) => {
+      seen.push(...Object.keys(p));
+      return <a href={p.href}>{p.children}</a>;
+    };
     const hostile = renderToStaticMarkup(
       <R
         label="x"
@@ -80,6 +84,8 @@ describe("security review (Phase 7)", () => {
     );
     expect(hostile).not.toContain("javascript:");
     expect(hostile).toContain('href="#"');
+    expect(seen).not.toContain("Link");
+    expect(seen).toContain("href");
     const F = (Form as unknown as { render: (p: Record<string, unknown>) => React.ReactElement }).render;
     const f = renderToStaticMarkup(<F formId="c" fields={[]} submitLabel="Send" successMessage="ok" action="javascript:alert(1)" puck={{ isEditing: false, metadata: {} }} />);
     expect(f).not.toContain("javascript:");

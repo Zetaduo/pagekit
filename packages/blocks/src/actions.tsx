@@ -27,11 +27,12 @@ export const Button = defineComponent<ButtonProps>({
     // Security review (Phase 7): same safe-href + rel rules as every other link (linkProps).
     const lp = resolveHostLink(href, puck);
     if (lp.href && !puck.isEditing) {
-      const { Link } = lp;
+      const { href: linkHref, target, rel, title, Link } = lp;
+      const linkProps = { href: linkHref, target, rel, title, className };
       return Link ? (
-        <span ref={puck.dragRef} data-pk="Button" className={fullWidth ? "block" : "inline-block"}><Link {...lp} href={lp.href} className={className}>{body}</Link></span>
+        <span ref={puck.dragRef} data-pk="Button" className={fullWidth ? "block" : "inline-block"}><Link {...linkProps}>{body}</Link></span>
       ) : (
-        <a ref={puck.dragRef} data-pk="Button" {...lp} className={className}>{body}</a>
+        <a ref={puck.dragRef} data-pk="Button" {...linkProps}>{body}</a>
       );
     }
     return <button ref={puck.dragRef} data-pk="Button" type="button" className={className}>{body}</button>;

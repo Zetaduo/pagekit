@@ -3,7 +3,7 @@
  * @packageDocumentation
  * @module @pagekitjs/fields
  */
-import type { PagekitRegistry } from "@pagekitjs/core";
+import { fieldSchema, type FieldSchema, type PagekitRegistry } from "@pagekitjs/core";
 import { colorField } from "./color";
 import { iconField } from "./icon";
 import { imageField } from "./image";
@@ -17,6 +17,7 @@ import { gradientField } from "./gradient";
 import { shadowField } from "./shadow";
 import { animationField } from "./animation";
 import { richTextField } from "./rich-text";
+import { actionField } from "./action";
 
 export { colorField, ColorInput, normalizeHex, colorValue, type ColorOptions } from "./color";
 export { typographyField, TypographyInput, typographyValue, typographyStyle, TYPE_PRESETS, type TypographyOptions, type TypographyValue } from "./typography";
@@ -32,12 +33,16 @@ export { linkField, LinkInput, linkValue, isSafeHref, linkProps, pagePath, type 
 export { richTextField, RichTextInput, richTextValue, type RichTextOptions, type RichTextValue } from "./rich-text";
 export { iconField, IconInput, type IconOptions } from "./icon";
 export { spacingField, SpacingInput, spacingStyle, spacingValue, SPACE_KEYS, type SpaceKey, type SpaceSide, type SpacingValue, type SpacingSides, type SpacingOptions } from "./spacing";
+export { actionField, ActionInput } from "./action";
 export { Popover, type VirtualAnchor, PillToggle, Segmented, MiniSelect, SubRow } from "./ui";
 
 /** Default field preset for `createPagekit({ presets: [defaultFields, basicBlocks] })`. */
 export const defaultFields: PagekitRegistry = {
-  fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField, animationField, richTextField],
+  fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField, animationField, richTextField, actionField],
 };
+
+/** Value schemas for `defaultFields`, without the editor inputs. See `@pagekitjs/fields/schema`. */
+export const defaultFieldSchemas: readonly FieldSchema[] = (defaultFields.fields ?? []).map((f) => fieldSchema(f));
 export { Modal, cx, helperClass, inputClass, monoInputClass } from "./ui";
 export { FieldShell, rowLayout, FieldResetProvider, useFieldReset, type FieldReset, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
 export * from "./builtin";

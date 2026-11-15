@@ -72,7 +72,7 @@ bun run build                  # turbo run build (all packages)
 bun run typecheck              # turbo run typecheck (tsc --noEmit per package)
 bun run test                   # turbo run test (vitest run per package)
 bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root + token defaults present (after build)
-bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src
+bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src; core/editor/fields/render/persistence also refuse routers (@tanstack/*, react-router, …) and app code
 bun run check:codegen         # playground: pagekit validate (Node) + generate --check (Bun)
 bun run check:contrast        # WCAG AA for --pagekit-ui-* text/border pairs (light + dark)
 bun run check:pack             # publish dry-run on a temp copy (changeset version, bun install, bun pm pack, npm publish --dry-run, turbo prune)
@@ -203,7 +203,7 @@ blocks/<kebab-folder>/
 
 ## Editor notes (Phase 3)
 
-- The editor never imports a router or app module: navigation via `onExit`, extras via `slots` (`headerStart`, `headerEnd`, `leftTabs`), strings via `dictionary` (`pagekit.*` keys; the same object goes to Puck's Dictionary). `bun run check:imports` fails CI on `@/`, `next/*`, `hono` or `@astryxdesign/*` in `packages/*/src`.
+- The editor never imports a router or app module: navigation via `onExit`, extras via `slots` (`headerStart`, `headerEnd`, `leftTabs`), strings via `dictionary` (`pagekit.*` keys; the same object goes to Puck's Dictionary). `bun run check:imports` fails CI on `@/`, `next/*`, `hono` or `@astryxdesign/*` in `packages/*/src`, and on router libraries (`@tanstack/*`, `react-router`, `@remix-run/*`, …) or app packages in `core`, `editor`, `fields`, `render` and `persistence`.
 - Persistence lives in `createPersistenceController` (pure TS, unit-tested with fake timers). Keep save status (`idle/pending/saving/saved/error/conflict`) separate from publish status; read the latest Puck data at click time with `useGetPuck`.
 - Field UIs get Transport capabilities as `ctx.transport` (`listPages`, `uploadAsset`); hide the UI when absent.
 - Responsive visibility classes that must beat a base utility use `!` (`max-[1099.98px]:not-data-open:hidden!`): other pagekit stylesheets emit the same utilities later in the same layer.
@@ -272,6 +272,14 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
+
+## Headless notes (#70, phase 1)
+
+- Share the schema, not the runtime. `defineComponentSchema` / `defineFieldSchema` are the shared part; `createPagekit({ schema, components: { Hero } })` supplies renders. `defineComponent` / `defineField` and `presets: [defaultFields, basicBlocks]` stay valid.
+- Missing component render throws `PagekitMissingImplementationError`. An implementation with no schema warns and is not registered. A field schema with no editor input still validates; editor kits warn, render-only kits pass `unknownFieldTypes: "ignore"`.
+- Adapters are one object on the kit (`link`, `theme`, `media`, `data`, `action`). `LinkAdapter` is render-time. Do not rename or merge `LinkProvider` (editor picker). `metadata.components` still works and is deprecated.
+- `GET /schema` + `fetchSchema` share the JSON content model. YAML/TS manifests and the CLI stay supported.
+- `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` export schemas. Those entries still evaluate the reference modules (fields and renders are co-located). A public bundle that must not include them uses `fetchSchema`.
 
 ## Theme notes (Phase 6c)
 - The site theme is data (`Theme`, Zod + JSON Schema in `@pagekitjs/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.

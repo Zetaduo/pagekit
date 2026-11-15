@@ -1,11 +1,11 @@
 "use client";
 import { createUiStore, UiStateProvider, type UiStateOptions } from "./ui-state";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PageEnvelope, type PageMeta, type PlaceholderImageSetting, type Theme } from "@pagekitjs/core";
+import { mergeAdapters, migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PagekitAdapters, type PageEnvelope, type PageMeta, type PlaceholderImageSetting, type Theme } from "@pagekitjs/core";
 import { mediaFromTransport, type Transport } from "@pagekitjs/persistence";
 import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
-import { EditorProvider, FieldTransportProvider, PlaceholderImageProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
+import { AdaptersProvider, EditorProvider, FieldTransportProvider, PlaceholderImageProvider, type EditorPermissions, type EditorSlots, type EditorViewport } from "./context";
 import { createChromePlugin } from "./chrome";
 import { withErrorBoundaries } from "./boundary";
 import { createMotionPreviewPlugin } from "./motion-preview";
@@ -69,8 +69,13 @@ export interface PageEditorProps {
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
   iframe?: boolean;
   className?: string;
-  /** Media library for image fields (defaults to `transport.media`). Opens the media modal instead of a bare upload. */
+  /** Media library for image fields (defaults to `transport.media`, then `adapters.media`). Opens the media modal instead of a bare upload. */
   media?: MediaAdapter;
+  /**
+   * Host adapters for this editor. Merged over `kit.adapters` (link, theme, media, data, action).
+   * Render-time link resolution (`link`) is separate from `linkProviders`, which fill the link field picker.
+   */
+  adapters?: Partial<PagekitAdapters>;
   /**
    * Link providers for the link field picker (#36): categorised sources (posts, products…) with async search.
    * A "pages" provider over `transport.listPages` is added first unless you pass one with id "pages".
@@ -115,9 +120,10 @@ export function PageEditor(props: PageEditorProps) {
     () => props.viewports ?? DEFAULT_VIEWPORTS.map((v) => (v.label === "Tablet" ? { ...v, width: md } : v)),
     [props.viewports, md],
   );
+  const adapters = useMemo(() => mergeAdapters(kit.adapters, props.adapters), [kit, props.adapters]);
   const metadata = useMemo(
-    () => ({ ...props.metadata, pagekitTheme: site.theme, pagekitPreviewMode: site.previewMode }),
-    [props.metadata, site.theme, site.previewMode],
+    () => ({ ...props.metadata, pagekitTheme: site.theme, pagekitPreviewMode: site.previewMode, pagekitAdapters: adapters, pagekitMode: "draft" as const }),
+    [props.metadata, site.theme, site.previewMode, adapters],
   );
   const controller = usePersistenceController(
     transport && pageId
@@ -146,19 +152,18 @@ export function PageEditor(props: PageEditorProps) {
   );
   const fieldTransport = useMemo<FieldTransport | undefined>(() => {
     const extra = props.linkProviders ?? [];
-    if (!transport && !props.media && !extra.length) return undefined;
+    // #23: image fields always use the media modal. An uploadAsset-only transport is wrapped into a
+    // session library (uploads + From link) so hosts on the deprecated API keep working unchanged.
+    const media = props.media ?? transport?.media ?? adapters.media ?? (transport?.uploadAsset ? mediaFromTransport(transport) : undefined);
+    if (!transport && !media && !extra.length) return undefined;
     const t: FieldTransport = {};
     const pages = transport?.listPages && !extra.some((p) => p.id === "pages") ? [pagesLinkProvider(transport.listPages.bind(transport))] : [];
     if (pages.length || extra.length) t.links = [...pages, ...extra];
-    if (!transport) return props.media ? { ...t, media: props.media } : t;
-    if (transport.listPages) t.listPages = transport.listPages.bind(transport);
-    if (transport.uploadAsset) t.uploadAsset = transport.uploadAsset.bind(transport);
-    // #23: image fields always use the media modal. An uploadAsset-only transport is wrapped into a
-    // session library (uploads + From link) so hosts on the deprecated API keep working unchanged.
-    const media = props.media ?? transport.media ?? (transport.uploadAsset ? mediaFromTransport(transport) : undefined);
+    if (transport?.listPages) t.listPages = transport.listPages.bind(transport);
+    if (transport?.uploadAsset) t.uploadAsset = transport.uploadAsset.bind(transport);
     if (media) t.media = media;
     return t;
-  }, [transport, props.media, props.linkProviders]);
+  }, [transport, props.media, props.linkProviders, adapters]);
   const onChangeRef = useRef(props.onChange);
   onChangeRef.current = props.onChange;
 
@@ -221,11 +226,13 @@ export function PageEditor(props: PageEditorProps) {
           <SiteThemeProvider value={site}>
             <BreakpointsProvider value={site.theme.breakpoints}>
               <FieldTransportProvider value={fieldTransport}>
+                <AdaptersProvider value={adapters}>
                 <PlaceholderImageProvider value={props.metadata?.placeholderImage as PlaceholderImageSetting | undefined}>
                 <MediaSourcesProvider sources={props.mediaSources}>
                   <div className="flex h-full min-h-0 flex-col bg-ui-canvas font-ui-sans text-ui-body text-ui-text">{body}</div>
                 </MediaSourcesProvider>
                 </PlaceholderImageProvider>
+                </AdaptersProvider>
               </FieldTransportProvider>
             </BreakpointsProvider>
           </SiteThemeProvider>

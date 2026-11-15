@@ -25,7 +25,8 @@ const budgets: Array<[string, number, number]> = [
   // 40 → 44 kB for fields v2 (#25): box-model spacing, slider, switch, icon segmented, effect rows (~+4 kB gz).
   // 44 → 45 kB when #27 (animation field shell) met #29 (rich-text field shell): 44.6 kB combined; both editors stay lazy.
   // 45 → 46 kB: image field preview (click to replace, X to clear) and the accept option live in the eager field; the modal stays lazy.
-  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js", "animation-editor.js", "rich-text-editor.js"]), 46 * KB],
+  // 46 → 47 kB: action field (#70) — a select of host actions plus an optional URL. Eager because defaultFields registers it.
+  ["@pagekitjs/fields JS (eager)", js("fields", ["code-editor.js", "media-modal.js", "link-picker.js", "animation-editor.js", "rich-text-editor.js"]), 47 * KB],
   ["@pagekitjs/fields code-editor.js (lazy)", gz(path.join(dist("fields"), "code-editor.js")), 3 * KB],
   ["@pagekitjs/fields link-picker.js (lazy)", gz(path.join(dist("fields"), "link-picker.js")), 3 * KB],
   ["@pagekitjs/fields animation-editor.js (lazy)", gz(path.join(dist("fields"), "animation-editor.js")), 4 * KB],
@@ -37,7 +38,8 @@ const budgets: Array<[string, number, number]> = [
   ["@pagekitjs/blocks styles.no-preflight.css", gz(path.join(dist("blocks"), "styles.no-preflight.css")), 11 * KB],
   ["@pagekitjs/editor styles.css", gz(path.join(dist("editor"), "styles.css")), 10 * KB],
   // 40 → 41 kB for #27: canvas motion preview (pause while editing, header toggle, replay of the selected block).
-  ["@pagekitjs/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 41 * KB],
+  // 41 → 42 kB for #70: host adapters on the editor (metadata, field context, media fallback).
+  ["@pagekitjs/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 42 * KB],
   ["@pagekitjs/editor theme/ThemePanel.js (lazy)", gz(path.join(dist("editor"), "theme/ThemePanel.js")), 6 * KB],
   ["@pagekitjs/render JS", js("render"), 3 * KB],
 ];

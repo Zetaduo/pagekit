@@ -1,7 +1,7 @@
-import { focalPosition, placeholderImageSrc, placeholderSize, linkProps } from "@pagekitjs/core";
+import { focalPosition, placeholderImageSrc, placeholderSize } from "@pagekitjs/core";
 import type { CSSProperties, ReactNode } from "react";
 import { IconGlyph } from "./IconGlyph";
-import { cn, injected, type ImageValue, type LinkValue } from "./util";
+import { cn, injected, resolveHostLink, type ImageValue, type LinkValue } from "./util";
 
 /* Shared render parts for the extended block library. Server components (no hooks). */
 
@@ -26,19 +26,19 @@ export function Cta({ cta, variant = "primary", size = "md", puck, icon, classNa
     ctaVariant[variant], className,
   );
   const body = <>{cta.label}{icon ? <IconGlyph name={icon} size={16} /> : null}</>;
-  const lp = linkProps(cta.link);
+  const lp = resolveHostLink(cta.link, puck);
   if (!lp.href || puck?.isEditing) return <span className={cls} data-pk-cta="">{body}</span>;
-  const { Link } = injected(puck);
-  return Link ? <Link {...lp} href={lp.href} className={cls}>{body}</Link> : <a {...lp} className={cls} data-pk-cta="">{body}</a>;
+  const { Link } = lp;
+  return Link ? <Link href={lp.href} target={lp.target} rel={lp.rel} title={lp.title} className={cls}>{body}</Link> : <a href={lp.href} target={lp.target} rel={lp.rel} title={lp.title} className={cls} data-pk-cta="">{body}</a>;
 }
 
 /** Plain text link (nav, footer). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function TextLink({ link, children, className, puck }: { link: LinkValue | null | undefined; children: ReactNode; className?: string; puck: any }) {
-  const lp = linkProps(link);
+  const lp = resolveHostLink(link, puck);
   if (!lp.href || puck?.isEditing) return <span className={className}>{children}</span>;
-  const { Link } = injected(puck);
-  return Link ? <Link {...lp} href={lp.href} className={className}>{children}</Link> : <a {...lp} className={className}>{children}</a>;
+  const { Link } = lp;
+  return Link ? <Link href={lp.href} target={lp.target} rel={lp.rel} title={lp.title} className={className}>{children}</Link> : <a href={lp.href} target={lp.target} rel={lp.rel} title={lp.title} className={className}>{children}</a>;
 }
 
 /** Image honouring the focal point (object-position) and host-injected Image components. */

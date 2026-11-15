@@ -4,7 +4,7 @@ Authorization lives in the host. pagekit gives it two hooks:
 
 1. **Server:** `createRequestHandler({ authorize(req, action, id) })` is called for every route.
    Actions are `read`, `write`, `publish`, `delete`, `upload` and `theme` (editor actions), and `view` (public
-   reads: `GET /published/:slug`, `GET /theme`). Return `false` → 401, throw `ForbiddenError` → 403, or return
+   reads: `GET /published/:slug`, `GET /theme`, `GET /schema`). Return `false` → 401, throw `ForbiddenError` → 403, or return
    `{ userId }`, which is recorded as `updatedBy` / `by`. Without `authorize` the handler refuses to start unless you
    set `allowAnonymous: true`.
 2. **Editor UI:** `<PageEditor permissions={{ publish, delete, drag, duplicate, insert, edit }}>` hides or

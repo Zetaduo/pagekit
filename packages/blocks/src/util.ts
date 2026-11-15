@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { twMerge } from "tailwind-merge";
+import { linkProps, type LinkResolution, type PagekitAdapters, type LinkValue } from "@pagekitjs/core";
 
 /** Merge class lists; later classes win (user `className` passthrough). Literal classes only (Tailwind scanner). */
 export function cn(...parts: Array<string | false | null | undefined>): string {
@@ -67,10 +68,41 @@ export const responsiveSelect = (label: string, options: { label: string; value:
   ({ type: "responsive", label, field: { type: "select", options } }) as never;
 export const columnOptions = [1, 2, 3, 4, 5, 6].map((n) => ({ label: String(n), value: n }));
 
-/** Host-injected components (e.g. next/image) via `<Render metadata={{ components: { Image } }}>`. */
+/**
+ * Host-injected components via `<Render metadata={{ components: { Image, Link } }}>`.
+ * @deprecated since 0.3.0. Prefer adapters: `LinkAdapter` (`metadata.pagekitAdapters.link`) for navigation
+ * and `metadata.pagekitAdapters` for the rest. `Image` still reads this until a later phase. Passing
+ * `metadata.components` keeps working.
+ */
 export interface InjectedComponents {
   Image?: React.ComponentType<{ src: string; alt: string; width?: number; height?: number; className?: string; style?: React.CSSProperties }>;
-  Link?: React.ComponentType<{ href: string; target?: string; className?: string; children?: React.ReactNode }>;
+  Link?: React.ComponentType<{ href: string; target?: string; rel?: string; title?: string; className?: string; children?: React.ReactNode }>;
 }
+/** @deprecated since 0.3.0. Use {@link resolveHostLink} for links. Images still come from `metadata.components`. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const injected = (puck: any): InjectedComponents => (puck?.metadata?.components ?? {}) as InjectedComponents;
+
+/**
+ * Resolve a stored link for render. Uses `LinkAdapter` when the page metadata carries `pagekitAdapters`
+ * (set by `<PageRender>` and `<PageEditor>`), and falls back to a safe `<a>` plus the deprecated
+ * `metadata.components.Link` when the adapter doesn't supply its own component.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function resolveHostLink(value: LinkValue | null | undefined, puck: any): LinkResolution {
+  const metadata = (puck?.metadata ?? {}) as { pagekitAdapters?: PagekitAdapters; pagekitMode?: string; components?: InjectedComponents };
+  const legacy = metadata.components ?? {};
+  const mode = metadata.pagekitMode === "draft" ? "draft" : "published";
+  const resolved = metadata.pagekitAdapters?.link
+    ? metadata.pagekitAdapters.link.resolve(value, { mode, metadata: puck?.metadata })
+    : fallbackLink(value);
+  return { ...resolved, ...(resolved.Link || !legacy.Link ? {} : { Link: legacy.Link }) };
+}
+
+function fallbackLink(value: LinkValue | null | undefined): LinkResolution {
+  const lp = linkProps(value);
+  const out: LinkResolution = { href: lp.href ?? "" };
+  if (lp.target) out.target = lp.target;
+  if (lp.rel) out.rel = lp.rel;
+  if (lp.title) out.title = lp.title;
+  return out;
+}

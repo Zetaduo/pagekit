@@ -2,6 +2,19 @@ import type { ComponentConfig, Data, DefaultComponentProps, Fields, Plugin, Puck
 
 export type PropsMigration = (props: Record<string, unknown>) => Record<string, unknown>;
 
+/**
+ * Declarative block data fetch. `resolvePage` calls `DataAdapter.load` and writes the result onto `into`
+ * (default `"data"`) before the component's own `resolveData`, if it has one.
+ */
+export interface ComponentDataBinding {
+  /** Stable id passed to `DataAdapter.load` as `key`. */
+  key: string;
+  /** Prop names copied into the load request's `args`. */
+  args?: readonly string[];
+  /** Prop the loaded value is written to. Default `"data"`. */
+  into?: string;
+}
+
 /** pagekit metadata carried alongside a Puck ComponentConfig. */
 export interface PagekitMeta {
   name: string;
@@ -13,6 +26,8 @@ export interface PagekitMeta {
   version?: number;
   /** `{ [toVersion]: (props) => props }` */
   migrations?: Record<number, PropsMigration>;
+  /** Optional `DataAdapter` binding. Shared with the schema; the host adapter performs the fetch. */
+  data?: ComponentDataBinding;
 }
 
 /**

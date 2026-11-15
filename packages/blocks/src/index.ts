@@ -3,7 +3,7 @@
  * @packageDocumentation
  * @module @pagekitjs/blocks
  */
-import type { PagekitComponent, PagekitRegistry } from "@pagekitjs/core";
+import { componentSchema, type ComponentSchema, type PagekitComponent, type PagekitRegistry } from "@pagekitjs/core";
 import { actionBlocks } from "./actions";
 import { layoutBlocks } from "./layout";
 import { mediaBlocks } from "./media";
@@ -20,7 +20,7 @@ export { parseVideoUrl, type VideoSource } from "./VideoEmbed";
 export { pageRoot, PagekitRoot, tokenStyle, type PageRootProps, type PagekitRootProps, type FontPair, type TokenOverride } from "./pageRoot";
 export { MotionRuntime } from "./MotionRuntime";
 export { CountUp } from "./CountUp";
-export { cn, rvars, rcols, type ImageValue, type LinkValue, type InjectedComponents } from "./util";
+export { cn, rvars, rcols, resolveHostLink, type ImageValue, type LinkValue, type InjectedComponents } from "./util";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const reg = (components: PagekitComponent<any>[]): PagekitRegistry => ({ components });
@@ -34,6 +34,11 @@ export const BLOCK_FIELD_TYPES = ["image", "link", "icon", "responsive", "gradie
  * Render-only kits can skip the field UIs: `createPagekit({ presets: [basicBlocks], unknownFieldTypes: "ignore" })`.
  */
 export const basicBlocks: PagekitRegistry = reg([...layoutBlocks, ...typographyBlocks, ...actionBlocks, ...mediaBlocks, ...marketingBlocks]);
+
+/** Shared block contracts (fields, defaults, version) without the reference renders. */
+export const basicBlockSchemas: readonly ComponentSchema[] = (basicBlocks.components ?? []).map((c) => componentSchema(c));
+/** Reference renders keyed by component name. Pair with {@link basicBlockSchemas} or replace individual entries. */
+export const basicBlockRenders: Record<string, PagekitComponent["render"]> = Object.fromEntries((basicBlocks.components ?? []).map((c) => [c.name, c.render]));
 export const marketingPreset = reg(marketingBlocks);
 export const layoutPreset = reg(layoutBlocks);
 export const typographyPreset = reg(typographyBlocks);

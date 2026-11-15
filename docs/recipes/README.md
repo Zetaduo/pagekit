@@ -8,6 +8,7 @@ plain function fed by the host's own glob (`@pagekitjs/core/glob`). These recipe
 | [Any stack: npm scripts](#any-stack) | `pagekit generate [--watch]` | ✓ | ✓ | CLI tests |
 | [Vite](vite.md) | inline plugin calling `@pagekitjs/cli/api` | ✓ | ✓ | `apps/playground` (E2E: new folder → editor) |
 | [Next.js](next.md) | `next.config.ts` calling the API + `prebuild` | ✓ | ✓ | not yet (example-next lands in Phase 5) |
+| [TanStack Start](tanstack-start.md) | admin app: `<PageEditor>` + adapters; schema from `GET /schema` | ✓ | host | recipe only (no extra example app) |
 | [Bun](bun.md) | `bun --hot` + `watch()` | ✓ | ✓ | CLI runs under Bun in CI (`check:pack` canary, `generate --check`) |
 | [Glob (no CLI)](glob.md) | `registryFromGlob(import.meta.glob(…))` / `registryFromContext(require.context(…))` | ✗ | runtime | `@pagekitjs/core` unit tests |
 

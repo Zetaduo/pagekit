@@ -1,5 +1,6 @@
 import type { FieldTransformFn, UiState } from "@puckeditor/core";
 import type { ComponentType, ReactElement } from "react";
+import type { PagekitAdapters } from "./adapters";
 import type { LinkProvider } from "./links";
 import type { MediaAdapter } from "./media";
 import { parseStandard, type StandardSchemaV1 } from "./standard";
@@ -24,6 +25,8 @@ export interface FieldContext {
    * @pagekitjs/persistence). Absent outside `<PageEditor transport>`: fields hide upload / page-picker UI.
    */
   transport?: FieldTransport;
+  /** Host adapters for this editor (action lists, media, …). Absent outside `<PageEditor>`. */
+  adapters?: PagekitAdapters;
   /** The editor's `metadata.placeholderImage` (see `placeholderImageSrc`): image previews with no value use it. */
   placeholderImage?: import("./values").PlaceholderImageSetting;
 }
@@ -38,8 +41,11 @@ export interface FieldTransport {
   links?: LinkProvider[];
 }
 
-/** Field definition contract (roadmap §8.2). */
-export interface PagekitFieldDef<V = unknown, O = Record<string, unknown>> {
+/**
+ * Shared field contract: value shape, options, default. No editor input.
+ * A render host validates stored values from this and never loads the input UI.
+ */
+export interface FieldSchema<V = unknown, O = Record<string, unknown>> {
   /** Field type id, lowercase kebab (`color`, `image-picker`). Must not shadow a built-in. */
   type: string;
   label?: string;
@@ -48,20 +54,39 @@ export interface PagekitFieldDef<V = unknown, O = Record<string, unknown>> {
   options?: StandardSchemaV1<unknown, O>;
   /** Validates saved values (server side, AI schema). */
   value?: StandardSchemaV1<unknown, V>;
-  render: ComponentType<FieldRenderProps<V, O>>;
   /**
    * Inspector row layout (fields v2): "inline" puts the label left of a compact control (colour, icon, date);
    * "stacked" (default) puts it above (composite editors). A field's `metadata.pagekit.layout` overrides it.
    */
   layout?: "inline" | "stacked";
-  /** Editor-only canvas transform (Puck `fieldTransforms[type]`). */
-  canvasTransform?: FieldTransformFn<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Optional render-time normalisation, applied by `resolvePage`. */
   serverTransform?: (value: V) => unknown;
 }
 
+/** Editor input for a field schema. `defineField` is a schema plus this UI. */
+export interface FieldImplementation<V = unknown, O = Record<string, unknown>> {
+  render: ComponentType<FieldRenderProps<V, O>>;
+  /** Editor-only canvas transform (Puck `fieldTransforms[type]`). */
+  canvasTransform?: FieldTransformFn<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+/** Field definition contract (roadmap §8.2): shared schema plus the editor input. */
+export interface PagekitFieldDef<V = unknown, O = Record<string, unknown>> extends FieldSchema<V, O>, FieldImplementation<V, O> {}
+
+/** Schema only. Pair with an editor `render` via `defineField` or `createPagekit({ fields: { color: ColorInput } })`. */
+export function defineFieldSchema<V, O = Record<string, unknown>>(schema: FieldSchema<V, O>): FieldSchema<V, O> {
+  if (!schema.type) throw new Error("pagekit: field schema without a type");
+  return schema;
+}
+
 export function defineField<V, O = Record<string, unknown>>(def: PagekitFieldDef<V, O>): PagekitFieldDef<V, O> {
   return def;
+}
+
+/** Drop the editor input, leaving the value schema, options and `serverTransform`. */
+export function fieldSchema<V, O>(field: FieldSchema<V, O> & Partial<FieldImplementation<V, O>>): FieldSchema<V, O> {
+  const { render: _render, canvasTransform: _canvas, ...schema } = field;
+  return schema;
 }
 
 /**
@@ -77,8 +102,9 @@ export const RESERVED_FIELD_TYPES: ReadonlySet<string> = new Set([
   "text", "textarea", "richtext", "number", "select", "radio", "array", "object", "slot", "external", "custom", "toggle",
 ]);
 
+/** A field schema, with an optional editor implementation. Render hosts register schemas alone. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnyFieldDef = PagekitFieldDef<any, any>;
+export type AnyFieldDef = FieldSchema<any, any> & Partial<FieldImplementation<any, any>>;
 
 export interface FieldRegistry {
   readonly mode: FieldMode;
@@ -123,6 +149,7 @@ export function createFieldRegistry(defs: readonly AnyFieldDef[] = [], opts: { m
       if (out.label === undefined) delete out.label;
       if (mode === "native") return { ...out, type };
       const Render = def.render;
+      if (!Render) throw new Error(`pagekit: field "${type}" has no editor implementation (fieldMode is "fallback"). Pass fields: { ${type}: YourInput }.`);
       return {
         ...out,
         type: "custom",

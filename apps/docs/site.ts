@@ -40,6 +40,7 @@ export const SECTIONS: Section[] = [
       { src: "docs/guides/link-providers.md", slug: "guides/link-providers", title: "Link providers", description: "Feed the link field with pages, posts and custom sources with async search." },
       { src: "docs/guides/css-hosts.md", slug: "guides/css-hosts", title: "Hosting CSS", description: "Run pagekit CSS next to Tailwind, Bootstrap or legacy globals without leaks either way." },
       { src: "docs/guides/upgrade.md", slug: "guides/upgrade", title: "Upgrading", description: "Semver policy, data compatibility and upgrade notes." },
+      { src: "docs/guides/headless.md", slug: "guides/headless", title: "Headless runtime", description: "Share the page schema across an admin app, a content API and a public site. Each host supplies its own renders." },
     ],
   },
   {
@@ -48,6 +49,7 @@ export const SECTIONS: Section[] = [
       { src: "docs/recipes/README.md", slug: "recipes", title: "Codegen recipes", description: "Discovery recipes per stack: CLI codegen or host-side glob, no bundler plugins." },
       { src: "docs/recipes/vite.md", slug: "recipes/vite", title: "Vite", description: "Run codegen inside Vite: once on build, watching in dev." },
       { src: "docs/recipes/next.md", slug: "recipes/next", title: "Next.js", description: "Run the CLI from next.config.ts and keep prebuild for CI." },
+      { src: "docs/recipes/tanstack-start.md", slug: "recipes/tanstack-start", title: "TanStack Start", description: "Mount the editor in a TanStack Start admin app. The public site stays a separate deployment." },
       { src: "docs/recipes/bun.md", slug: "recipes/bun", title: "Bun", description: "Run the CLI natively under Bun, including TypeScript configs." },
       { src: "docs/recipes/glob.md", slug: "recipes/glob", title: "Glob", description: "Zero-tooling discovery with registryFromGlob and registryFromContext." },
     ],
@@ -58,6 +60,7 @@ export const SECTIONS: Section[] = [
       { src: "docs/reference/fields.md", slug: "reference/fields", title: "Fields", description: "Every field type in defaultFields: options, values and editor UI." },
       { src: "docs/reference/blocks.md", slug: "reference/blocks", title: "Blocks", description: "Every block in basicBlocks: token-driven, RSC-safe sections and primitives." },
       { src: "docs/reference/theme.md", slug: "reference/theme", title: "Theme", description: "The site theme document: tokens as data, validation, import and export." },
+      { src: "docs/reference/adapters.md", slug: "reference/adapters", title: "Adapters", description: "Link, theme, media, data and action adapters: the host object the editor and the public site each implement." },
       // Landing page for /api/ (the TypeDoc plugin only emits symbol pages).
       // Not in the sidebar: the plugin's own "API reference" group sits below.
       { src: "apps/docs/api-overview.md", slug: "api", title: "API reference", description: "TypeDoc-generated API docs for every public package.", sidebar: false },

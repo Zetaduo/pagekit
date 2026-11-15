@@ -14,6 +14,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "import": "./dist/schema.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./styles.no-preflight.css": "./dist/styles.no-preflight.css",
     "./styles.important.css": "./dist/styles.important.css",

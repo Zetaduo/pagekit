@@ -4,7 +4,7 @@
  * @module @pagekitjs/render
  */
 import { Render, resolveAllData, transformProps, type Data } from "@puckeditor/core";
-import { dropMissingComponents, migratePage, resolveLinks, type LinkProvider, PAGEKIT_SCOPE_CLASS, rootRendersScope, themeVars, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekitjs/core";
+import { dropMissingComponents, mergeAdapters, migratePage, resolveLinks, type LinkProvider, type PagekitAdapters, PAGEKIT_SCOPE_CLASS, rootRendersScope, transformAtPath, type MigrateOptions, type Theme, type Pagekit, type PageEnvelope } from "@pagekitjs/core";
 import type { CSSProperties, ReactElement } from "react";
 
 export interface ResolvePageOptions {
@@ -22,8 +22,15 @@ export interface ResolvePageOptions {
   /**
    * Link providers (#36): link values with a `ref` get a fresh `href` from their provider's `resolve` (renamed
    * slugs). Providers without `resolve` are ignored; failures keep the stored href.
+   * This is the editor-time provider's render refresh. Host navigation components belong on `adapters.link`.
    */
   links?: readonly LinkProvider[];
+  /** Overrides `kit.adapters` for this resolve (draft fetches, a request-scoped signal, …). */
+  adapters?: Partial<PagekitAdapters>;
+  /** `"draft"` in the editor, `"published"` on the public site. Default follows `published`. */
+  mode?: "draft" | "published";
+  /** Forwarded to `DataAdapter.load` as `ctx.signal`. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -38,7 +45,15 @@ export async function resolvePage(page: PageEnvelope | Data, kit: Pagekit, opts:
     const onMissing = opts.onMissing ?? ((t: string) => console.warn(`pagekit: page uses unknown component "${t}"; it is not rendered`));
     data = dropMissingComponents(data, kit.renderConfig.components, onMissing);
   }
-  const resolved = await resolveAllData(data, kit.renderConfig, opts.metadata ?? {});
+  const adapters = opts.adapters ? mergeAdapters(kit.adapters, opts.adapters) : mergeAdapters(kit.adapters, opts.metadata?.pagekitAdapters as Partial<PagekitAdapters> | undefined);
+  const mode = opts.mode ?? (opts.published === false ? "draft" : "published");
+  const metadata = {
+    ...(opts.metadata ?? {}),
+    pagekitAdapters: adapters,
+    pagekitMode: mode,
+    ...(opts.signal ? { pagekitSignal: opts.signal } : {}),
+  };
+  const resolved = await resolveAllData(data, kit.renderConfig, metadata);
   const out = applyServerTransforms(resolved, kit);
   return opts.links?.length ? resolveLinks(out, opts.links) : out;
 }
@@ -87,14 +102,29 @@ export function PageRender({ kit, data, theme = "light", metadata, wrap, siteThe
   const scoped = rootRendersScope(kit.renderConfig.root);
   wrap ??= !scoped;
   const tokens = Object.keys(kit.theme.tokens).length ? kit.theme.tokens : undefined;
-  const md = siteTheme || (tokens && !wrap) ? { ...metadata, ...(siteTheme ? { pagekitTheme: siteTheme } : {}), ...(tokens && !wrap ? { pagekitTokens: tokens } : {}) } : metadata;
-  const content = <Render config={kit.renderConfig} data={data} {...(md ? { metadata: md } : {})} />;
+  const adapters = mergeAdapters(kit.adapters, metadata?.pagekitAdapters as Partial<PagekitAdapters> | undefined);
+  const md = {
+    ...metadata,
+    pagekitAdapters: adapters,
+    pagekitMode: "published" as const,
+    ...(siteTheme ? { pagekitTheme: siteTheme } : {}),
+    ...(tokens && !wrap ? { pagekitTokens: tokens } : {}),
+  };
+  const content = <Render config={kit.renderConfig} data={data} metadata={md} />;
   if (!wrap) return content;
-  const vars = { ...(siteTheme ? themeVars(siteTheme, theme) : {}), ...kit.theme.tokens };
+  const vars = { ...(siteTheme ? adapters.theme.tokens(siteTheme, theme) : {}), ...kit.theme.tokens };
+  const adapterClass = siteTheme ? adapters.theme.className?.(siteTheme, theme) : undefined;
+  const canvasCss = siteTheme ? safeCanvasCss(adapters.theme.canvasStyles?.(siteTheme, theme)) : undefined;
   const style = Object.keys(vars).length ? (vars as CSSProperties) : undefined;
   return (
-    <div className={PAGEKIT_SCOPE_CLASS} data-pk-root="" data-theme={theme} {...(style ? { style } : {})}>
+    <div className={[PAGEKIT_SCOPE_CLASS, adapterClass].filter(Boolean).join(" ")} data-pk-root="" data-theme={theme} {...(style ? { style } : {})}>
+      {canvasCss ? <style data-pk-canvas-theme="">{canvasCss}</style> : null}
       {content}
     </div>
   );
+}
+
+function safeCanvasCss(css: string | undefined): string | undefined {
+  if (!css) return undefined;
+  return css.replace(/<\/style/gi, "");
 }

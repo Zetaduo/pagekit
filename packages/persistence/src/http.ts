@@ -1,5 +1,5 @@
 import { httpMedia, routeMedia, type HttpMediaOptions, type MediaRouteOptions } from "./media-http";
-import { migratePage, parseTheme, validatePage, type Pagekit, type PageEnvelope, type Theme } from "@pagekitjs/core";
+import { migratePage, parseSchemaDocument, parseTheme, validatePage, type Pagekit, type PageEnvelope, type SchemaDocument, type Theme } from "@pagekitjs/core";
 import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
 import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
 import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";
@@ -130,6 +130,14 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
         return json(t, 200, etag(t.revision));
       }
       return json({ error: "Method not allowed" }, 405, { allow: "GET, PUT" });
+    }
+
+    // Content model for editor and public hosts. `view` matches other public reads (published pages, theme).
+    if (parts[0] === "schema" && parts.length === 1) {
+      if (!o.kit) return json({ error: "Not found" }, 404);
+      if (m !== "GET") return json({ error: "Method not allowed" }, 405, { allow: "GET" });
+      await auth(req, "view");
+      return json(o.kit.schemaDocument, 200, { "cache-control": "public, max-age=0, must-revalidate" });
     }
 
     if (parts[0] === "published" && parts.length >= 1) {
@@ -322,6 +330,31 @@ export async function fetchPublished(opts: { baseUrl: string; slug: string; fetc
   if (res.status === 404) return null;
   if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
   return (await res.json()) as PublishedPage;
+}
+
+export interface FetchSchemaOptions {
+  baseUrl: string;
+  fetch?: FetchTransportOptions["fetch"];
+  headers?: Record<string, string>;
+  credentials?: RequestCredentials;
+}
+
+/**
+ * Load the content model (`GET {base}/schema`): component fields, defaults, versions and field value schemas.
+ * Copying the document is fine — pages store type + version, and each host validates and migrates on read.
+ */
+export async function fetchSchema(opts: FetchSchemaOptions): Promise<SchemaDocument> {
+  const f = opts.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(i, init));
+  const res = await f(`${opts.baseUrl.replace(/\/$/, "")}/schema`, {
+    ...(opts.credentials ? { credentials: opts.credentials } : {}),
+    headers: { accept: "application/json", ...opts.headers },
+  });
+  if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
+  try {
+    return parseSchemaDocument(await res.json());
+  } catch (e) {
+    throw new ValidationError((e as Error).message);
+  }
 }
 
 /** Public read of the site theme (`GET {base}/theme`) for rendering. Resolves null when none is saved. */

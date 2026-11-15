@@ -66,3 +66,18 @@ Add, remove or reorder entries with `contextMenu` (it receives the defaults), or
 `ctx` has `kind` (`"block"` or `"zone"`), `zone`, `index`, `item` (blocks), `puck` (Puck's API: `dispatch`,
 `getItemById`, …) and `close()`. Entries are `{ id, label, onSelect, disabled?, danger?, shortcut?, icon?, keepOpen? }` or `"separator"`.
 Labels come from the `pagekit.menu.*` dictionary keys.
+
+## Host adapters
+
+`<PageEditor adapters>` merges over `kit.adapters` and is how the editor reaches host concerns without importing the public site: render-time links, theme tokens, the media library, block data fetches (draft mode) and the action picker. Field inputs read them as `ctx.adapters`. `linkProviders` is separate — that is the link field picker, not `LinkAdapter`. See [Headless runtime](headless.md) and [Adapters](../reference/adapters.md).
+
+```tsx
+<PageEditor
+  kit={kit}
+  transport={transport}
+  pageId={id}
+  onExit={() => router.navigate({ to: "/" })}
+  linkProviders={[products]}
+  adapters={{ link: myLinkAdapter, data: myDataAdapter }}
+/>
+```

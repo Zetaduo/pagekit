@@ -101,6 +101,15 @@ const siteKit = createPagekit({
 
 `serverTransform` stays on the field schema, so the public site still normalises values. The editor input (`render`) does not.
 
+## Draft preview
+
+The public site can render a draft without importing the editor, and the editor can show that render while you type. Two pieces:
+
+- **A preview token** on the content API. `createPreview(pageId)` (`POST /pages/:id/preview`, action `preview`) returns a short-lived unguessable token. `GET /preview/:token` returns the current draft and does not call `authorize` — the token is the credential. Expired, invalid and unknown tokens are the same 404 and never include the draft. `GET /published/:slug` is unchanged.
+- **A host iframe.** `<PageEditor preview={{ src }}>` points the canvas at the public site. The editor posts the live draft with `postMessage`, only to that origin, and only after the page says it is ready. Omit `preview` and the canvas stays the in-editor preview.
+
+`LinkAdapter` is still the render-time link. `LinkProvider` is still the editor picker. Preview is not an adapter. Details: [Draft preview](preview.md).
+
 ## Adapters, not metadata.components
 
 Blocks used to read `metadata.components.Image` and `metadata.components.Link`. That injection still works and is deprecated. Navigation now goes through `LinkAdapter`, which is separate from the link field's `LinkProvider` (see [Link providers](link-providers.md)). Pass adapters on the kit or on `<PageEditor adapters>` / `resolvePage({ adapters })`. Defaults keep current pages rendering: safe hrefs, pagekit theme variables, no data fetch, and actions that no-op until the host runs them. Reference blocks drop an unsafe href from a `LinkAdapter` (`javascript:` becomes `#`). `resolvePage` asks `DataAdapter.load` for draft data when the envelope has no published snapshot.

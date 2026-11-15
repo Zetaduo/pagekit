@@ -67,6 +67,10 @@ Add, remove or reorder entries with `contextMenu` (it receives the defaults), or
 `getItemById`, …) and `close()`. Entries are `{ id, label, onSelect, disabled?, danger?, shortcut?, icon?, keepOpen? }` or `"separator"`.
 Labels come from the `pagekit.menu.*` dictionary keys.
 
+## Host preview
+
+`<PageEditor preview={{ src: "https://site.example/preview?token=…" }}>` draws the canvas as that page and posts the draft as you edit. The URL must be absolute http(s), and messages go only to its origin. Leave `preview` off to keep the in-editor canvas, including drag-and-drop. The blocks panel and inspector work either way. The preview toggle still hides the panels. `layout="puck"` ignores `preview`. See [Draft preview](preview.md).
+
 ## Host adapters
 
 `<PageEditor adapters>` merges over `kit.adapters` and is how the editor reaches host concerns without importing the public site: render-time links, theme tokens, the media library, block data fetches (draft mode) and the action picker. Field inputs read them as `ctx.adapters`. `linkProviders` is separate — that is the link field picker, not `LinkAdapter`. See [Headless runtime](headless.md) and [Adapters](../reference/adapters.md).

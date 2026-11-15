@@ -141,3 +141,5 @@ await runAction(props.onClick, kit.adapters, { mode: "published" });
 | `<PageEditor adapters>` | Merged over the kit. Metadata is `pagekitMode: "draft"`. Field inputs see `ctx.adapters` and `ctx.transport`. |
 | `resolvePage({ adapters, mode, signal })` | `DataAdapter.load` during `resolveData`. Link providers (`links`) still refresh hrefs separately. |
 | `<PageRender>` | Puts `kit.adapters` on render metadata and applies `theme.tokens` / `canvasStyles`. |
+
+Preview is not an adapter. A draft token (`createPreview`, `GET /preview/:token`) and the editor's host iframe (`<PageEditor preview>`) are separate from `LinkAdapter` and from `LinkProvider`. See [Draft preview](../guides/preview.md).

@@ -26,6 +26,14 @@ You can now register the shared part of a block (fields, defaults, version, migr
 
 `metadata.components` (`Image` / `Link` injected into blocks) still works and is deprecated. Prefer `LinkAdapter` for navigation. It is not the link field's `LinkProvider` — that picker is unchanged. `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` load the shared contracts without React or the editor UI. See [Headless runtime](headless.md) and [Adapters](../reference/adapters.md).
 
+### Draft preview
+
+Still additive. Storage may implement `createPreview` / `readPreview` / `revokePreview`; adapters that don't keep working, and the new routes 404 until they do. `memoryStorage` implements them (tokens stay in memory).
+
+`authorize` gains an action, `preview`, for minting and revoking a token. `GET /preview/:token` does not call `authorize`. A role check that rejects unknown actions will refuse `POST /pages/:id/preview` until it allows `preview`. Published reads are unchanged.
+
+`<PageEditor preview>` is optional. Without it the canvas is the in-editor preview, as before. See [Draft preview](preview.md).
+
 ## 0.1 → 0.2: image uploads go through the media library
 Image fields now always open the **media modal** (Library, Upload, From link). `Transport.uploadAsset` is
 **deprecated** but keeps working: when a transport has only `uploadAsset`, the editor wraps it with

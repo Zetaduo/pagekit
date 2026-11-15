@@ -7,19 +7,11 @@ export function cn(...parts: Array<string | false | null | undefined>): string {
   return twMerge(parts.filter(Boolean).join(" "));
 }
 
-export const opts = <T extends string>(...values: readonly (readonly [T, string])[]) =>
-  values.map(([value, label]) => ({ value, label }));
+export { opts, sizeOptions, alignOptions, toneOptions, section, motionField, toggle, responsiveSelect, columnOptions, ctaFields, type Size, type Align, type Tone } from "./schema-options";
+import { type Size, type Align, type Tone } from "./schema-options";
 
-/** Token-scale options shared by blocks (literal class maps live next to each use). */
-export type Size = "none" | "sm" | "md" | "lg" | "xl";
-export const sizeOptions = opts<Size>(["none", "None"], ["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"]);
-
-export type Align = "left" | "center" | "right";
-export const alignOptions = opts<Align>(["left", "Left"], ["center", "Center"], ["right", "Right"]);
 export const textAlign: Record<Align, string> = { left: "text-left", center: "text-center", right: "text-right" };
 
-export type Tone = "none" | "bg" | "muted" | "surface" | "primary" | "secondary";
-export const toneOptions = opts<Tone>(["none", "None"], ["bg", "Page"], ["muted", "Muted"], ["surface", "Surface"], ["primary", "Primary"], ["secondary", "Secondary"]);
 export const toneClass: Record<Tone, string> = {
   none: "",
   bg: "bg-pk-bg text-pk-fg",
@@ -31,18 +23,9 @@ export const toneClass: Record<Tone, string> = {
 
 export const gapClass: Record<Size, string> = { none: "gap-0", sm: "gap-2", md: "gap-4", lg: "gap-8", xl: "gap-12" };
 
-/** Inspector section for a field (fields v2): spread into a field definition, e.g. `{ type: "select", ...section("Layout") }`. */
-export const section = (name: string) => ({ metadata: { pagekit: { section: name } } }) as const;
-
-/** The `animation` field (from @pagekitjs/fields) in the inspector's "Motion" section (#27). */
-export const motionField = (opts: { stagger?: boolean; parallax?: boolean; interactions?: boolean } = {}) =>
-  ({ type: "animation", label: "Animation", ...opts, ...section("Motion") }) as never;
 /** Merge `animationAttrs()` output with a block's own style. */
 export const withStyle = <A extends { style: Record<string, string> }>(a: A, style?: object): Omit<A, "style"> & { style: CSSProperties } =>
   ({ ...a, style: { ...(style ?? {}), ...a.style } as CSSProperties });
-
-export const toggle = (label: string) =>
-  ({ type: "radio" as const, label, options: [{ label: "On", value: true }, { label: "Off", value: false }] });
 
 /** Values of the @pagekitjs/fields `image` / `link` field types (shapes live in @pagekitjs/core). */
 export type { MediaValue as ImageValue, LinkValue } from "@pagekitjs/core";
@@ -63,10 +46,6 @@ export function rvars<V>(n: string, v: V | Responsive<V> | null | undefined, map
 /** Grid columns driven by `rvars("pk-c", columns)`. */
 export const rcols =
   "grid grid-cols-[repeat(var(--pk-c,1),minmax(0,1fr))] sm:grid-cols-[repeat(var(--pk-c-sm,var(--pk-c,1)),minmax(0,1fr))] md:grid-cols-[repeat(var(--pk-c-md,var(--pk-c-sm,var(--pk-c,1))),minmax(0,1fr))] lg:grid-cols-[repeat(var(--pk-c-lg,var(--pk-c-md,var(--pk-c-sm,var(--pk-c,1)))),minmax(0,1fr))]";
-/** `responsive` field config wrapping a select. */
-export const responsiveSelect = (label: string, options: { label: string; value: unknown }[]) =>
-  ({ type: "responsive", label, field: { type: "select", options } }) as never;
-export const columnOptions = [1, 2, 3, 4, 5, 6].map((n) => ({ label: String(n), value: n }));
 
 /**
  * Host-injected components via `<Render metadata={{ components: { Image, Link } }}>`.

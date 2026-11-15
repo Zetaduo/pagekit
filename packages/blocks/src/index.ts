@@ -3,7 +3,7 @@
  * @packageDocumentation
  * @module @pagekitjs/blocks
  */
-import { componentSchema, type ComponentSchema, type PagekitComponent, type PagekitRegistry } from "@pagekitjs/core";
+import type { PagekitComponent, PagekitRegistry } from "@pagekitjs/core";
 import { actionBlocks } from "./actions";
 import { layoutBlocks } from "./layout";
 import { mediaBlocks } from "./media";
@@ -35,9 +35,8 @@ export const BLOCK_FIELD_TYPES = ["image", "link", "icon", "responsive", "gradie
  */
 export const basicBlocks: PagekitRegistry = reg([...layoutBlocks, ...typographyBlocks, ...actionBlocks, ...mediaBlocks, ...marketingBlocks]);
 
-/** Shared block contracts (fields, defaults, version) without the reference renders. */
-export const basicBlockSchemas: readonly ComponentSchema[] = (basicBlocks.components ?? []).map((c) => componentSchema(c));
-/** Reference renders keyed by component name. Pair with {@link basicBlockSchemas} or replace individual entries. */
+export { basicBlockSchemas } from "./schema";
+/** Reference renders keyed by component name. Pair with `basicBlockSchemas` or replace individual entries. */
 export const basicBlockRenders: Record<string, PagekitComponent["render"]> = Object.fromEntries((basicBlocks.components ?? []).map((c) => [c.name, c.render]));
 export const marketingPreset = reg(marketingBlocks);
 export const layoutPreset = reg(layoutBlocks);

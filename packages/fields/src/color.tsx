@@ -1,21 +1,13 @@
 "use client";
 import { COLOR_TOKENS, colorCss, defineField, type FieldRenderProps } from "@pagekitjs/core";
 import { useId, useRef, useState } from "react";
-import { z } from "zod";
 import { Slider } from "./builtin/number";
+import { HEX, TOKEN, colorFieldSchema, colorValue, type ColorOptions } from "./color.schema";
 import { cx, helperClass, iconButtonClass, Popover } from "./ui";
 
-export interface ColorOptions {
-  /** Custom swatches (hex) shown under the site tokens. */
-  swatches?: string[];
-  /** Offer the site colour tokens (`token:primary` → `var(--pagekit-color-primary)`). Default true. */
-  tokens?: boolean | string[];
-  /** Alpha slider (8-digit hex). */
-  alpha?: boolean;
-}
+export type { ColorOptions };
+export { colorValue };
 
-const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const TOKEN = /^token:[a-z][a-z0-9-]*$/;
 export const normalizeHex = (raw: string): string | null => {
   const v = raw.trim().replace(/^#?/, "#").toLowerCase();
   return HEX.test(v) ? v : null;
@@ -118,13 +110,4 @@ export function ColorInput({ field, name, id, value, onChange, readOnly, ctx }: 
   );
 }
 
-export const colorValue = z.string().regex(HEX).or(z.string().regex(TOKEN)).or(z.literal(""));
-export const colorField = defineField<string, ColorOptions>({
-  type: "color",
-  label: "Color",
-  defaultValue: "",
-  options: z.object({ swatches: z.array(z.string()).optional(), tokens: z.union([z.boolean(), z.array(z.string())]).optional(), alpha: z.boolean().optional() }),
-  value: colorValue,
-  layout: "inline",
-  render: ColorInput,
-});
+export const colorField = defineField<string, ColorOptions>({ ...colorFieldSchema, render: ColorInput });

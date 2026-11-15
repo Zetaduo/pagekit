@@ -3,7 +3,7 @@
  * @packageDocumentation
  * @module @pagekitjs/fields
  */
-import { fieldSchema, type FieldSchema, type PagekitRegistry } from "@pagekitjs/core";
+import type { PagekitRegistry } from "@pagekitjs/core";
 import { colorField } from "./color";
 import { iconField } from "./icon";
 import { imageField } from "./image";
@@ -41,8 +41,7 @@ export const defaultFields: PagekitRegistry = {
   fields: [colorField, imageField, linkField, iconField, spacingField, typographyField, responsiveField, codeField, dateField, gradientField, shadowField, animationField, richTextField, actionField],
 };
 
-/** Value schemas for `defaultFields`, without the editor inputs. See `@pagekitjs/fields/schema`. */
-export const defaultFieldSchemas: readonly FieldSchema[] = (defaultFields.fields ?? []).map((f) => fieldSchema(f));
+export { defaultFieldSchemas } from "./schema";
 export { Modal, cx, helperClass, inputClass, monoInputClass } from "./ui";
 export { FieldShell, rowLayout, FieldResetProvider, useFieldReset, type FieldReset, humanize, validate, fieldRules, SubFieldProvider, useSubField, FieldPortalProvider, useFieldPortal, FieldErrorsProvider, useFieldErrors, FieldNameProvider, useFieldName, type FieldShellProps, type FieldRules, type SubFieldRenderer } from "./shell";
 export * from "./builtin";

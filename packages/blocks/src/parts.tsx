@@ -14,8 +14,7 @@ const ctaVariant: Record<CtaVariant, string> = {
   link: "h-auto! px-0! underline-offset-4 hover:underline",
 };
 export interface CtaValue { label: string; link?: LinkValue | null }
-export const ctaFields = (label: string) =>
-  ({ type: "object", label, objectFields: { label: { type: "text" }, link: { type: "link" } } }) as never;
+export { ctaFields } from "./schema-options";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function Cta({ cta, variant = "primary", size = "md", puck, icon, className }: { cta: CtaValue | null | undefined; variant?: CtaVariant; size?: "sm" | "md" | "lg"; puck: any; icon?: string; className?: string }) {

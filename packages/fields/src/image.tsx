@@ -2,7 +2,7 @@
 import { defineField, focalPosition, placeholderImageSrc, type FieldRenderProps, type FocalPoint, type MediaValue } from "@pagekitjs/core";
 import { X } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { z } from "zod";
+import { imageFieldSchema, imageValue } from "./image.schema";
 import { mediaMimeAccept, useMediaPicker, type MediaFieldAccept } from "./media";
 import { cx, helperClass, inputClass, Labeled, monoInputClass } from "./ui";
 
@@ -181,22 +181,6 @@ export function ImageInput({ field, name, value, onChange, readOnly, ctx }: Fiel
   );
 }
 
-export const imageValue = z.object({
-  src: z.string().min(1), alt: z.string().optional(), width: z.number().int().nonnegative().optional(), height: z.number().int().nonnegative().optional(),
-  focal: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
-  mediaId: z.string().optional(),
-}).nullable();
+export { imageValue };
 
-export const imageField = defineField<ImageValue | null, ImageOptions>({
-  type: "image",
-  label: "Image",
-  defaultValue: null,
-  options: z.object({
-    dimensions: z.boolean().optional(),
-    focal: z.boolean().optional(),
-    placeholder: z.boolean().optional(),
-    accept: z.enum(["image", "video", "both"]).optional(),
-  }),
-  value: imageValue,
-  render: ImageInput,
-});
+export const imageField = defineField<ImageValue | null, ImageOptions>({ ...imageFieldSchema, render: ImageInput });

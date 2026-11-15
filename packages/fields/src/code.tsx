@@ -1,16 +1,10 @@
 "use client";
 import { defineField, type FieldRenderProps } from "@pagekitjs/core";
 import { lazy, Suspense } from "react";
-import { z } from "zod";
+import { CODE_LANGUAGES, codeFieldSchema, type CodeOptions } from "./code.schema";
 import { helperClass } from "./ui";
 
-export const CODE_LANGUAGES = ["plaintext", "html", "css", "javascript", "typescript", "json", "markdown", "shell"] as const;
-export interface CodeOptions {
-  language?: (typeof CODE_LANGUAGES)[number];
-  /** Visible rows (default 8). */
-  rows?: number;
-  maxLength?: number;
-}
+export { CODE_LANGUAGES, type CodeOptions };
 
 // The editor (line numbers, tab indent) is split out and loaded on first use.
 const CodeEditor = lazy(() => import("./code-editor"));
@@ -26,11 +20,4 @@ export function CodeInput(p: FieldRenderProps<string, CodeOptions>) {
   );
 }
 
-export const codeField = defineField<string, CodeOptions>({
-  type: "code",
-  label: "Code",
-  defaultValue: "",
-  options: z.object({ language: z.enum(CODE_LANGUAGES).optional(), rows: z.number().int().min(2).max(40).optional(), maxLength: z.number().int().positive().optional() }),
-  value: z.string(),
-  render: CodeInput,
-});
+export const codeField = defineField<string, CodeOptions>({ ...codeFieldSchema, render: CodeInput });

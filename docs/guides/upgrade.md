@@ -24,7 +24,7 @@ calls them out. Data compatibility is designed in, so most upgrades need **no da
 
 You can now register the shared part of a block (fields, defaults, version, migrations) without its React render, and pass renders as a map. The same split exists for custom fields: a zod value schema validates stored data with no editor input. Host-specific navigation, theme tokens, media, block fetches and actions go through one adapter object. `GET /schema` (`fetchSchema`) shares that content model between an admin app and a public site without a shared component package.
 
-`metadata.components` (`Image` / `Link` injected into blocks) still works and is deprecated. Prefer `LinkAdapter` for navigation. It is not the link field's `LinkProvider` — that picker is unchanged. See [Headless runtime](headless.md) and [Adapters](../reference/adapters.md).
+`metadata.components` (`Image` / `Link` injected into blocks) still works and is deprecated. Prefer `LinkAdapter` for navigation. It is not the link field's `LinkProvider` — that picker is unchanged. `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` load the shared contracts without React or the editor UI. See [Headless runtime](headless.md) and [Adapters](../reference/adapters.md).
 
 ## 0.1 → 0.2: image uploads go through the media library
 Image fields now always open the **media modal** (Library, Upload, From link). `Transport.uploadAsset` is

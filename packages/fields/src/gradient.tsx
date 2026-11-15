@@ -1,13 +1,12 @@
 "use client";
 import { defineField, gradientCss, type FieldRenderProps, type GradientValue } from "@pagekitjs/core";
 import { useState } from "react";
-import { z } from "zod";
-import { ColorInput, colorValue } from "./color";
+import { ColorInput } from "./color";
+import { gradientFieldSchema, gradientValue, type GradientOptions } from "./gradient.schema";
 import { cx, helperClass, iconButtonClass, monoInputClass, Segmented } from "./ui";
 import { SelectField } from "./builtin";
 
-export { gradientCss, type GradientValue };
-export interface GradientOptions { /** Max colour stops (default 5). */ maxStops?: number }
+export { gradientCss, gradientValue, type GradientValue, type GradientOptions };
 
 const DEFAULT: GradientValue = { kind: "linear", angle: 135, stops: [{ color: "token:primary", at: 0 }, { color: "token:accent", at: 100 }] };
 const ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -77,16 +76,4 @@ export function GradientInput({ field, name, value, onChange, readOnly, ctx }: F
   );
 }
 
-export const gradientValue = z.object({
-  kind: z.enum(["linear", "radial"]),
-  angle: z.number().min(0).max(360),
-  stops: z.array(z.object({ color: colorValue, at: z.number().min(0).max(100) })).min(2).max(8),
-}).nullable();
-export const gradientField = defineField<GradientValue | null, GradientOptions>({
-  type: "gradient",
-  label: "Gradient",
-  defaultValue: null,
-  options: z.object({ maxStops: z.number().int().min(2).max(8).optional() }),
-  value: gradientValue,
-  render: GradientInput,
-});
+export const gradientField = defineField<GradientValue | null, GradientOptions>({ ...gradientFieldSchema, render: GradientInput });

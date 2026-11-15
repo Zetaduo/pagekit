@@ -9,6 +9,9 @@ describe("basic block schemas", () => {
     expect(Object.keys(basicBlockRenders).sort()).toEqual(names);
     for (const schema of basicBlockSchemas) {
       expect(schema).not.toHaveProperty("render");
+      const block = (basicBlocks.components ?? []).find((c) => c.name === schema.name);
+      expect(block?.fields).toBe(schema.fields);
+      expect(block?.defaultProps).toBe(schema.defaultProps);
       expect(typeof basicBlockRenders[schema.name]).toBe("function");
     }
   });

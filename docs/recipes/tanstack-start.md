@@ -9,7 +9,8 @@ pagekit packages do not import `@tanstack/*`. The router, the link component and
 ```tsx
 // src/editor/kit.ts
 import { createPagekit } from "@pagekitjs/core";
-import { basicBlockRenders, basicBlockSchemas } from "@pagekitjs/blocks/schema";
+import { basicBlockRenders } from "@pagekitjs/blocks";
+import { basicBlockSchemas } from "@pagekitjs/blocks/schema";
 import { defaultFields } from "@pagekitjs/fields";
 import { Link } from "@tanstack/react-router";
 import { AdminHero } from "./blocks/hero";

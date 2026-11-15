@@ -1,7 +1,8 @@
-import { PAGEKIT_SCOPE_CLASS, RENDERS_SCOPE, themeVars, type PagekitAdapters, type Theme } from "@pagekitjs/core";
+import { PAGEKIT_SCOPE_CLASS, themeVars, type PagekitAdapters, type Theme } from "@pagekitjs/core";
+import { pageRootSchema } from "./pageRoot.schema";
 import type { CSSProperties, ReactNode } from "react";
 import { MotionRuntime } from "./MotionRuntime";
-import { cn, opts, toneClass, toneOptions, type Tone } from "./util";
+import { cn, toneClass, type Tone } from "./util";
 
 export type FontPair = "system" | "serif-headings" | "serif" | "mono-headings";
 const fontPairs: Record<FontPair, Record<string, string>> = {
@@ -73,22 +74,7 @@ export interface PageRootProps extends Omit<PagekitRootProps, "tokens" | "classN
 /** Root preset (`createPagekit({ root: pageRoot })`): page title + theme, fonts, width, background, token overrides. */
 export const pageRoot = {
   /** Renders `.pagekit__root` itself, so `PageRender` doesn't wrap again. */
-  [RENDERS_SCOPE]: true,
-  fields: {
-    title: { type: "text" as const, label: "Page title" },
-    theme: { type: "radio" as const, options: [{ label: "Light", value: "light" }, { label: "Dark", value: "dark" }] },
-    fontPair: { type: "select" as const, label: "Fonts", options: opts<FontPair>(["system", "System"], ["serif-headings", "Serif headings"], ["serif", "Serif"], ["mono-headings", "Mono headings"]) },
-    maxWidth: { type: "select" as const, label: "Max width", options: opts<Width>(["md", "M"], ["lg", "L"], ["xl", "XL"], ["full", "Full"]) },
-    background: { type: "select" as const, options: toneOptions.filter((o) => o.value !== "none") },
-    tokens: {
-      type: "array" as const,
-      label: "Token overrides",
-      arrayFields: { token: { type: "text" as const, label: "Token (--pagekit-…)" }, value: { type: "text" as const } },
-      defaultItemProps: { token: "--pagekit-color-primary", value: "" },
-      getItemSummary: (t: Partial<TokenOverride>) => t?.token || "Token",
-    },
-  },
-  defaultProps: { title: "", theme: "light" as const, fontPair: "system" as const, maxWidth: "full" as const, background: "bg" as const, tokens: [] },
+  ...pageRootSchema as any,
   render: ({ children, title: _t, ...p }: PageRootProps & { children?: ReactNode; puck?: unknown; editMode?: boolean }) => {
     const { puck, editMode: _e, ...rest } = p as PageRootProps & { puck?: { isEditing?: boolean; metadata?: { pagekitTheme?: Theme | null; pagekitPreviewMode?: "light" | "dark" | null; pagekitTokens?: Record<string, string>; pagekitAdapters?: PagekitAdapters } }; editMode?: boolean };
     // The site theme arrives as render metadata (`<PageRender siteTheme>`, the editor's Theme tab, which can also

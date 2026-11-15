@@ -1,5 +1,6 @@
 "use client";
-import { actionFieldSchema, defineField, type ActionDefinition, type ActionValue, type FieldRenderProps } from "@pagekitjs/core";
+import { defineField, type ActionDefinition, type ActionValue, type FieldRenderProps } from "@pagekitjs/core";
+import { actionFieldSchema } from "./action.schema";
 import { useEffect, useState } from "react";
 import { controlClass, editableClass } from "./builtin/text";
 import { cx } from "./ui";
@@ -57,7 +58,4 @@ export function ActionInput({ field, name, id, value, onChange, readOnly, ctx }:
   );
 }
 
-export const actionField = defineField<ActionValue | null>({
-  ...actionFieldSchema,
-  render: ActionInput,
-});
+export const actionField = defineField<ActionValue | null>({ ...actionFieldSchema, render: ActionInput });

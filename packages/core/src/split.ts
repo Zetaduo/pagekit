@@ -29,9 +29,16 @@ export interface ComponentSchema<P extends DefaultComponentProps = DefaultCompon
   ai?: unknown;
 }
 
-export function defineComponentSchema<P extends DefaultComponentProps>(schema: ComponentSchema<P>): ComponentSchema<P> {
+/**
+ * Identity helper for a render-free block contract.
+ * The argument is not checked against Puck's built-in field union (custom types such as `image` and `link`
+ * are normal here). `P` is only the return type, for callers that want a props hint.
+ */
+export function defineComponentSchema<P extends DefaultComponentProps = DefaultComponentProps>(
+  schema: { name: string } & Record<string, unknown>,
+): ComponentSchema<P> {
   if (!schema.name) throw new Error("pagekit: component schema without a name");
-  return schema;
+  return schema as unknown as ComponentSchema<P>;
 }
 
 const SCHEMA_KEYS = ["name", "label", "fields", "defaultProps", "category", "icon", "keywords", "description", "version", "migrations", "data", "inline", "permissions", "ai"] as const;

@@ -3,7 +3,6 @@
  * Saved pages stay pure data. Nothing here imports a router, a design system or an app.
  */
 import type { ComponentType, ReactNode } from "react";
-import { z } from "zod";
 import { linkProps, type LinkValue } from "./values";
 import type { MediaAdapter } from "./media";
 import { themeVars, type Theme, type ThemeMode } from "./theme";
@@ -72,18 +71,8 @@ export interface DataAdapter {
   load(req: DataLoadRequest, ctx: AdapterContext): Promise<unknown>;
 }
 
-export const ACTION_TYPES = ["navigate", "modal", "checkout", "custom"] as const;
-export type ActionType = (typeof ACTION_TYPES)[number];
-
-/** Serializable action stored on a page. The host decides what it does. */
-export interface ActionValue {
-  type: ActionType;
-  /** Host id (`"open-cart"`, a product id, …). */
-  id?: string;
-  /** For `navigate`: a URL. Still has to pass `isSafeHref` when the host follows it. */
-  href?: string;
-  payload?: Record<string, unknown>;
-}
+export { ACTION_TYPES, actionFieldSchema, actionValueSchema, type ActionType, type ActionValue } from "./action-schema";
+import type { ActionType, ActionValue } from "./action-schema";
 
 /** One entry in the editor's action picker. */
 export interface ActionDefinition {
@@ -111,21 +100,6 @@ export interface PagekitAdapters {
   /** Media library. Same contract as before; included here so a host has one object to pass. */
   media?: MediaAdapter;
 }
-
-export const actionValueSchema = z.object({
-  type: z.enum(ACTION_TYPES),
-  id: z.string().min(1).optional(),
-  href: z.string().optional(),
-  payload: z.record(z.string(), z.unknown()).optional(),
-});
-
-/** Shared action field (value schema only). `@pagekitjs/fields` adds the editor input. */
-export const actionFieldSchema = {
-  type: "action",
-  label: "Action",
-  defaultValue: null as ActionValue | null,
-  value: actionValueSchema,
-};
 
 /** Identity link: safe href from the stored value, no host component. */
 export function defaultLinkAdapter(): LinkAdapter {

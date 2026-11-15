@@ -39,6 +39,36 @@
         "default": "./dist/glob.cjs"
       }
     },
+    "./schema": {
+      "import": {
+        "types": "./dist/schema.d.ts",
+        "default": "./dist/schema.js"
+      },
+      "require": {
+        "types": "./dist/schema.d.cts",
+        "default": "./dist/schema.cjs"
+      }
+    },
+    "./values": {
+      "import": {
+        "types": "./dist/values.d.ts",
+        "default": "./dist/values.js"
+      },
+      "require": {
+        "types": "./dist/values.d.cts",
+        "default": "./dist/values.cjs"
+      }
+    },
+    "./animation": {
+      "import": {
+        "types": "./dist/animation.d.ts",
+        "default": "./dist/animation.js"
+      },
+      "require": {
+        "types": "./dist/animation.d.cts",
+        "default": "./dist/animation.cjs"
+      }
+    },
     "./schema/component.schema.json": "./schema/component.schema.json",
     "./schema/theme.schema.json": "./schema/theme.schema.json",
     "./package.json": "./package.json"

@@ -47,7 +47,9 @@ Kit creation throws `PagekitMissingImplementationError` when a component schema 
 
 `defineComponent()` and `defineField()` still mean "schema plus implementation". Custom blocks and custom fields keep working, including when you pass them as a map (`components: { Note }`).
 
-`componentSchema()` / `fieldSchema()` strip the render off a full definition. `@pagekitjs/blocks` exports `basicBlockSchemas` and `basicBlockRenders` (and `@pagekitjs/blocks/schema`). `@pagekitjs/fields` exports `defaultFieldSchemas` (and `@pagekitjs/fields/schema`). Importing those entries still evaluates the reference modules, because the field config and the render live in the same files. A public bundle that must not include the reference renders should load the schema over HTTP instead.
+`componentSchema()` / `fieldSchema()` strip the render off a full definition. `@pagekitjs/blocks/schema` exports `basicBlockSchemas` and `@pagekitjs/fields/schema` exports `defaultFieldSchemas`. Those entries import only schema modules and `@pagekitjs/core/schema` (plus `values` / `animation` for zod enums). They do not load React, Tiptap, lucide, motion, or the field/block UI. Reference renders stay on `@pagekitjs/blocks` (`basicBlockRenders`) and field inputs stay on `@pagekitjs/fields`.
+
+`GET /schema` is still how two deployments share a content model without shipping a package. It is not a workaround for the schema entry pulling UI.
 
 ## GET /schema
 

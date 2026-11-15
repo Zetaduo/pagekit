@@ -30,6 +30,7 @@ jobs:
       - run: bun run test
       - run: bun run check:template
       - run: bun run check:size
+      - run: bun run check:schema
       - run: bun run check:pack
       - run: bun tooling/scripts/release.ts --dry-run # exercises the release path on every PR; publishes nothing
       - run: bunx playwright install --with-deps chromium

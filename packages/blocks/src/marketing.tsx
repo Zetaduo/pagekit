@@ -3,24 +3,14 @@ import { CountUp } from "./CountUp";
 import type { CSSProperties } from "react";
 import { IconGlyph } from "./IconGlyph";
 import { CarouselIsland, FormIsland, TabsIsland, type FormSubmitHandler } from "./islands";
-import { Band, Cta, ctaFields, Intro, Media, TextLink, type CtaValue } from "./parts";
-import { cn, columnOptions, opts, rcols, responsiveSelect, rvars, toggle, toneClass, toneOptions, type ImageValue, type LinkValue, type Tone, section, motionField } from "./util";
+import { accordionSchema, bannerSchema, cardsSchema, ctaSchema, faqSchema, featureGridSchema, footerSchema, formSchema, heroSchema, logoCloudSchema, navHeaderSchema, pricingSchema, statsSchema, stepsSchema, tabsSchema, testimonialSchema, testimonialsSchema } from "./marketing.schema";
+import { Band, Cta, Intro, Media, TextLink, type CtaValue } from "./parts";
+import { cn, rcols, rvars, toneClass, type ImageValue, type LinkValue, type Tone } from "./util";
 
 /* Extended block library (roadmap Phase 6b). Token-driven (no hard-coded colours), RSC-safe renders; the only
    client code is the Tabs/Form islands and lucide icons. Responsive props use the `responsive` field. */
 
 type Cols = number | Responsive<number>;
-const colsField = (label = "Columns") => responsiveSelect(label, columnOptions);
-const introFields = {
-  eyebrow: { type: "text" },
-  title: { type: "text", contentEditable: true },
-  intro: { type: "textarea" },
-} as const;
-const bandFields = {
-  background: { type: "select", options: toneOptions, ...section("Background") },
-  padding: { type: "radio", label: "Vertical padding", options: opts(["sm", "S"], ["md", "M"], ["lg", "L"]), ...section("Spacing") },
-  anchorId: { type: "text", label: "Anchor ID", ...section("Content") },
-} as const;
 type BandProps = { background: Tone; padding: "sm" | "md" | "lg"; anchorId?: string; animation?: AnimationValue | null };
 
 /* Motion (#28): entrances go on the band content (staggered blocks animate their intro + items), hover/tap on items.
@@ -28,7 +18,6 @@ type BandProps = { background: Tone; padding: "sm" | "md" | "lg"; anchorId?: str
 type Anim = AnimationValue | null | undefined;
 const enter = (a: Anim, stagger = false) => animationAttrs(a, { stagger, interactions: false });
 const item = (a: Anim, i: number, interactive = false) => ({ ...animationItemAttrs(i, a), ...(interactive ? interactionAttrs(a) : {}) });
-const reveal = (extra: Partial<AnimationValue> = {}): AnimationValue => ({ preset: "fade-up", trigger: "in-view", ...extra });
 const lines = (s: string | undefined) => (s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
 const link = (href: string): LinkValue => ({ href });
 
@@ -40,28 +29,7 @@ export interface HeroProps extends BandProps {
 }
 const heroMinH = { auto: "", md: "min-h-[28rem]", lg: "min-h-[36rem]", screen: "min-h-[85vh]" } as const;
 export const Hero = defineComponent<HeroProps>({
-  name: "Hero",
-  category: "marketing",
-  icon: "panel-top",
-  keywords: ["header", "banner", "landing", "intro"],
-  fields: {
-    layout: { type: "radio", options: opts<HeroLayout>(["centered", "Centered"], ["split", "Split"], ["background", "Image bg"]), ...section("Layout") },
-    eyebrow: { type: "text" },
-    title: { type: "textarea", contentEditable: true },
-    subtitle: { type: "textarea" },
-    primary: ctaFields("Primary action"),
-    secondary: ctaFields("Secondary action"),
-    image: { type: "image" } as never,
-    gradient: { type: "gradient", label: "Background gradient", ...section("Background") } as never,
-    minHeight: { type: "select", label: "Min height", options: opts(["auto", "Auto"], ["md", "M"], ["lg", "L"], ["screen", "Screen"]), ...section("Size") },
-    ...bandFields,
-    animation: motionField({ stagger: true, parallax: true, interactions: false }),
-  },
-  defaultProps: {
-    layout: "centered", eyebrow: "New", title: "Build pages your team can actually ship", subtitle: "A visual editor that stays inside your design system.",
-    primary: { label: "Get started", link: link("#") }, secondary: { label: "Learn more", link: link("#") }, image: null, gradient: null, minHeight: "auto",
-    background: "none", padding: "lg", animation: { preset: "fade-up", trigger: "load", stagger: 90, duration: 700 },
-  },
+  ...heroSchema as any,
   render: ({ layout, eyebrow, title, subtitle, primary, secondary, image, gradient, minHeight, background, padding, anchorId, puck, animation }) => {
     const bg = layout === "background";
     const style: CSSProperties = gradient ? { backgroundImage: gradientCss(gradient) } : {};
@@ -114,27 +82,7 @@ interface CardItem { image: ImageValue | null; title: string; body?: string; lin
 export interface CardsProps extends BandProps { eyebrow?: string; title?: string; intro?: string; items: CardItem[]; columns: Cols; style: "elevated" | "outline" | "flat" }
 const cardStyle = { elevated: "bg-pk-bg shadow-pk-md", outline: "border border-pk-border bg-pk-bg", flat: "bg-pk-surface" } as const;
 export const Cards = defineComponent<CardsProps>({
-  name: "Cards",
-  category: "marketing",
-  icon: "layout-panel-top",
-  keywords: ["card", "blog", "posts", "grid"],
-  fields: {
-    ...introFields,
-    items: {
-      type: "array", label: "Cards",
-      arrayFields: { image: { type: "image" }, title: { type: "text" }, body: { type: "textarea" }, link: { type: "link" }, linkLabel: { type: "text", label: "Link label" } },
-      defaultItemProps: { image: null, title: "Card title", body: "A short description.", link: null, linkLabel: "Read more" },
-      getItemSummary: (i: CardItem) => i.title,
-    } as never,
-    columns: colsField(),
-    style: { type: "radio", options: opts(["elevated", "Elevated"], ["outline", "Outline"], ["flat", "Flat"]) },
-    ...bandFields,
-    animation: motionField({ stagger: true }),
-  },
-  defaultProps: {
-    title: "From the blog", intro: "", columns: { base: 1, sm: 2, lg: 3 }, style: "outline", background: "none", padding: "md", animation: reveal({ stagger: 80, hover: "lift" }),
-    items: [1, 2, 3].map((i) => ({ image: null, title: `Card ${i}`, body: "A short description of what this card is about.", link: null, linkLabel: "Read more" })),
-  },
+  ...cardsSchema as any,
   render: ({ eyebrow, title, intro, items, columns, style, background, padding, anchorId, puck, animation }) => (
     <Band name="Cards" tone={toneClass[background]} pad={padding} id={anchorId} motion={enter(animation, true)}>
       <Intro eyebrow={eyebrow} title={title} intro={intro} item={item(animation, 0)} />
@@ -162,29 +110,7 @@ export const Cards = defineComponent<CardsProps>({
 interface FeatureItem { icon: string; title: string; body?: string }
 export interface FeatureGridProps extends BandProps { eyebrow?: string; title?: string; intro?: string; items: FeatureItem[]; columns: Cols; iconStyle: "tile" | "plain"; align: "left" | "center" }
 export const FeatureGrid = defineComponent<FeatureGridProps>({
-  name: "FeatureGrid",
-  label: "Feature grid",
-  category: "marketing",
-  icon: "grid-2x2-check",
-  keywords: ["features", "benefits", "icons"],
-  fields: {
-    ...introFields,
-    items: {
-      type: "array", label: "Features",
-      arrayFields: { icon: { type: "icon" }, title: { type: "text" }, body: { type: "textarea" } },
-      defaultItemProps: { icon: "sparkles", title: "Feature", body: "Explain the benefit in one sentence." },
-      getItemSummary: (i: FeatureItem) => i.title,
-    } as never,
-    columns: colsField(),
-    iconStyle: { type: "radio", label: "Icon style", options: opts(["tile", "Tile"], ["plain", "Plain"]) },
-    align: { type: "radio", options: opts(["left", "Left"], ["center", "Center"]) },
-    ...bandFields,
-    animation: motionField({ stagger: true }),
-  },
-  defaultProps: {
-    eyebrow: "Features", title: "Everything you need", intro: "Blocks, fields and themes that stay consistent with your brand.", columns: { base: 1, sm: 2, md: 3 }, iconStyle: "tile", align: "left", background: "none", padding: "md", animation: reveal({ stagger: 60 }),
-    items: [["zap", "Fast"], ["shield-check", "Safe"], ["palette", "On brand"], ["layers", "Composable"], ["globe", "Anywhere"], ["sparkles", "Delightful"]].map(([icon, title]) => ({ icon: icon!, title: title!, body: "Explain the benefit in one sentence." })),
-  },
+  ...featureGridSchema as any,
   render: ({ eyebrow, title, intro, items, columns, iconStyle, align, background, padding, anchorId, animation }) => (
     <Band name="FeatureGrid" tone={toneClass[background]} pad={padding} id={anchorId} motion={enter(animation, true)}>
       <Intro eyebrow={eyebrow} title={title} intro={intro} item={item(animation, 0)} />
@@ -222,39 +148,16 @@ function Disclosures({ items, exclusive, group, firstOpen }: { items: QA[]; excl
     </div>
   );
 }
-const qaArray = (label: string, a: string, b: string) => ({
-  type: "array", label,
-  arrayFields: { title: { type: "text", label: a }, content: { type: "textarea", label: b } },
-  defaultItemProps: { title: "Question", content: "Answer." },
-  getItemSummary: (i: QA) => i.title,
-}) as never;
 
 export interface AccordionProps { items: QA[]; exclusive: boolean; firstOpen: boolean }
 export const Accordion = defineComponent<AccordionProps>({
-  name: "Accordion",
-  category: "marketing",
-  icon: "chevrons-up-down",
-  keywords: ["collapse", "disclosure", "expand"],
-  fields: { items: qaArray("Items", "Title", "Content"), exclusive: toggle("One open at a time"), firstOpen: toggle("First item open") },
-  defaultProps: { exclusive: true, firstOpen: true, items: [{ title: "First item", content: "Content for the first item." }, { title: "Second item", content: "Content for the second item." }, { title: "Third item", content: "Content for the third item." }] },
+  ...accordionSchema as any,
   render: ({ items, exclusive, firstOpen, id }) => <div data-pk="Accordion" className="w-full"><Disclosures items={items} exclusive={exclusive} group={`pk-acc-${id}`} firstOpen={firstOpen} /></div>,
 });
 
 export interface FAQProps extends BandProps { eyebrow?: string; title?: string; intro?: string; items: QA[]; structuredData: boolean }
 export const FAQ = defineComponent<FAQProps>({
-  name: "FAQ",
-  category: "marketing",
-  icon: "message-circle-question",
-  keywords: ["questions", "help", "support"],
-  fields: { ...introFields, items: qaArray("Questions", "Question", "Answer"), structuredData: toggle("FAQPage structured data"), ...bandFields, animation: motionField({ interactions: false }) },
-  defaultProps: {
-    title: "Frequently asked questions", structuredData: true, background: "none", padding: "md", animation: reveal(),
-    items: [
-      { title: "Do I need a backend?", content: "No. pagekit ships storage contracts and reference adapters; bring your own." },
-      { title: "Can I use my own components?", content: "Yes. Register them in a kit and they appear in the editor." },
-      { title: "Does it work with Next.js?", content: "Yes, rendering is RSC-safe." },
-    ],
-  },
+  ...faqSchema as any,
   render: ({ eyebrow, title, intro, items, structuredData, background, padding, anchorId, id, animation }) => (
     <Band name="FAQ" tone={toneClass[background]} pad={padding} width="md" id={anchorId} motion={enter(animation)}>
       <Intro eyebrow={eyebrow} title={title} intro={intro} />
@@ -270,24 +173,7 @@ export const FAQ = defineComponent<FAQProps>({
 interface TabItem { label: string; title?: string; body: string; image: ImageValue | null }
 export interface TabsProps { items: TabItem[]; variant: "underline" | "pills"; align: "left" | "center" }
 export const Tabs = defineComponent<TabsProps>({
-  name: "Tabs",
-  category: "marketing",
-  icon: "folder-kanban",
-  keywords: ["tabbed", "switcher", "panels"],
-  fields: {
-    items: {
-      type: "array", label: "Tabs",
-      arrayFields: { label: { type: "text" }, title: { type: "text" }, body: { type: "textarea" }, image: { type: "image" } },
-      defaultItemProps: { label: "Tab", title: "", body: "Panel content.", image: null },
-      getItemSummary: (i: TabItem) => i.label,
-    } as never,
-    variant: { type: "radio", options: opts(["underline", "Underline"], ["pills", "Pills"]) },
-    align: { type: "radio", options: opts(["left", "Left"], ["center", "Center"]) },
-  },
-  defaultProps: {
-    variant: "underline", align: "left",
-    items: [{ label: "Design", title: "Design in context", body: "Edit on the real page with your real components.", image: null }, { label: "Publish", title: "Publish safely", body: "Drafts, previews and revisions.", image: null }, { label: "Scale", title: "Scale with confidence", body: "Typed content and migrations.", image: null }],
-  },
+  ...tabsSchema as any,
   render: ({ items, variant, align, puck }) => (
     <div data-pk="Tabs" className={cn("w-full", align === "center" && "[&_[role=tablist]]:mx-auto [&_[role=tablist]]:w-fit [&_[role=tablist]]:justify-center")}>
       <TabsIsland variant={variant} editing={!!puck?.isEditing} labels={items.map((t) => t.label)}
@@ -307,16 +193,7 @@ export const Tabs = defineComponent<TabsProps>({
 /* ---------------- Testimonial ---------------- */
 export interface TestimonialProps extends BandProps { quote: string; name: string; role?: string; avatar: ImageValue | null; rating: number; layout: "centered" | "card" }
 export const Testimonial = defineComponent<TestimonialProps>({
-  name: "Testimonial",
-  category: "marketing",
-  icon: "message-square-quote",
-  keywords: ["review", "quote", "social proof"],
-  fields: {
-    quote: { type: "textarea", contentEditable: true }, name: { type: "text" }, role: { type: "text", label: "Role / company" }, avatar: { type: "image" } as never,
-    rating: { type: "number", label: "Rating (0–5)", min: 0, max: 5 }, layout: { type: "radio", options: opts(["centered", "Centered"], ["card", "Card"]) }, ...bandFields,
-    animation: motionField({ interactions: false }),
-  },
-  defaultProps: { quote: "We shipped our new marketing site in a week, and the team edits it without filing tickets.", name: "Ada Lovelace", role: "Head of Growth, Analytical", avatar: null, rating: 5, layout: "centered", background: "none", padding: "md", animation: reveal({ preset: "zoom-in" }) },
+  ...testimonialSchema as any,
   render: ({ quote, name, role, avatar, rating, layout, background, padding, anchorId, puck, animation }) => {
     const r = Math.max(0, Math.min(5, Math.round(rating || 0)));
     return (
@@ -342,33 +219,7 @@ export const Testimonial = defineComponent<TestimonialProps>({
 interface Quote { quote: string; name: string; role?: string; avatar: ImageValue | null }
 export interface TestimonialsProps extends BandProps { eyebrow?: string; title?: string; intro?: string; items: Quote[]; layout: "grid" | "carousel"; autoplay: boolean; interval: number }
 export const Testimonials = defineComponent<TestimonialsProps>({
-  name: "Testimonials",
-  category: "marketing",
-  icon: "messages-square",
-  keywords: ["reviews", "quotes", "carousel", "slider", "social proof"],
-  fields: {
-    ...introFields,
-    items: {
-      type: "array", label: "Quotes",
-      arrayFields: { quote: { type: "textarea" }, name: { type: "text" }, role: { type: "text", label: "Role / company" }, avatar: { type: "image" } },
-      defaultItemProps: { quote: "A short, specific quote.", name: "Name", role: "", avatar: null },
-      getItemSummary: (q: Quote) => q.name,
-    } as never,
-    layout: { type: "radio", options: opts(["grid", "Grid"], ["carousel", "Carousel"]), ...section("Layout") },
-    autoplay: { ...toggle("Autoplay (carousel)"), ...section("Motion") },
-    interval: { type: "number", label: "Autoplay interval (s)", min: 2, max: 20, ...section("Motion") },
-    ...bandFields,
-    animation: motionField({ stagger: true }),
-  },
-  defaultProps: {
-    title: "Loved by teams", layout: "carousel", autoplay: false, interval: 6, background: "none", padding: "md", animation: reveal({ stagger: 80 }),
-    items: [
-      { quote: "We shipped our new marketing site in a week.", name: "Ada Lovelace", role: "Head of Growth, Analytical", avatar: null },
-      { quote: "Our editors stopped filing tickets for copy changes.", name: "Grace Hopper", role: "CTO, Compiler Co.", avatar: null },
-      { quote: "It stays inside our design system, which is the whole point.", name: "Alan Turing", role: "Design lead, Enigma", avatar: null },
-      { quote: "Revisions and previews made publishing boring, in a good way.", name: "Katherine Johnson", role: "Content, Orbit", avatar: null },
-    ],
-  },
+  ...testimonialsSchema as any,
   render: ({ eyebrow, title, intro, items, layout, autoplay, interval, background, padding, anchorId, puck, animation }) => {
     const cards = items.map((q, i) => (
       <li key={i} {...item(animation, i + 1, true)} className={cn("flex flex-col justify-between gap-6 rounded-pk-xl border border-pk-border bg-pk-bg p-6 sm:p-8", layout === "carousel" && "shrink-0 basis-[85%] snap-start sm:basis-[calc(50%-0.75rem)] lg:basis-[calc((100%-3rem)/3)]")}>
@@ -396,32 +247,7 @@ export const Testimonials = defineComponent<TestimonialsProps>({
 interface Plan { name: string; price: string; period?: string; description?: string; features: string; cta: CtaValue | null; highlighted: boolean; badge?: string }
 export interface PricingProps extends BandProps { eyebrow?: string; title?: string; intro?: string; plans: Plan[] }
 export const Pricing = defineComponent<PricingProps>({
-  name: "Pricing",
-  category: "marketing",
-  icon: "badge-dollar-sign",
-  keywords: ["plans", "tiers", "price"],
-  fields: {
-    ...introFields,
-    plans: {
-      type: "array", label: "Plans",
-      arrayFields: {
-        name: { type: "text" }, price: { type: "text" }, period: { type: "text", label: "Period (e.g. /month)" }, description: { type: "textarea" },
-        features: { type: "textarea", label: "Features (one per line)" }, cta: ctaFields("Action"), highlighted: toggle("Highlighted"), badge: { type: "text" },
-      },
-      defaultItemProps: { name: "Plan", price: "$0", period: "/month", description: "", features: "Feature", cta: { label: "Choose", link: link("#") }, highlighted: false, badge: "" },
-      getItemSummary: (p: Plan) => p.name,
-    } as never,
-    ...bandFields,
-    animation: motionField({ stagger: true }),
-  },
-  defaultProps: {
-    eyebrow: "Pricing", title: "Simple, honest pricing", intro: "Start free. Upgrade when you grow.", background: "none", padding: "md", animation: reveal({ stagger: 80 }),
-    plans: [
-      { name: "Starter", price: "$0", period: "/month", description: "For side projects.", features: "1 site\nCommunity support\nCore blocks", cta: { label: "Start free", link: link("#") }, highlighted: false, badge: "" },
-      { name: "Team", price: "$29", period: "/month", description: "For growing teams.", features: "10 sites\nRevision history\nAll blocks\nTheme builder", cta: { label: "Start trial", link: link("#") }, highlighted: true, badge: "Popular" },
-      { name: "Enterprise", price: "Custom", period: "", description: "For large organisations.", features: "Unlimited sites\nSSO\nPriority support", cta: { label: "Contact sales", link: link("#") }, highlighted: false, badge: "" },
-    ],
-  },
+  ...pricingSchema as any,
   render: ({ eyebrow, title, intro, plans, background, padding, anchorId, puck, animation }) => (
     <Band name="Pricing" tone={toneClass[background]} pad={padding} id={anchorId} motion={enter(animation, true)}>
       <Intro eyebrow={eyebrow} title={title} intro={intro} item={item(animation, 0)} />
@@ -448,15 +274,8 @@ export const Pricing = defineComponent<PricingProps>({
 /* ---------------- Nav / header ---------------- */
 interface NavLink { label: string; link: LinkValue | null }
 export interface NavHeaderProps { brand: string; logo: ImageValue | null; links: NavLink[]; cta: CtaValue | null; sticky: boolean; background: Tone; border: boolean }
-const navArray = { type: "array", label: "Links", arrayFields: { label: { type: "text" }, link: { type: "link" } }, defaultItemProps: { label: "Link", link: null }, getItemSummary: (l: NavLink) => l.label } as never;
 export const NavHeader = defineComponent<NavHeaderProps>({
-  name: "NavHeader",
-  label: "Header / nav",
-  category: "marketing",
-  icon: "panel-top-open",
-  keywords: ["navigation", "menu", "navbar", "header"],
-  fields: { brand: { type: "text" }, logo: { type: "image" } as never, links: navArray, cta: ctaFields("Action"), sticky: toggle("Sticky"), background: { type: "select", options: toneOptions }, border: toggle("Bottom border") },
-  defaultProps: { brand: "pagekit", logo: null, links: ["Product", "Pricing", "Docs", "Blog"].map((l) => ({ label: l, link: link("#") })), cta: { label: "Sign up", link: link("#") }, sticky: false, background: "bg", border: true },
+  ...navHeaderSchema as any,
   render: ({ brand, logo, links, cta, sticky, background, border, puck }) => {
     const items = links.map((l, i) => <li key={i}><TextLink puck={puck} link={l.link} className="block rounded-pk-md px-3 py-2 text-sm font-medium text-pk-muted-fg transition-colors hover:text-pk-fg">{l.label}</TextLink></li>);
     return (
@@ -486,23 +305,7 @@ export const NavHeader = defineComponent<NavHeaderProps>({
 interface FooterColumn { title: string; links: NavLink[] }
 export interface FooterProps { brand: string; tagline?: string; columns: FooterColumn[]; copyright: string; background: Tone }
 export const Footer = defineComponent<FooterProps>({
-  name: "Footer",
-  category: "marketing",
-  icon: "panel-bottom",
-  keywords: ["bottom", "sitemap", "links"],
-  fields: {
-    brand: { type: "text" }, tagline: { type: "textarea" },
-    columns: { type: "array", label: "Columns", arrayFields: { title: { type: "text" }, links: navArray }, defaultItemProps: { title: "Column", links: [] }, getItemSummary: (c: FooterColumn) => c.title } as never,
-    copyright: { type: "text" }, background: { type: "select", options: toneOptions },
-  },
-  defaultProps: {
-    brand: "pagekit", tagline: "Pages that stay in their box.", copyright: "© 2026 pagekit. All rights reserved.", background: "surface",
-    columns: [
-      { title: "Product", links: ["Features", "Pricing", "Changelog"].map((l) => ({ label: l, link: link("#") })) },
-      { title: "Company", links: ["About", "Careers", "Contact"].map((l) => ({ label: l, link: link("#") })) },
-      { title: "Resources", links: ["Docs", "Guides", "Support"].map((l) => ({ label: l, link: link("#") })) },
-    ],
-  },
+  ...footerSchema as any,
   render: ({ brand, tagline, columns, copyright, background, puck }) => (
     <footer data-pk="Footer" className={cn("w-full border-t border-pk-border px-4 pt-14 pb-8 sm:px-6", toneClass[background])}>
       <div className="mx-auto grid w-full max-w-pk-xl gap-10 md:grid-cols-[1.5fr_repeat(var(--pk-n),minmax(0,1fr))]" style={{ "--pk-n": Math.max(1, columns.length) } as CSSProperties}>
@@ -530,34 +333,7 @@ interface FormFieldItem { name: string; label: string; kind: InputKind; required
 export interface FormProps { formId: string; title?: string; intro?: string; fields: FormFieldItem[]; submitLabel: string; action?: string; successMessage: string }
 const inputCls = "h-10 w-full rounded-pk-md border border-pk-border bg-pk-bg px-3 text-sm text-pk-fg placeholder:text-pk-muted-fg focus:outline-2 focus:outline-offset-0 focus:outline-pk-primary";
 export const Form = defineComponent<FormProps>({
-  name: "Form",
-  category: "marketing",
-  icon: "clipboard-list",
-  keywords: ["contact", "signup", "newsletter", "lead"],
-  fields: {
-    formId: { type: "text", label: "Form ID (sent to the submit handler)" }, title: { type: "text" }, intro: { type: "textarea" },
-    fields: {
-      type: "array", label: "Fields",
-      arrayFields: {
-        label: { type: "text" }, name: { type: "text", label: "Name (key)" },
-        kind: { type: "select", label: "Type", options: opts<InputKind>(["text", "Text"], ["email", "Email"], ["tel", "Phone"], ["textarea", "Long text"], ["select", "Select"], ["checkbox", "Checkbox"]) },
-        required: toggle("Required"), placeholder: { type: "text" }, options: { type: "text", label: "Options (comma-separated, select only)" },
-        width: { type: "radio", options: opts(["full", "Full"], ["half", "Half"]) },
-      },
-      defaultItemProps: { label: "Field", name: "field", kind: "text", required: false, placeholder: "", options: "", width: "full" },
-      getItemSummary: (f: FormFieldItem) => f.label,
-    } as never,
-    submitLabel: { type: "text", label: "Submit label" }, action: { type: "text", label: "Fallback action URL (no JS handler)" }, successMessage: { type: "textarea", label: "Success message" },
-  },
-  defaultProps: {
-    formId: "contact", title: "Get in touch", intro: "We usually reply within a day.", submitLabel: "Send message", action: "", successMessage: "Thanks! We’ll be in touch.",
-    fields: [
-      { label: "First name", name: "firstName", kind: "text", required: true, placeholder: "", options: "", width: "half" },
-      { label: "Last name", name: "lastName", kind: "text", required: false, placeholder: "", options: "", width: "half" },
-      { label: "Email", name: "email", kind: "email", required: true, placeholder: "you@company.com", options: "", width: "full" },
-      { label: "Message", name: "message", kind: "textarea", required: false, placeholder: "", options: "", width: "full" },
-    ],
-  },
+  ...formSchema as any,
   render: ({ formId, title, intro, fields, submitLabel, action, successMessage, puck, id }) => {
     const onSubmit = puck?.metadata?.onFormSubmit as FormSubmitHandler | undefined;
     return (
@@ -590,18 +366,7 @@ export const Form = defineComponent<FormProps>({
 /* ---------------- CTA ---------------- */
 export interface CTAProps extends BandProps { title: string; body?: string; primary: CtaValue | null; secondary: CtaValue | null; layout: "centered" | "inline"; style: "band" | "card"; gradient: GradientValue | null }
 export const CTA = defineComponent<CTAProps>({
-  name: "CTA",
-  label: "Call to action",
-  category: "marketing",
-  icon: "megaphone",
-  keywords: ["call to action", "signup", "conversion"],
-  fields: {
-    title: { type: "text", contentEditable: true }, body: { type: "textarea" }, primary: ctaFields("Primary action"), secondary: ctaFields("Secondary action"),
-    layout: { type: "radio", options: opts(["centered", "Centered"], ["inline", "Inline"]) }, style: { type: "radio", options: opts(["band", "Band"], ["card", "Card"]) },
-    gradient: { type: "gradient", label: "Background gradient" } as never, ...bandFields,
-    animation: motionField({ interactions: false }),
-  },
-  defaultProps: { title: "Ready to build your next page?", body: "Start in minutes, no credit card required.", primary: { label: "Get started", link: link("#") }, secondary: { label: "Talk to sales", link: link("#") }, layout: "centered", style: "card", gradient: null, background: "primary", padding: "md", animation: reveal({ preset: "zoom-in" }) },
+  ...ctaSchema as any,
   render: ({ title, body, primary, secondary, layout, style, gradient, background, padding, anchorId, puck, animation }) => {
     const bg: CSSProperties = gradient ? { backgroundImage: gradientCss(gradient) } : {};
     const inner = (
@@ -630,21 +395,7 @@ export const CTA = defineComponent<CTAProps>({
 interface Stat { value: string; label: string; description?: string }
 export interface StatsProps extends BandProps { eyebrow?: string; title?: string; intro?: string; items: Stat[]; columns: Cols; dividers: boolean; countUp?: boolean }
 export const Stats = defineComponent<StatsProps>({
-  name: "Stats",
-  category: "marketing",
-  icon: "chart-no-axes-column",
-  keywords: ["numbers", "metrics", "kpi"],
-  fields: {
-    ...introFields,
-    items: { type: "array", label: "Stats", arrayFields: { value: { type: "text" }, label: { type: "text" }, description: { type: "text" } }, defaultItemProps: { value: "99%", label: "Metric", description: "" }, getItemSummary: (s: Stat) => `${s.value} ${s.label}` } as never,
-    columns: colsField(), dividers: toggle("Dividers"), ...bandFields,
-    countUp: { ...toggle("Count up numbers"), ...section("Motion") },
-    animation: motionField({ stagger: true, interactions: false }),
-  },
-  defaultProps: {
-    columns: { base: 2, md: 4 }, dividers: true, background: "none", padding: "md", countUp: true, animation: reveal({ stagger: 70 }),
-    items: [{ value: "12k+", label: "Pages published" }, { value: "99.9%", label: "Uptime" }, { value: "4.9/5", label: "Average rating" }, { value: "< 50ms", label: "Render time" }],
-  },
+  ...statsSchema as any,
   render: ({ eyebrow, title, intro, items, columns, dividers, background, padding, anchorId, animation, countUp, puck }) => (
     <Band name="Stats" tone={toneClass[background]} pad={padding} id={anchorId} motion={enter(animation, true)}>
       <Intro eyebrow={eyebrow} title={title} intro={intro} item={item(animation, 0)} />
@@ -666,21 +417,7 @@ interface Logo { image: ImageValue | null; name: string; link?: LinkValue | null
 export interface LogoCloudProps extends BandProps { title?: string; logos: Logo[]; columns: Cols; grayscale: boolean; layout?: "grid" | "marquee"; speed?: "slow" | "normal" | "fast" }
 const marqueeDur = { slow: "48s", normal: "32s", fast: "20s" } as const;
 export const LogoCloud = defineComponent<LogoCloudProps>({
-  name: "LogoCloud",
-  label: "Logo cloud",
-  category: "marketing",
-  icon: "building-2",
-  keywords: ["logos", "customers", "partners", "trusted by"],
-  fields: {
-    title: { type: "text" },
-    logos: { type: "array", label: "Logos", arrayFields: { image: { type: "image" }, name: { type: "text" }, link: { type: "link" } }, defaultItemProps: { image: null, name: "Company", link: null }, getItemSummary: (l: Logo) => l.name } as never,
-    layout: { type: "radio", options: opts(["grid", "Grid"], ["marquee", "Marquee"]), ...section("Layout") },
-    columns: colsField(), grayscale: toggle("Grayscale"),
-    speed: { type: "radio", label: "Marquee speed", options: opts(["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]), ...section("Motion") },
-    ...bandFields,
-    animation: motionField({ interactions: false }),
-  },
-  defaultProps: { title: "Trusted by teams at", layout: "grid", speed: "normal", columns: { base: 2, sm: 3, lg: 6 }, grayscale: true, background: "none", padding: "sm", animation: reveal({ preset: "fade-in" }), logos: ["Acme", "Globex", "Initech", "Umbrella", "Hooli", "Stark"].map((name) => ({ image: null, name, link: null })) },
+  ...logoCloudSchema as any,
   render: ({ title, logos, columns, grayscale, background, padding, anchorId, puck, animation, layout = "grid", speed = "normal" }) => {
     const logo = (l: Logo, i: number, dup = false) => (
       <li key={i} className={cn("flex h-12 items-center justify-center", layout === "marquee" && "shrink-0", grayscale && "grayscale transition hover:grayscale-0")}>
@@ -715,12 +452,7 @@ export const LogoCloud = defineComponent<LogoCloudProps>({
 interface Step { title: string; body?: string }
 export interface StepsProps extends BandProps { eyebrow?: string; title?: string; intro?: string; items: Step[] }
 export const Steps = defineComponent<StepsProps>({
-  name: "Steps",
-  category: "marketing",
-  icon: "list-ordered",
-  keywords: ["process", "how it works", "timeline"],
-  fields: { ...introFields, items: { type: "array", label: "Steps", arrayFields: { title: { type: "text" }, body: { type: "textarea" } }, defaultItemProps: { title: "Step", body: "" }, getItemSummary: (s: Step) => s.title } as never, ...bandFields, animation: motionField({ stagger: true }) },
-  defaultProps: { eyebrow: "How it works", title: "Three steps to launch", background: "none", padding: "md", animation: reveal({ stagger: 100 }), items: [{ title: "Install", body: "Add the editor to your app." }, { title: "Compose", body: "Drag blocks onto the page." }, { title: "Publish", body: "Ship it, with a revision history." }] },
+  ...stepsSchema as any,
   render: ({ eyebrow, title, intro, items, background, padding, anchorId, animation }) => (
     <Band name="Steps" tone={toneClass[background]} pad={padding} id={anchorId} motion={enter(animation, true)}>
       <Intro eyebrow={eyebrow} title={title} intro={intro} item={item(animation, 0)} />
@@ -740,13 +472,7 @@ export const Steps = defineComponent<StepsProps>({
 /* ---------------- Banner ---------------- */
 export interface BannerProps { text: string; cta: CtaValue | null; background: Tone; icon?: string }
 export const Banner = defineComponent<BannerProps>({
-  name: "Banner",
-  label: "Announcement banner",
-  category: "marketing",
-  icon: "flag",
-  keywords: ["announcement", "notice", "bar"],
-  fields: { text: { type: "text", contentEditable: true }, cta: ctaFields("Link"), icon: { type: "icon" } as never, background: { type: "select", options: toneOptions } },
-  defaultProps: { text: "pagekit 1.0 is here: theme builder, revisions and 20+ new blocks.", cta: { label: "Read the post", link: link("#") }, icon: "sparkles", background: "primary" },
+  ...bannerSchema as any,
   render: ({ text, cta, icon, background, puck }) => (
     <div data-pk="Banner" role="region" aria-label="Announcement" className={cn("flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 text-center text-sm", toneClass[background])}>
       {icon ? <IconGlyph name={icon} size={16} /> : null}

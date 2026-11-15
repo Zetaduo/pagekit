@@ -1,11 +1,11 @@
 "use client";
 import { defineField, type FieldRenderProps } from "@pagekitjs/core";
+import { iconFieldSchema, type IconOptions } from "./icon.schema";
 import { DynamicIcon, iconNames, type IconName } from "lucide-react/dynamic.mjs"; // explicit file: lucide-react has no exports map, so the bare subpath fails in Node ESM
 import { useMemo, useRef, useState } from "react";
-import { z } from "zod";
 import { cx, helperClass, iconButtonClass, inputClass, Popover } from "./ui";
 
-export interface IconOptions { /** Restrict the picker to these lucide names. */ icons?: string[] }
+export type { IconOptions };
 const MAX = 96;
 
 export function IconInput({ field, name, value, onChange, readOnly, ctx }: FieldRenderProps<string, IconOptions>) {
@@ -59,12 +59,4 @@ export function IconInput({ field, name, value, onChange, readOnly, ctx }: Field
   );
 }
 
-export const iconField = defineField<string, IconOptions>({
-  type: "icon",
-  label: "Icon",
-  defaultValue: "",
-  options: z.object({ icons: z.array(z.string()).optional() }),
-  value: z.string(),
-  layout: "inline",
-  render: IconInput,
-});
+export const iconField = defineField<string, IconOptions>({ ...iconFieldSchema, render: IconInput });

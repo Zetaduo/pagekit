@@ -279,7 +279,7 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 - Missing component render throws `PagekitMissingImplementationError`. An implementation with no schema warns and is not registered. A field schema with no editor input still validates; editor kits warn, render-only kits pass `unknownFieldTypes: "ignore"`.
 - Adapters are one object on the kit (`link`, `theme`, `media`, `data`, `action`). `LinkAdapter` is render-time. Do not rename or merge `LinkProvider` (editor picker). `metadata.components` still works and is deprecated.
 - `GET /schema` + `fetchSchema` share the JSON content model. YAML/TS manifests and the CLI stay supported.
-- `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` export schemas. Those entries still evaluate the reference modules (fields and renders are co-located). A public bundle that must not include them uses `fetchSchema`.
+- `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` export schemas only. They import `@pagekitjs/core/schema` (and `values` / `animation`), not React, Tiptap, lucide, motion, or UI modules. `bun run check:schema` fails the build graph if that regresses. `fetchSchema` shares the JSON document across deployments; it is not required to avoid loading renders.
 
 ## Theme notes (Phase 6c)
 - The site theme is data (`Theme`, Zod + JSON Schema in `@pagekitjs/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.

@@ -1,5 +1,6 @@
 import { defineComponent, isRichTextDoc, renderRichText, type RichTextValue } from "@pagekitjs/core";
-import { alignOptions, cn, opts, textAlign, toggle, type Align, section } from "./util";
+import { headingSchema, listSchema, paragraphSchema, quoteSchema, textSchema } from "./typography.schema";
+import { cn, textAlign, type Align } from "./util";
 
 type Level = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 type HSize = "auto" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
@@ -11,17 +12,7 @@ const autoSize: Record<Level, Exclude<HSize, "auto">> = { h1: "3xl", h2: "xl", h
 
 export interface HeadingProps { text: string; level: Level; size: HSize; align: Align }
 export const Heading = defineComponent<HeadingProps>({
-  name: "Heading",
-  category: "typography",
-  icon: "heading",
-  keywords: ["title", "h1", "h2"],
-  fields: {
-    text: { type: "text", contentEditable: true },
-    level: { type: "select", options: (["h1", "h2", "h3", "h4", "h5", "h6"] as const).map((v) => ({ value: v, label: v.toUpperCase() })) },
-    size: { type: "select", options: opts<HSize>(["auto", "Auto"], ["sm", "S"], ["md", "M"], ["lg", "L"], ["xl", "XL"], ["2xl", "2XL"], ["3xl", "3XL"], ["4xl", "4XL"]), ...section("Typography") },
-    align: { type: "radio", options: alignOptions, ...section("Typography") },
-  },
-  defaultProps: { text: "Heading", level: "h2", size: "auto", align: "left" },
+  ...headingSchema as any,
   render: ({ text, level, size, align }) => {
     const Tag = level;
     return (
@@ -45,15 +36,7 @@ export interface TextProps { text: RichTextValue; variant: Variant; align: Align
  * (one `<p>`, line breaks kept); documents render through the sanitising server-safe `renderRichText`.
  */
 export const Text = defineComponent<TextProps>({
-  name: "Text",
-  category: "typography",
-  icon: "type",
-  fields: {
-    text: { type: "rich-text", headings: [2, 3, 4] } as never,
-    variant: { type: "select", options: opts<Variant>(["body", "Body"], ["lead", "Lead"], ["small", "Small"], ["caption", "Caption"]) },
-    align: { type: "radio", options: alignOptions },
-  },
-  defaultProps: { text: "Text", variant: "body", align: "left" },
+  ...textSchema as any,
   render: ({ text, variant: v, align }) => isRichTextDoc(text) ? (
     <div data-pk="Text" className={cn("pk-prose leading-relaxed", variant[v], textAlign[align])}>{renderRichText(text, { headings: [2, 3, 4] })}</div>
   ) : (
@@ -63,23 +46,13 @@ export const Text = defineComponent<TextProps>({
 
 export interface ParagraphProps { content: React.ReactNode; align: Align }
 export const Paragraph = defineComponent<ParagraphProps>({
-  name: "Paragraph",
-  category: "typography",
-  icon: "pilcrow",
-  keywords: ["rich text", "prose"],
-  fields: { content: { type: "richtext", contentEditable: true }, align: { type: "radio", options: alignOptions } },
-  defaultProps: { content: "<p>Write something…</p>", align: "left" },
+  ...paragraphSchema as any,
   render: ({ content, align }) => <div data-pk="Paragraph" className={cn("pk-prose", textAlign[align])}>{content}</div>,
 });
 
 export interface QuoteProps { quote: string; cite?: string }
 export const Quote = defineComponent<QuoteProps>({
-  name: "Quote",
-  category: "typography",
-  icon: "quote",
-  keywords: ["blockquote", "testimonial"],
-  fields: { quote: { type: "textarea", contentEditable: true }, cite: { type: "text", label: "Citation" } },
-  defaultProps: { quote: "A quote worth sharing.", cite: "" },
+  ...quoteSchema as any,
   render: ({ quote, cite }) => (
     <figure data-pk="Quote" className="border-l-4 border-pk-primary pl-6">
       <blockquote className="text-xl leading-relaxed italic">{quote}</blockquote>
@@ -90,15 +63,7 @@ export const Quote = defineComponent<QuoteProps>({
 
 export interface ListProps { items: { text: string }[]; ordered: boolean }
 export const List = defineComponent<ListProps>({
-  name: "List",
-  category: "typography",
-  icon: "list",
-  keywords: ["bullets", "ul", "ol"],
-  fields: {
-    items: { type: "array", arrayFields: { text: { type: "text" } }, defaultItemProps: { text: "Item" }, getItemSummary: (it, i) => it?.text || `Item ${(i ?? 0) + 1}` },
-    ordered: toggle("Ordered"),
-  },
-  defaultProps: { items: [{ text: "First" }, { text: "Second" }, { text: "Third" }], ordered: false },
+  ...listSchema as any,
   render: ({ items, ordered }) => {
     const Tag = ordered ? "ol" : "ul";
     // Preflight removes list markers; restore them and keep list semantics (Safari drops them with list-style: none).

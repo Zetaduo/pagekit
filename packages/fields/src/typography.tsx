@@ -1,7 +1,7 @@
 "use client";
 import { defineField, FONT_FAMILIES, FONT_SIZES, FONT_WEIGHTS, LETTER_SPACINGS, LINE_HEIGHTS, TYPE_PRESETS, typographyStyle, type FieldRenderProps, type TypographyValue } from "@pagekitjs/core";
-import { z } from "zod";
 import { CaseUpper, Italic } from "lucide-react";
+import { typographyFieldSchema, typographyValue } from "./typography.schema";
 import { MiniSelect, SubRow } from "./ui";
 
 export { typographyStyle, TYPE_PRESETS, type TypographyValue };
@@ -61,22 +61,5 @@ export function TypographyInput({ field, name, value, onChange, readOnly }: Fiel
   );
 }
 
-export const typographyValue = z.object({
-  preset: z.enum(Object.keys(TYPE_PRESETS) as [keyof typeof TYPE_PRESETS]).optional(),
-  family: z.enum(FONT_FAMILIES).optional(),
-  size: z.enum(FONT_SIZES).optional(),
-  weight: z.union(FONT_WEIGHTS.map((w) => z.literal(w)) as unknown as [z.ZodLiteral<300>, z.ZodLiteral<400>]).optional(),
-  lineHeight: z.enum(LINE_HEIGHTS).optional(),
-  letterSpacing: z.enum(LETTER_SPACINGS).optional(),
-  italic: z.boolean().optional(),
-  uppercase: z.boolean().optional(),
-}).nullable();
-
-export const typographyField = defineField<TypographyValue | null, TypographyOptions>({
-  type: "typography",
-  label: "Typography",
-  defaultValue: null,
-  options: z.object({ hide: z.array(z.enum(["preset", "family", "size", "weight", "lineHeight", "letterSpacing", "style"])).optional(), sample: z.string().optional() }),
-  value: typographyValue as never,
-  render: TypographyInput,
-});
+export { typographyValue };
+export const typographyField = defineField<TypographyValue | null, TypographyOptions>({ ...typographyFieldSchema, render: TypographyInput } as never);

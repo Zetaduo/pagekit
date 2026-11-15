@@ -1,7 +1,7 @@
 "use client";
 import { BREAKPOINTS, defineField, toResponsive, type Breakpoint, type FieldRenderProps, type Responsive } from "@pagekitjs/core";
 import { createContext, useContext, useState } from "react";
-import { z } from "zod";
+import { responsiveFieldSchema } from "./responsive.schema";
 import { useSubField } from "./shell";
 import { cx, helperClass, Segmented } from "./ui";
 
@@ -77,11 +77,4 @@ export function ResponsiveInput({ field, name, id, value, onChange, readOnly }: 
   );
 }
 
-export const responsiveField = defineField<Responsive<unknown> | null, ResponsiveOptions>({
-  type: "responsive",
-  label: "Responsive",
-  defaultValue: null,
-  options: z.object({ field: z.looseObject({ type: z.string() }), breakpoints: z.array(z.enum(["sm", "md", "lg"])).optional() }) as never,
-  value: z.object({ base: z.unknown(), sm: z.unknown().optional(), md: z.unknown().optional(), lg: z.unknown().optional() }).nullable() as never,
-  render: ResponsiveInput,
-});
+export const responsiveField = defineField<Responsive<unknown> | null, ResponsiveOptions>({ ...responsiveFieldSchema, render: ResponsiveInput } as never);

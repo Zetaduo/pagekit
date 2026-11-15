@@ -1,17 +1,10 @@
 "use client";
 import { defineField, formatDate, type FieldRenderProps } from "@pagekitjs/core";
-import { z } from "zod";
+import { dateFieldSchema, type DateOptions } from "./date.schema";
 import { cx, helperClass, iconButtonClass, monoInputClass } from "./ui";
 
 export { formatDate };
-export interface DateOptions {
-  /** Date + time (stored as ISO 8601 with offset) instead of a calendar date (`YYYY-MM-DD`). */
-  time?: boolean;
-  min?: string;
-  max?: string;
-  /** Locale for the preview line (default: the browser's). */
-  locale?: string;
-}
+export type { DateOptions };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 /** ISO → value for <input type="datetime-local"> in local time. */
@@ -53,14 +46,4 @@ export function DateInput({ field, name, id, value, onChange, readOnly }: FieldR
   );
 }
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-export const dateField = defineField<string, DateOptions>({
-  type: "date",
-  label: "Date",
-  defaultValue: "",
-  options: z.object({ time: z.boolean().optional(), min: z.string().optional(), max: z.string().optional(), locale: z.string().optional() }),
-  value: z.string().regex(DATE).or(z.string().regex(DATETIME)).or(z.literal("")),
-  layout: "inline",
-  render: DateInput,
-});
+export const dateField = defineField<string, DateOptions>({ ...dateFieldSchema, render: DateInput });

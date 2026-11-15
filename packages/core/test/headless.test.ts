@@ -21,7 +21,7 @@ const HeroSchema = defineComponentSchema<{ title: string }>({
   label: "Hero",
   category: "marketing",
   version: 2,
-  migrations: { 2: (p) => ({ ...p, title: p.heading ?? p.title }) },
+  migrations: { 2: (p: Record<string, unknown>) => ({ ...p, title: p.heading ?? p.title }) },
   fields: { title: { type: "text" } },
   defaultProps: { title: "Hello" },
 });

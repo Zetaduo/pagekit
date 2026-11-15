@@ -56,7 +56,7 @@ Point the editor at a page on the public site. The canvas becomes that page. The
 
 `src` must be an absolute `http:` or `https:` URL. `origin` defaults to the origin of `src` and must match it. `*`, `javascript:` and a relative URL are rejected and the iframe is not loaded.
 
-Messages use `postMessage` with an exact `targetOrigin` (never `*`). The editor sends the draft only after the iframe says `ready`, and only if `event.source` is that iframe and `event.origin` is the configured origin. The host ignores messages that are not from `window.parent` at the editor's origin. A preview URL opened as a top-level tab does not accept messages.
+Messages use `postMessage` with an exact `targetOrigin` (never `*`). The editor sends the draft only after the iframe says `ready`, and only if `event.source` is that iframe and `event.origin` is the configured origin. Each load of the iframe, including a new `src` or a link followed inside the frame, starts that handshake again. A page that does not answer `hello` with `ready` does not receive the draft. The host ignores messages that are not from `window.parent` at the editor's origin. A preview URL opened as a top-level tab does not accept messages.
 
 On the public site:
 

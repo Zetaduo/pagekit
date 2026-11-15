@@ -45,6 +45,12 @@ export function HostPreview({ src, origin }: { src: string; origin: string }) {
     bridgeRef.current?.push();
   }, [data, state.meta, state.page?.id]);
 
+  // A new src, or a click inside the frame, loads another document. Drop the handshake immediately
+  // so push() cannot reach the previous page, then ask the new one to announce itself.
+  useEffect(() => {
+    bridgeRef.current?.reset();
+  }, [src]);
+
   return (
     <iframe
       ref={frameRef}
@@ -53,7 +59,10 @@ export function HostPreview({ src, origin }: { src: string; origin: string }) {
       data-pk-host-preview=""
       referrerPolicy="no-referrer"
       sandbox="allow-scripts allow-same-origin allow-forms"
-      onLoad={() => bridgeRef.current?.hello()}
+      onLoad={() => {
+        bridgeRef.current?.reset();
+        bridgeRef.current?.hello();
+      }}
       className="h-full min-h-0 w-full flex-1 border-0 bg-ui-panel"
     />
   );

@@ -126,6 +126,21 @@ describe("createPreviewBridge", () => {
     expect(frame.postMessage).toHaveBeenCalledTimes(3);
   });
 
+  it("requires a new ready after reset, so a navigated frame does not keep receiving the draft", () => {
+    const frame = { postMessage: vi.fn() };
+    const bridge = createPreviewBridge({ origin: "https://site.example", frame: () => frame, getPage: () => page });
+    bridge.onMessage({ data: ready, origin: "https://site.example", source: frame });
+    const sent = frame.postMessage.mock.calls.length;
+    expect(sent).toBeGreaterThan(0);
+    bridge.reset();
+    bridge.push();
+    bridge.hello();
+    expect(frame.postMessage).toHaveBeenCalledTimes(sent + 1);
+    expect(frame.postMessage).toHaveBeenLastCalledWith(hello, "https://site.example");
+    bridge.onMessage({ data: ready, origin: "https://site.example", source: frame });
+    expect(frame.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({ type: "update" }), "https://site.example");
+  });
+
   it("does not post when the origin is rejected", () => {
     const frame = { postMessage: vi.fn() };
     const bridge = createPreviewBridge({ origin: "*", frame: () => frame, getPage: () => page });

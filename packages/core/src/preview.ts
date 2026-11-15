@@ -113,6 +113,11 @@ export interface PreviewBridge {
   onMessage(event: { data: unknown; origin: string; source: unknown }): void;
   /** Ask the frame to announce ready. Safe to call more than once; carries no page data. */
   hello(): void;
+  /**
+   * Forget the last `ready`. Call when the iframe navigates (`load`, or `src` changes) so the next
+   * document must announce itself before it receives the draft.
+   */
+  reset(): void;
   /** Push the latest page if the frame has announced ready. */
   push(): void;
   dispose(): void;
@@ -120,7 +125,8 @@ export interface PreviewBridge {
 
 /**
  * Editor side of the preview channel. Page data is sent only after a `ready` from the iframe window
- * itself, and only to the configured origin.
+ * itself, and only to the configured origin. `reset()` clears that handshake; a later navigation must
+ * send `ready` again.
  */
 export function createPreviewBridge(opts: {
   origin: string;
@@ -150,6 +156,9 @@ export function createPreviewBridge(opts: {
       const frame = opts.frame();
       if (!frame) return;
       postPreviewMessage(frame, origin, helloMessage);
+    },
+    reset() {
+      ready = false;
     },
     push: sendUpdate,
     dispose() {

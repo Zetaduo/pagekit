@@ -338,7 +338,14 @@ export function runTransportContract(name: string, factory: () => TransportContr
     it("preview token (optional): createPreview mints an unguessable token", async () => {
       const { transport, pageId } = await factory();
       if (!transport.createPreview) return;
-      const a = await transport.createPreview(pageId);
+      // fetchTransport always exposes the method. A server whose Storage has no preview routes answers 404.
+      let a: Awaited<ReturnType<NonNullable<Transport["createPreview"]>>>;
+      try {
+        a = await transport.createPreview(pageId);
+      } catch (e) {
+        if (NotFoundError.is(e)) return;
+        throw e;
+      }
       const b = await transport.createPreview(pageId, { ttlMs: 60_000 });
       expect(a.pageId).toBe(pageId);
       expect(a.token).toMatch(/^[A-Za-z0-9_-]{43,128}$/);

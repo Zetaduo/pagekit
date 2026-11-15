@@ -38,11 +38,12 @@ jobs:
       # CI writes missing snapshots only (`updateSnapshots: missing`). Upload those new or changed
       # files, not the whole suite, and expire them in 3 days so artifact storage stays small.
       # Paths in the artifact match the repo (`apps/<app>/e2e/__screenshots__/…`).
+      # The staging directory must not start with "." — upload-artifact skips hidden paths by default.
       - id: baselines
         if: always()
         run: |
           changed=false
-          mkdir -p .visual-baselines
+          mkdir -p visual-baselines-out
           while IFS= read -r line; do
             [ -z "$line" ] && continue
             path="${line:3}"
@@ -54,7 +55,7 @@ jobs:
               *) continue ;;
             esac
             if [ -f "$path" ]; then
-              cp --parents "$path" .visual-baselines/
+              cp --parents "$path" visual-baselines-out/
               changed=true
             fi
           done < <(git status --porcelain --untracked-files=all -- apps)
@@ -63,7 +64,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: visual-baselines
-          path: .visual-baselines/
+          path: visual-baselines-out/
           retention-days: 3
           if-no-files-found: ignore
       - if: failure()

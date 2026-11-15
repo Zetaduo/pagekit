@@ -306,7 +306,7 @@
     },
     "packages/fields": {
       "name": "@pagekitjs/fields",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@floating-ui/react-dom": "^2.1.9",
         "@pagekitjs/core": "workspace:^",

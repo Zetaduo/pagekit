@@ -2,7 +2,7 @@
 import { defineField, SPACE_KEYS, spacingStyle, type FieldRenderProps, type SpaceSide, type SpacingSides, type SpacingValue } from "@pagekitjs/core";
 import { useRef, useState } from "react";
 import { Link2, Unlink2 } from "lucide-react";
-import { z } from "zod";
+import { spacingFieldSchema, spacingValue } from "./spacing.schema";
 import { cx } from "./ui";
 
 export { SPACE_KEYS, spacingStyle, type SpacingSides, type SpacingValue };
@@ -120,14 +120,5 @@ export function SpacingInput({ field, name, value, onChange, readOnly }: FieldRe
   );
 }
 
-const side = z.enum([...SPACE_KEYS, "auto"]);
-const sides = z.object({ top: side, right: side, bottom: side, left: side });
-export const spacingValue = z.object({ margin: sides.optional(), padding: sides.optional() }).nullable();
-export const spacingField = defineField<SpacingValue | null, SpacingOptions>({
-  type: "spacing",
-  label: "Spacing",
-  defaultValue: null,
-  options: z.object({ rings: z.array(z.enum(["margin", "padding"])).min(1).optional(), steps: z.array(z.string()).optional(), auto: z.boolean().optional() }),
-  value: spacingValue,
-  render: SpacingInput,
-});
+export { spacingValue };
+export const spacingField = defineField<SpacingValue | null, SpacingOptions>({ ...spacingFieldSchema, render: SpacingInput });

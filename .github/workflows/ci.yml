@@ -30,20 +30,47 @@ jobs:
       - run: bun run test
       - run: bun run check:template
       - run: bun run check:size
+      - run: bun run check:schema
       - run: bun run check:pack
       - run: bun tooling/scripts/release.ts --dry-run # exercises the release path on every PR; publishes nothing
       - run: bunx playwright install --with-deps chromium
       - run: bun run test:e2e
-      # Visual baselines: written on CI when missing (download this artifact and commit it), compared otherwise.
-      - if: always()
+      # CI writes missing snapshots only (`updateSnapshots: missing`). Upload those new or changed
+      # files, not the whole suite, and expire them in 3 days so artifact storage stays small.
+      # Paths in the artifact match the repo (`apps/<app>/e2e/__screenshots__/…`).
+      # The staging directory must not start with "." — upload-artifact skips hidden paths by default.
+      - id: baselines
+        if: always()
+        run: |
+          changed=false
+          mkdir -p visual-baselines-out
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            path="${line:3}"
+            case "$path" in
+              *' -> '*) path="${path##* -> }" ;;
+            esac
+            case "$path" in
+              *'/e2e/__screenshots__/'*) ;;
+              *) continue ;;
+            esac
+            if [ -f "$path" ]; then
+              cp --parents "$path" visual-baselines-out/
+              changed=true
+            fi
+          done < <(git status --porcelain --untracked-files=all -- apps)
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - if: always() && steps.baselines.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: visual-baselines
-          path: apps/*/e2e/__screenshots__/
+          path: visual-baselines-out/
+          retention-days: 3
           if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-results
           path: apps/*/test-results/
+          retention-days: 3
           if-no-files-found: ignore

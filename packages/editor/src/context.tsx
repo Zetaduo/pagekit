@@ -1,6 +1,6 @@
 "use client";
 import type { Transport } from "@pagekitjs/persistence";
-import type { FieldTransport, Pagekit, PlaceholderImageSetting } from "@pagekitjs/core";
+import type { FieldTransport, Pagekit, PagekitAdapters, PlaceholderImageSetting } from "@pagekitjs/core";
 import { createContext, useContext, type ReactNode } from "react";
 import type { PersistenceController } from "./persistence/controller";
 import type { EditorStrings } from "./strings";
@@ -67,3 +67,8 @@ export const useFieldTransport = () => useContext(FieldTransportContext);
 const PlaceholderImageContext = createContext<PlaceholderImageSetting | undefined>(undefined);
 export const PlaceholderImageProvider = PlaceholderImageContext.Provider;
 export const usePlaceholderImage = () => useContext(PlaceholderImageContext);
+
+/** Host adapters handed to field UIs (`ctx.adapters`): action lists, media, … */
+const AdaptersContext = createContext<PagekitAdapters | undefined>(undefined);
+export const AdaptersProvider = AdaptersContext.Provider;
+export const usePagekitAdapters = () => useContext(AdaptersContext);

@@ -1,7 +1,7 @@
 "use client";
 import { defineField, isSafeHref, linkProps, pagePath, pagesLinkProvider, type FieldRenderProps, type LinkItem, type LinkProvider, type LinkValue } from "@pagekitjs/core";
 import { lazy, Suspense, useId, useMemo, useRef, useState } from "react";
-import { z } from "zod";
+import { linkFieldSchema, linkValue } from "./link.schema";
 import { cx, helperClass, iconButtonClass, inputClass, PillToggle, Popover } from "./ui";
 
 export { isSafeHref, linkProps, type LinkValue };
@@ -14,8 +14,6 @@ export interface LinkOptions {
   providers?: string[];
 }
 const REL = ["nofollow", "sponsored", "ugc"] as const;
-
-const SAFE = /^(https?:|mailto:|tel:|\/|#)/i;
 
 export { pagePath };
 
@@ -126,20 +124,6 @@ export function LinkInput({ field, name, value, onChange, readOnly, ctx }: Field
   );
 }
 
-export const linkValue = z.object({
-  href: z.string().regex(SAFE, "unsafe link").or(z.literal("")),
-  target: z.enum(["_self", "_blank"]).optional(),
-  anchor: z.string().regex(/^[\w-]+$/).optional(),
-  rel: z.string().regex(/^[a-z ]*$/).optional(),
-  title: z.string().max(200).optional(),
-  ref: z.object({ provider: z.string().min(1), id: z.string().min(1) }).optional(),
-}).nullable();
+export { linkValue };
 
-export const linkField = defineField<LinkValue | null, LinkOptions>({
-  type: "link",
-  label: "Link",
-  defaultValue: null,
-  options: z.object({ pages: z.array(z.object({ title: z.string(), path: z.string() })).optional(), advanced: z.boolean().optional(), providers: z.array(z.string()).optional() }),
-  value: linkValue,
-  render: LinkInput,
-});
+export const linkField = defineField<LinkValue | null, LinkOptions>({ ...linkFieldSchema, render: LinkInput });

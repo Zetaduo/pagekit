@@ -72,7 +72,7 @@ bun run build                  # turbo run build (all packages)
 bun run typecheck              # turbo run typecheck (tsc --noEmit per package)
 bun run test                   # turbo run test (vitest run per package)
 bun run check:css-scope        # verify every dist CSS selector is under .pagekit__root + token defaults present (after build)
-bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src
+bun run check:imports         # no @/, next/*, hono or astryx imports in packages/*/src; core/editor/fields/render/persistence also refuse routers (@tanstack/*, react-router, …) and app code
 bun run check:codegen         # playground: pagekit validate (Node) + generate --check (Bun)
 bun run check:contrast        # WCAG AA for --pagekit-ui-* text/border pairs (light + dark)
 bun run check:pack             # publish dry-run on a temp copy (changeset version, bun install, bun pm pack, npm publish --dry-run, turbo prune)
@@ -203,7 +203,7 @@ blocks/<kebab-folder>/
 
 ## Editor notes (Phase 3)
 
-- The editor never imports a router or app module: navigation via `onExit`, extras via `slots` (`headerStart`, `headerEnd`, `leftTabs`), strings via `dictionary` (`pagekit.*` keys; the same object goes to Puck's Dictionary). `bun run check:imports` fails CI on `@/`, `next/*`, `hono` or `@astryxdesign/*` in `packages/*/src`.
+- The editor never imports a router or app module: navigation via `onExit`, extras via `slots` (`headerStart`, `headerEnd`, `leftTabs`), strings via `dictionary` (`pagekit.*` keys; the same object goes to Puck's Dictionary). `bun run check:imports` fails CI on `@/`, `next/*`, `hono` or `@astryxdesign/*` in `packages/*/src`, and on router libraries (`@tanstack/*`, `react-router`, `@remix-run/*`, …) or app packages in `core`, `editor`, `fields`, `render` and `persistence`.
 - Persistence lives in `createPersistenceController` (pure TS, unit-tested with fake timers). Keep save status (`idle/pending/saving/saved/error/conflict`) separate from publish status; read the latest Puck data at click time with `useGetPuck`.
 - Field UIs get Transport capabilities as `ctx.transport` (`listPages`, `uploadAsset`); hide the UI when absent.
 - Responsive visibility classes that must beat a base utility use `!` (`max-[1099.98px]:not-data-open:hidden!`): other pagekit stylesheets emit the same utilities later in the same layer.
@@ -217,7 +217,7 @@ blocks/<kebab-folder>/
 - Put tests in `packages/<pkg>/test/`. Cover: manifest schema valid/invalid fixtures, compiler output, codegen with tmp dirs, server render of blocks (output contains `.pagekit__root`), persistence via `runStorageContract` and the `createRequestHandler` ↔ `fetchTransport` round trip.
 - New `Storage`/`Transport` adapters must pass `@pagekitjs/persistence/testing`.
 - Playwright E2E lives in `apps/spikes/e2e` (hostile host CSS, portals, iframe, dark mode) `apps/playground/e2e` (editor shell: autosave, conflict-free reload, Page tab, page picker, uploads, viewports, publish, folding, dark) and `apps/catalogue/e2e` (every block on the server and in the editor at mobile/tablet/desktop, host isolation, field popovers). Extend them when touching CSS, portals, blocks or the root wrapper. Locally: `PW_CHROME=/usr/bin/google-chrome bun run test:e2e`.
-- **Visual baselines** (`apps/catalogue/e2e/visual.spec.ts`, `__screenshots__/`) are compared only on CI (ubuntu + Playwright Chromium); locally they're skipped unless `PK_VISUAL=1`. To add/refresh one: delete the PNG, push, download the `visual-baselines` artifact from the CI run (`gh run download <id> -n visual-baselines`), commit it. Never commit baselines rendered on another OS/browser.
+- **Visual baselines** (`apps/catalogue/e2e/visual.spec.ts`, `__screenshots__/`) are compared only on CI (ubuntu + Playwright Chromium); locally they're skipped unless `PK_VISUAL=1`. To add/refresh one: delete the PNG, push, download the `visual-baselines` artifact from the CI run (`gh run download <id> -n visual-baselines`), commit it. CI uploads only new or changed screenshots, and the artifact expires after 3 days. Never commit baselines rendered on another OS/browser.
 - Every new block needs: a server-render test (`packages/blocks/test/blocks.test.tsx` covers all of `basicBlocks`), an entry in the catalogue fixture, and a story.
 - Puck in jsdom: use `test/setup.ts` (ResizeObserver/matchMedia shims) and `findAll*` queries (each field renders twice).
 
@@ -272,6 +272,14 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
+
+## Headless notes (#70, phase 1)
+
+- Share the schema, not the runtime. `defineComponentSchema` / `defineFieldSchema` are the shared part; `createPagekit({ schema, components: { Hero } })` supplies renders. `defineComponent` / `defineField` and `presets: [defaultFields, basicBlocks]` stay valid.
+- Missing component render throws `PagekitMissingImplementationError`. An implementation with no schema warns and is not registered. A field schema with no editor input still validates; editor kits warn, render-only kits pass `unknownFieldTypes: "ignore"`.
+- Adapters are one object on the kit (`link`, `theme`, `media`, `data`, `action`). `LinkAdapter` is render-time. Do not rename or merge `LinkProvider` (editor picker). `metadata.components` still works and is deprecated.
+- `GET /schema` + `fetchSchema` share the JSON content model. YAML/TS manifests and the CLI stay supported.
+- `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` export schemas only. They import `@pagekitjs/core/schema` (and `values` / `animation`), not React, Tiptap, lucide, motion, or UI modules. `bun run check:schema` fails the build graph if that regresses. `fetchSchema` shares the JSON document across deployments; it is not required to avoid loading renders.
 
 ## Theme notes (Phase 6c)
 - The site theme is data (`Theme`, Zod + JSON Schema in `@pagekitjs/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.

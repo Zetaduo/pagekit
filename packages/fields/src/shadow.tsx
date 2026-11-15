@@ -1,13 +1,14 @@
 "use client";
 import { defineField, SHADOW_TOKENS, shadowCss, type FieldRenderProps, type ShadowLayer, type ShadowValue } from "@pagekitjs/core";
-import { z } from "zod";
-import { ColorInput, colorValue } from "./color";
+import { ColorInput } from "./color";
+import { shadowFieldSchema, shadowValue } from "./shadow.schema";
 import { ChevronRight, Minus, Plus } from "lucide-react";
 import { useState } from "react";
 import { cx, iconButtonClass, monoInputClass, PillToggle, Segmented } from "./ui";
 
-export { shadowCss, type ShadowValue };
-export interface ShadowOptions { /** Allow custom layers besides the tokens (default true). */ custom?: boolean }
+export { shadowCss, shadowValue, type ShadowValue };
+export type { ShadowOptions } from "./shadow.schema";
+import type { ShadowOptions } from "./shadow.schema";
 
 const LAYER: ShadowLayer = { x: 0, y: 4, blur: 12, spread: 0, color: "#0000001f" };
 const NUMS = [["x", "X"], ["y", "Y"], ["blur", "Blur"], ["spread", "Spread"]] as const;
@@ -88,13 +89,4 @@ export function ShadowInput({ field, name, value, onChange, readOnly, ctx }: Fie
   );
 }
 
-const layer = z.object({ x: z.number(), y: z.number(), blur: z.number().min(0), spread: z.number(), color: colorValue, inset: z.boolean().optional() });
-export const shadowValue = z.union([z.enum(SHADOW_TOKENS), z.object({ layers: z.array(layer).max(4) })]).nullable();
-export const shadowField = defineField<ShadowValue | null, ShadowOptions>({
-  type: "shadow",
-  label: "Shadow",
-  defaultValue: null,
-  options: z.object({ custom: z.boolean().optional() }),
-  value: shadowValue,
-  render: ShadowInput,
-});
+export const shadowField = defineField<ShadowValue | null, ShadowOptions>({ ...shadowFieldSchema, render: ShadowInput });

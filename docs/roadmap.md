@@ -455,6 +455,14 @@ export type KitConfig = typeof kit.editorConfig;
 
 `createPagekit` returns `editorConfig`, `renderConfig` (§10.2), `plugins` (generated field-types plugin, user plugins, default rail plugins), `categories` (with Puck's `other` handled), `migrations`/`versions`, and `meta(name)` (label, icon, keywords, description, thumbnail).
 
+### 5.4a Headless schema and adapters (#70)
+
+From 0.3, a block's shared part (fields, defaults, version, migrations) can be registered without its React render. Hosts pass `createPagekit({ schema, components: { Hero: MyHero } })`. The same split applies to custom fields (`defineFieldSchema` for the zod value, `defineField` when the editor input is included). `presets: [defaultFields, basicBlocks]` stays the reference implementation and does not change call shape.
+
+Host concerns that are not page data go through one adapter object on the kit: `link` (render-time href and host link component — not `LinkProvider`, which remains the editor picker), `theme`, `media` (the existing `MediaAdapter`), `data` (block fetch, draft vs published, `AbortSignal`, composed with `resolveData` / `resolvePage`) and `action` (serializable value, listed in the editor, run by the host). Defaults preserve current renders.
+
+`createRequestHandler` serves `GET /schema` (authorize as `view`) and `fetchSchema` reads it, so an admin app and a public site can share the content model without a shared component package. Copying is acceptable: pages store type and version. See `docs/guides/headless.md` and `docs/reference/adapters.md`.
+
 ### 5.5 `defineField`: custom field types
 
 ```tsx

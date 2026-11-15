@@ -2,6 +2,12 @@
 
 The link field (`type: "link"`) lets editors pick a target from categorised sources your app supplies (pages, posts, products, categories, files…), with async search, while typing any URL by hand still works. Providers are plain objects with async functions: no framework, no bundler plugin.
 
+## Not the render-time link adapter
+
+`LinkProvider` is an **editor** feature. It registers CMS pages and URLs for the link field picker (`<PageEditor linkProviders>`), and its optional `resolve` refreshes a stored `href` when a slug changes (`resolvePage({ links })`).
+
+`LinkAdapter` is a **render** feature. It turns the stored link value into the href and the host link component (`next/link`, TanStack `<Link>`) in the app that draws the page. It does not search the CMS and it does not replace `LinkProvider`. Pass it on `createPagekit({ adapters: { link } })`. See [Adapters](../reference/adapters.md).
+
 ## The contract
 
 ```ts

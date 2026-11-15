@@ -52,3 +52,6 @@ export * from "./richtext";
 export * from "./theme";
 export * from "./issues";
 export * from "./diff";
+export * from "./adapters";
+export * from "./split";
+export { exportSchema, parseSchemaDocument, SchemaDocumentSchema, jsonSafe, type SchemaDocument, type SchemaComponentDocument, type SchemaFieldDocument } from "./schema-document";

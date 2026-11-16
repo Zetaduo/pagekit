@@ -1,6 +1,6 @@
 {
   "name": "@pagekitjs/cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "pagekit CLI: discover component folders, validate manifests and generate a typed registry.",
   "license": "MIT",
   "type": "module",

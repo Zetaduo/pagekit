@@ -1,5 +1,15 @@
 # @pagekitjs/cli
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [cf8dbdc]
+- Updated dependencies [688d470]
+- Updated dependencies [0efae17]
+  - @pagekitjs/core@0.3.0
+  - @pagekitjs/persistence@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes

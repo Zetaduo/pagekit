@@ -212,7 +212,7 @@
     },
     "packages/blocks": {
       "name": "@pagekitjs/blocks",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
         "lucide-react": "^1.55.0",
@@ -246,7 +246,7 @@
     },
     "packages/cli": {
       "name": "@pagekitjs/cli",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "bin": {
         "pagekit": "./dist/bin.js",
       },
@@ -266,7 +266,7 @@
     },
     "packages/core": {
       "name": "@pagekitjs/core",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
         "zod": "catalog:",
       },
@@ -298,7 +298,7 @@
     },
     "packages/editor": {
       "name": "@pagekitjs/editor",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
         "@nanostores/react": "^2.0.1",
         "@pagekitjs/core": "workspace:^",
@@ -334,7 +334,7 @@
     },
     "packages/fields": {
       "name": "@pagekitjs/fields",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "dependencies": {
         "@floating-ui/react-dom": "^2.1.9",
         "@pagekitjs/core": "workspace:^",
@@ -386,7 +386,7 @@
     },
     "packages/kit": {
       "name": "@pagekitjs/kit",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
         "@pagekitjs/blocks": "workspace:^",
         "@pagekitjs/core": "workspace:^",
@@ -409,7 +409,7 @@
     },
     "packages/persistence": {
       "name": "@pagekitjs/persistence",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
         "zod": "catalog:",
@@ -434,7 +434,7 @@
     },
     "packages/render": {
       "name": "@pagekitjs/render",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "dependencies": {
         "@pagekitjs/core": "workspace:^",
       },

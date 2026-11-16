@@ -1,6 +1,6 @@
 {
   "name": "@pagekitjs/editor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The pagekit editor: <PageEditor>, layout and panels on Puck composition mode.",
   "license": "MIT",
   "type": "module",

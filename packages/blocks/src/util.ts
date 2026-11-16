@@ -49,17 +49,34 @@ export const rcols =
 
 /**
  * Host-injected components via `<Render metadata={{ components: { Image, Link } }}>`.
- * @deprecated since 0.3.0. Prefer adapters: `LinkAdapter` (`metadata.pagekitAdapters.link`) for navigation
- * and `metadata.pagekitAdapters` for the rest. `Image` still reads this until a later phase. Passing
- * `metadata.components` keeps working.
+ * @deprecated since 0.3.0. Prefer `LinkAdapter` for navigation and `MediaAdapter.Image` for images.
+ * Passing `metadata.components` still works. The first use logs {@link LEGACY_COMPONENTS_WARNING}.
  */
 export interface InjectedComponents {
   Image?: React.ComponentType<{ src: string; alt: string; width?: number; height?: number; className?: string; style?: React.CSSProperties }>;
   Link?: React.ComponentType<{ href: string; target?: string; rel?: string; title?: string; className?: string; children?: React.ReactNode }>;
 }
-/** @deprecated since 0.3.0. Use {@link resolveHostLink} for links. Images still come from `metadata.components`. */
+
+/** Logged once when a page still passes `metadata.components`. The props keep working. */
+export const LEGACY_COMPONENTS_WARNING =
+  "pagekit: metadata.components is deprecated and will be removed in a later major. Use LinkAdapter for links and MediaAdapter.Image for images. See the upgrade guide.";
+
+let warnedLegacyComponents = false;
+
+function warnLegacyComponents(metadata: { components?: InjectedComponents } | undefined): void {
+  const c = metadata?.components;
+  if (!c || (c.Image === undefined && c.Link === undefined) || warnedLegacyComponents) return;
+  warnedLegacyComponents = true;
+  console.warn(LEGACY_COMPONENTS_WARNING);
+}
+
+/** @deprecated since 0.3.0. Use {@link resolveHostLink} for links and {@link resolveHostImage} for images. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const injected = (puck: any): InjectedComponents => (puck?.metadata?.components ?? {}) as InjectedComponents;
+export const injected = (puck: any): InjectedComponents => {
+  const metadata = (puck?.metadata ?? {}) as { components?: InjectedComponents };
+  warnLegacyComponents(metadata);
+  return metadata.components ?? {};
+};
 
 /**
  * Resolve a stored link for render. Uses `LinkAdapter` when the page metadata carries `pagekitAdapters`
@@ -69,6 +86,7 @@ export const injected = (puck: any): InjectedComponents => (puck?.metadata?.comp
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function resolveHostLink(value: LinkValue | null | undefined, puck: any): LinkResolution {
   const metadata = (puck?.metadata ?? {}) as { pagekitAdapters?: PagekitAdapters; pagekitMode?: string; components?: InjectedComponents };
+  warnLegacyComponents(metadata);
   const legacy = metadata.components ?? {};
   const mode = metadata.pagekitMode === "draft" ? "draft" : "published";
   const raw = metadata.pagekitAdapters?.link
@@ -76,6 +94,17 @@ export function resolveHostLink(value: LinkValue | null | undefined, puck: any):
     : fallbackLink(value);
   const resolved = safeLinkResolution(raw);
   return { ...resolved, ...(resolved.Link || !legacy.Link ? {} : { Link: legacy.Link }) };
+}
+
+/**
+ * Host image element for a stored media value. `MediaAdapter.Image` wins. The deprecated
+ * `metadata.components.Image` is the fallback.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function resolveHostImage(puck: any): InjectedComponents["Image"] | undefined {
+  const metadata = (puck?.metadata ?? {}) as { pagekitAdapters?: PagekitAdapters; components?: InjectedComponents };
+  warnLegacyComponents(metadata);
+  return metadata.pagekitAdapters?.media?.Image ?? metadata.components?.Image;
 }
 
 function fallbackLink(value: LinkValue | null | undefined): LinkResolution {

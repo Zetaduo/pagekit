@@ -69,6 +69,25 @@ export function createApp(o: AppOptions) {
     app.get("/edit/*", spa);
   }
 
+  // Draft preview link. The token is the credential; a missing or expired token is the same 404.
+  app.get("/preview/:token", async (c) => {
+    if (!o.storage.readPreview) return c.notFound();
+    const access = await o.storage.readPreview(c.req.param("token"));
+    if (!access) return c.html(`<!doctype html><title>Not found</title><p>Preview unavailable</p>`, 404);
+    const { published: _published, ...draftPage } = access.page;
+    const [data, site] = await Promise.all([
+      resolvePage(draftPage, renderKit, { published: false, links }),
+      o.storage.getTheme?.(),
+    ]);
+    const body = renderToString(<PageRender kit={renderKit} data={data} siteTheme={site?.theme ?? null} />);
+    const title = access.page.meta.title;
+    return c.html(
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(title)}</title><link rel="stylesheet" href="/pagekit-blocks.css"><style>body{margin:0}</style></head><body>${body}</body></html>`,
+      200,
+      { "cache-control": "no-store" },
+    );
+  });
+
   // Public pages: SSR of the PUBLISHED snapshot only. "/" is the page with slug "home".
   app.get("/*", async (c) => {
     const slug = decodeURIComponent(c.req.path).replace(/^\/+|\/+$/g, "") || "home";

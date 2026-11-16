@@ -2,7 +2,7 @@ import { animationAttrs, animationItemAttrs, defineComponent, focalPosition, int
 import { IconGlyph } from "./IconGlyph";
 import { embedSchema, gallerySchema, iconSchema, imageSchema, videoSchema } from "./media.schema";
 import { VideoEmbed } from "./VideoEmbed";
-import { cn, injected, type ImageValue } from "./util";
+import { cn, resolveHostImage, type ImageValue } from "./util";
 
 type Aspect = "auto" | "1/1" | "4/3" | "3/2" | "16/9" | "3/4" | "21/9";
 const aspect: Record<Aspect, string> = {
@@ -20,7 +20,7 @@ function Img({ image, className, puck, ratio, width = 1200 }: { image: ImageValu
     if (src) return <img src={src} alt={image?.alt || "Placeholder image"} data-pk-placeholder="" className={cn("bg-pk-muted", className)} loading="lazy" decoding="async" />;
     return <div className={cn("flex min-h-40 items-center justify-center bg-pk-muted text-sm text-pk-muted-fg", className)}>No image</div>;
   }
-  const { Image } = injected(puck);
+  const Image = resolveHostImage(puck);
   const p = { src: image.src, alt: image.alt ?? "", className, style: { objectPosition: focalPosition(image.focal) }, ...(image.width ? { width: image.width } : {}), ...(image.height ? { height: image.height } : {}) };
   return Image ? <Image {...p} /> : <img {...p} loading="lazy" decoding="async" />;
 }

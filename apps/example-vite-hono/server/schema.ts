@@ -31,6 +31,13 @@ export const revisions = sqliteTable("page_revisions", {
   components: text("components", { mode: "json" }).notNull(),
 }, (t) => [primaryKey({ columns: [t.pageId, t.revision] })]);
 
+/** Draft preview tokens. `hash` is SHA-256 of the bearer token; the token itself is not stored. `expires_at` is epoch ms. */
+export const previews = sqliteTable("preview_tokens", {
+  hash: text("hash").primaryKey(),
+  pageId: text("page_id").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+});
+
 /** The site theme (theme builder): a single row (id = 1) with optimistic-concurrency revision. */
 export const siteTheme = sqliteTable("site_theme", {
   id: integer("id").primaryKey(),
@@ -51,4 +58,6 @@ export const DDL = [
     page_id TEXT NOT NULL, revision INTEGER NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, by TEXT, title TEXT NOT NULL,
     data TEXT NOT NULL, meta TEXT NOT NULL, components TEXT NOT NULL, PRIMARY KEY (page_id, revision))`,
   `CREATE TABLE IF NOT EXISTS site_theme (id INTEGER PRIMARY KEY CHECK (id = 1), theme TEXT NOT NULL, revision INTEGER NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT)`,
+  `CREATE TABLE IF NOT EXISTS preview_tokens (hash TEXT PRIMARY KEY, page_id TEXT NOT NULL, expires_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS preview_tokens_page ON preview_tokens (page_id)`,
 ];

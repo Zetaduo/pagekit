@@ -1,5 +1,7 @@
 # Next.js host recipe (App Router)
 
+`apps/example-next` is the public site in the two-server setup: it renders published pages and `/preview/:token` from a separate admin API (`PAGEKIT_API_URL`), with `next/link` and `next/image`. See [Headless deployment](../guides/deployment.md). The rest of this page is the codegen recipe for a Next app that owns its own blocks.
+
 Next has no stable plugin hook for this, so run the CLI from `next.config.ts` (dev: watch; build: generate once) and
 keep `prebuild` for CI/other build paths. The generated modules use static imports, so `"use client"` boundaries in
 your block/field files are respected and the render registry is safe to import from Server Components.

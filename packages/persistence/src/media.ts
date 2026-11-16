@@ -6,7 +6,7 @@ import { NotFoundError, PersistenceError, ValidationError } from "./errors";
 
 // The contract types live in @pagekitjs/core so fields (the media modal) can use them without persistence.
 import type { MediaAdapter, MediaItem, MediaQuery, MediaPage, MediaType } from "@pagekitjs/core";
-export type { MediaAdapter, MediaCapabilities, MediaFocal, MediaItem, MediaPage, MediaPatch, MediaQuery, MediaType, MediaUploadOptions } from "@pagekitjs/core";
+export type { HostImageProps, MediaAdapter, MediaCapabilities, MediaFocal, MediaItem, MediaPage, MediaPatch, MediaQuery, MediaType, MediaUploadOptions } from "@pagekitjs/core";
 
 export const DEFAULT_MEDIA_ACCEPT = ["image/"];
 export const DEFAULT_MEDIA_MAX_BYTES = 2 * 1024 * 1024;

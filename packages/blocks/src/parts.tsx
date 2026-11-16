@@ -1,7 +1,7 @@
 import { focalPosition, placeholderImageSrc, placeholderSize } from "@pagekitjs/core";
 import type { CSSProperties, ReactNode } from "react";
 import { IconGlyph } from "./IconGlyph";
-import { cn, injected, resolveHostLink, type ImageValue, type LinkValue } from "./util";
+import { cn, resolveHostImage, resolveHostLink, type ImageValue, type LinkValue } from "./util";
 
 /* Shared render parts for the extended block library. Server components (no hooks). */
 
@@ -48,7 +48,7 @@ export function Media({ image, className, style, puck, placeholder = true, place
     const src = placeholderAspect ? placeholderImageSrc(puck?.metadata?.placeholderImage, { ...placeholderSize(placeholderAspect), text: "Image" }, !!puck?.isEditing) : null;
     return src ? <img src={src} alt={image?.alt || "Placeholder image"} data-pk-placeholder="" className={cn("bg-pk-muted", className)} style={style} loading={eager ? "eager" : "lazy"} decoding="async" /> : <div aria-hidden className={cn("bg-pk-muted", className)} style={style} />;
   }
-  const { Image } = injected(puck);
+  const Image = resolveHostImage(puck);
   const st: CSSProperties = { objectPosition: focalPosition(image.focal), ...style };
   const p = { src: image.src, alt: image.alt ?? "", className, style: st, ...(image.width ? { width: image.width } : {}), ...(image.height ? { height: image.height } : {}) };
   return Image ? <Image {...p} /> : <img {...p} loading={eager ? "eager" : "lazy"} decoding="async" />;

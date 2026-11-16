@@ -1,9 +1,9 @@
 import type { Client } from "@libsql/client";
 import type { PageEnvelope, Theme } from "@pagekitjs/core";
-import { clock, ConflictError, newEnvelope, NotFoundError, type PageSummary, type RevisionInfo, type RevisionSnapshot, type SiteTheme, type Storage } from "@pagekitjs/persistence";
+import { clock, ConflictError, DEFAULT_PREVIEW_TTL_MS, hashPreviewToken, isPreviewToken, isPreviewTtl, MAX_PREVIEW_TTL_MS, mintPreviewToken, newEnvelope, NotFoundError, ValidationError, type PageSummary, type PreviewAccess, type PreviewGrant, type RevisionInfo, type RevisionSnapshot, type SiteTheme, type Storage } from "@pagekitjs/persistence";
 import { and, asc, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
-import { DDL, pages, revisions, siteTheme } from "./schema";
+import { DDL, pages, previews, revisions, siteTheme } from "./schema";
 
 type Row = typeof pages.$inferSelect;
 
@@ -140,6 +140,43 @@ export async function drizzleStorage(client: Client, opts: { historyLimit?: numb
       const r = await db.delete(pages).where(eq(pages.id, id)).returning({ id: pages.id });
       if (!r.length) throw new NotFoundError(`Page "${id}" not found`);
       await db.delete(revisions).where(eq(revisions.pageId, id));
+      await db.delete(previews).where(eq(previews.pageId, id));
+    },
+    async createPreview(pageId, options): Promise<PreviewGrant> {
+      if (!(await one(pageId))) throw new NotFoundError(`Page "${pageId}" not found`);
+      const ttl = options?.ttlMs ?? DEFAULT_PREVIEW_TTL_MS;
+      if (!isPreviewTtl(ttl)) throw new ValidationError(`ttlMs must be an integer from 1 to ${MAX_PREVIEW_TTL_MS}`);
+      const expiresAt = Date.now() + ttl;
+      let token = mintPreviewToken();
+      let hash = await hashPreviewToken(token);
+      for (let i = 0; i < 3; i++) {
+        const clash = (await db.select({ hash: previews.hash }).from(previews).where(eq(previews.hash, hash)).limit(1))[0];
+        if (!clash) break;
+        token = mintPreviewToken();
+        hash = await hashPreviewToken(token);
+      }
+      await db.insert(previews).values({ hash, pageId, expiresAt }).onConflictDoNothing();
+      return { token, pageId, expiresAt: new Date(expiresAt).toISOString() };
+    },
+    async readPreview(token): Promise<PreviewAccess | null> {
+      if (!isPreviewToken(token)) return null;
+      const hash = await hashPreviewToken(token);
+      const row = (await db.select().from(previews).where(eq(previews.hash, hash)).limit(1))[0];
+      if (!row) return null;
+      if (Date.now() >= row.expiresAt) {
+        await db.delete(previews).where(eq(previews.hash, hash));
+        return null;
+      }
+      const page = await one(row.pageId);
+      if (!page) {
+        await db.delete(previews).where(eq(previews.hash, hash));
+        return null;
+      }
+      return { page: toEnvelope(page), expiresAt: new Date(row.expiresAt).toISOString() };
+    },
+    async revokePreview(token) {
+      if (!isPreviewToken(token)) return;
+      await db.delete(previews).where(eq(previews.hash, await hashPreviewToken(token)));
     },
     async history(id, q = {}) {
       if (!(await one(id))) throw new NotFoundError(`Page "${id}" not found`);

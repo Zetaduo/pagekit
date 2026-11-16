@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { iconNames } from "lucide-react/dynamic.mjs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createPagekit, placeholderSrc, type Data } from "@pagekitjs/core";
 import { PageRender, resolvePage } from "@pagekitjs/render";
-import { basicBlocks, BLOCK_FIELD_TYPES, createEmbedBlock, pageRoot, parseVideoUrl } from "../src";
+import { basicBlocks, BLOCK_FIELD_TYPES, createEmbedBlock, LEGACY_COMPONENTS_WARNING, pageRoot, parseVideoUrl } from "../src";
 
 // Render-only kit: no field UIs imported (blocks reference image/link/icon by type name only).
 const kit = createPagekit({ presets: [basicBlocks], root: pageRoot as never, unknownFieldTypes: "ignore" });
@@ -54,11 +54,29 @@ describe("basicBlocks", () => {
 
   it("Button renders an <a> with safe rel when href is set, and the host can inject Link/Image", async () => {
     expect(await html([node("Button", { href: { href: "/pricing", target: "_blank" } })])).toMatch(/<a[^>]*href="\/pricing"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const Link = ({ href, children }: { href: string; children?: React.ReactNode }) => <a data-host-link href={href}>{children}</a>;
     const Image = (p: { src: string; alt: string }) => <img data-host-image src={p.src} alt={p.alt} />;
     const out = await html([node("Button", { href: { href: "/x" } }), node("Image", { image: { src: "/a.png", alt: "A" } })], { components: { Link, Image } });
     expect(out).toContain("data-host-link");
     expect(out).toContain("data-host-image");
+    expect(warn).toHaveBeenCalledWith(LEGACY_COMPONENTS_WARNING);
+    warn.mockRestore();
+  });
+
+  it("MediaAdapter.Image wins over metadata.components.Image", async () => {
+    const Legacy = (p: { src: string; alt: string }) => <img data-legacy-image src={p.src} alt={p.alt} />;
+    const AdapterImage = (p: { src: string; alt: string }) => <img data-adapter-image src={p.src} alt={p.alt} />;
+    const withMedia = createPagekit({
+      presets: [basicBlocks],
+      root: pageRoot as never,
+      unknownFieldTypes: "ignore",
+      adapters: { media: { list: async () => ({ items: [] }), Image: AdapterImage } },
+    });
+    const data = await resolvePage({ root: { props: {} }, content: [node("Image", { image: { src: "/a.png", alt: "A" } })] } as unknown as Data, withMedia);
+    const out = renderToStaticMarkup(<PageRender kit={withMedia} data={data} wrap={false} metadata={{ components: { Image: Legacy } }} />);
+    expect(out).toContain("data-adapter-image");
+    expect(out).not.toContain("data-legacy-image");
   });
 
   it("Grid passes columns through a CSS variable (no dynamic classes) and clamps them", async () => {

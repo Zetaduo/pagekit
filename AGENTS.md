@@ -279,7 +279,7 @@ Phase 1:
 
 - Share the schema, not the runtime. `defineComponentSchema` / `defineFieldSchema` are the shared part; `createPagekit({ schema, components: { Hero } })` supplies renders. `defineComponent` / `defineField` and `presets: [defaultFields, basicBlocks]` stay valid.
 - Missing component render throws `PagekitMissingImplementationError`. An implementation with no schema warns and is not registered. A field schema with no editor input still validates; editor kits warn, render-only kits pass `unknownFieldTypes: "ignore"`.
-- Adapters are one object on the kit (`link`, `theme`, `media`, `data`, `action`). `LinkAdapter` is render-time. Do not rename or merge `LinkProvider` (editor picker). `metadata.components` still works and is deprecated.
+- Adapters are one object on the kit (`link`, `theme`, `media`, `data`, `action`). `LinkAdapter` is render-time. Do not rename or merge `LinkProvider` (editor picker). `metadata.components` still works, logs one deprecation warning, and is the fallback when `LinkAdapter` / `MediaAdapter.Image` are absent.
 - `GET /schema` + `fetchSchema` share the JSON content model. YAML/TS manifests and the CLI stay supported.
 - `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` export schemas only. They import `@pagekitjs/core/schema` (and `values` / `animation`), not React, Tiptap, lucide, motion, or UI modules. `bun run check:schema` fails the build graph if that regresses. `fetchSchema` shares the JSON document across deployments; it is not required to avoid loading renders.
 
@@ -288,6 +288,13 @@ Phases 2–3 (draft preview):
 - Preview tokens are optional `Storage` methods (`createPreview`, `readPreview`, `revokePreview`). `memoryStorage` stores a SHA-256 of a 32-byte token. `readPreview` returns null for unknown, expired, revoked and deleted pages — one outcome, no draft. Default TTL 15 minutes, max 24 hours. A token reads the latest draft, not a snapshot.
 - `GET /preview/:token` does not call `authorize`. Mint and revoke use action `preview`. `preview: false` on the handler hides the routes. Published reads stay published-only.
 - `<PageEditor preview>` swaps the canvas for a host iframe. Protocol lives in `@pagekitjs/core` (`createPreviewBridge`, `subscribePreview`): exact http(s) origin, `ready` before any page data, never `targetOrigin: "*"`. Omit the prop and the canvas stays `Puck.Preview`. `HostPreview` is a lazy editor chunk. Do not fold this into `LinkProvider`.
+
+Phases 4–5 (two servers, neutral built-ins):
+
+- `apps/example-start` is the TanStack Start admin: PageEditor, `createRequestHandler`, CORS (`PAGEKIT_CORS_ORIGIN`), preview iframe at `PAGEKIT_SITE_URL`. `apps/example-next` is the public site. With `PAGEKIT_API_URL` it renders from that API using its own `next/link`, `next/image` (`MediaAdapter.Image`) and a Callout render. The Callout schema and the `rating` field are served by `GET /schema`; the Next app does not import the admin package at runtime.
+- Example storages implement preview tokens: Next/Start file storage delegates to `memoryStorage` (tokens are process memory). The Hono Drizzle adapter stores a SHA-256 in `preview_tokens`.
+- `basicBlocks` stays the neutral set. Do not add commerce or other app-specific blocks to `@pagekitjs/blocks`. Host blocks share a schema.
+- No MedusaJS. Artifact retention stays 3 days.
 
 ## Theme notes (Phase 6c)
 - The site theme is data (`Theme`, Zod + JSON Schema in `@pagekitjs/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.

@@ -14,7 +14,7 @@ flowchart LR
   admin -.->|"does not import"| site
 ```
 
-The same picture works with a Vite admin, a Bun server, or any other host. The packages stay framework-neutral. Recipes: [TanStack Start](../recipes/tanstack-start.md) for the admin, [Next.js](../recipes/next.md) for a public site that already uses the CLI.
+The same picture works with a Vite admin, a Bun server, or any other host. The packages stay framework-neutral. Recipes: [TanStack Start](../recipes/tanstack-start.md) for the admin, [Next.js](../recipes/next.md) for a public site that already uses the CLI. A running two-server example is [apps/example-start](../../apps/example-start) plus [apps/example-next](../../apps/example-next). How to run and deploy them: [Headless deployment](deployment.md).
 
 ## Four layers
 
@@ -112,4 +112,4 @@ The public site can render a draft without importing the editor, and the editor 
 
 ## Adapters, not metadata.components
 
-Blocks used to read `metadata.components.Image` and `metadata.components.Link`. That injection still works and is deprecated. Navigation now goes through `LinkAdapter`, which is separate from the link field's `LinkProvider` (see [Link providers](link-providers.md)). Pass adapters on the kit or on `<PageEditor adapters>` / `resolvePage({ adapters })`. Defaults keep current pages rendering: safe hrefs, pagekit theme variables, no data fetch, and actions that no-op until the host runs them. Reference blocks drop an unsafe href from a `LinkAdapter` (`javascript:` becomes `#`). `resolvePage` asks `DataAdapter.load` for draft data when the envelope has no published snapshot.
+Blocks used to read `metadata.components.Image` and `metadata.components.Link`. That injection still works. The first render that sees it logs one deprecation warning. Navigation goes through `LinkAdapter`, which is separate from the link field's `LinkProvider` (see [Link providers](link-providers.md)). Images go through `MediaAdapter.Image` (for example `next/image`). Pass adapters on the kit or on `<PageEditor adapters>` / `resolvePage({ adapters })`. Defaults keep current pages rendering: safe hrefs, an `<img>`, pagekit theme variables, no data fetch, and actions that no-op until the host runs them. Reference blocks drop an unsafe href from a `LinkAdapter` (`javascript:` becomes `#`). `resolvePage` asks `DataAdapter.load` for draft data when the envelope has no published snapshot. Migration notes: [Upgrading](upgrade.md).

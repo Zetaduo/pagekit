@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Example host (not published): Next 16 App Router with a route handler mounting createRequestHandler, a client editor route and RSC public pages. All server code here is HOST code.",
+  "description": "Example host (not published): Next 16 public site. Standalone it also serves the API and editor. With PAGEKIT_API_URL it renders pages from a separate admin (apps/example-start) using its own link, image and block renders.",
   "scripts": {
     "dev": "next dev -p 4310",
     "build": "next build",

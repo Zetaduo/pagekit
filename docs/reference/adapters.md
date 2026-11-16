@@ -18,7 +18,7 @@ const kit = createPagekit({ presets: [defaultFields, basicBlocks], adapters });
 
 Omitted keys use the defaults below, so `createPagekit({ presets: [defaultFields, basicBlocks] })` does not change behaviour. `<PageEditor adapters>` and `resolvePage({ adapters })` override the kit per key (`mergeAdapters`).
 
-`metadata.components` (`Image`, `Link`) still works and is deprecated. Prefer `link` for navigation. `Image` injection stays until a later phase.
+`metadata.components` (`Image`, `Link`) still works. The first render that sees it logs a deprecation warning. Prefer `link` for navigation and `media.Image` for images. Both keep working until a later major removes the injection.
 
 ## LinkAdapter
 
@@ -66,9 +66,23 @@ const theme: ThemeAdapter = {
 
 ## MediaAdapter
 
-Unchanged. List, upload, search, update, remove. Only `list` is required. Included on the adapter object so a host passes one bag of integrations. `<PageEditor media>` and `transport.media` still win over `adapters.media`. See [Media library](../guides/media.md).
+List, upload, search, update, remove. Only `list` is required. Included on the adapter object so a host passes one bag of integrations. `<PageEditor media>` and `transport.media` still win over `adapters.media` for the library UI. See [Media library](../guides/media.md).
 
-**Default:** no media library. Image fields hide upload until one is provided.
+**Image element.** `Image` on the same object is the component reference blocks use when they draw a stored image (`next/image`, a design-system image). It is not used by the media modal. Props are `src`, `alt`, and optional `width`, `height`, `className`, `style`.
+
+```ts
+import Image from "next/image";
+import type { HostImageProps } from "@pagekitjs/core";
+
+const media: MediaAdapter = {
+  async list() { return { items: [] }; },
+  Image: ({ src, alt, width, height, className, style }: HostImageProps) => (
+    <Image src={src} alt={alt} width={width ?? 1200} height={height ?? 800} className={className} style={style} />
+  ),
+};
+```
+
+**Default:** no media library and no host image, so blocks render an `<img>`. Image fields hide upload until a library is provided.
 
 ## DataAdapter
 

@@ -20,6 +20,10 @@ playwright-report/
 apps/example-vite-hono/data/
 apps/example-next/.data/
 apps/example-next/.next/
+apps/example-start/.data/
+apps/example-start/.output/
+apps/example-start/.nitro/
+apps/example-start/.tanstack/
 apps/example-next/*.tsbuildinfo
 .template-check/
 apps/example-vite-hono/.data/

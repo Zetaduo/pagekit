@@ -20,6 +20,28 @@ runTransportContract("fetchTransport ↔ Hono app ↔ drizzleStorage", async () 
   };
 });
 
+describe("draft preview", () => {
+  it("serves the current draft at /preview/:token and leaves the published page unchanged", async () => {
+    const storage = await drizzleStorage(createClient({ url: ":memory:" }));
+    const p = await storage.create({ title: "Hello", slug: "hello", data: { root: { props: { title: "Hello" } }, content: [{ type: "Heading", props: { id: "h1", text: "Published line", level: "h1" } }] } as never });
+    await storage.publish(p.id, 1);
+    await storage.saveDraft(p.id, { data: { root: { props: { title: "Hello" } }, content: [{ type: "Heading", props: { id: "h1", text: "Draft line", level: "h1" } }] } as never }, 2);
+    const { THEME_PRESETS } = await import("@pagekitjs/core");
+    await storage.saveTheme!(THEME_PRESETS.sunset!, 0);
+    const grant = await storage.createPreview!(p.id);
+    const app = createApp({ storage, token: "tok", uploadsDir: null });
+    const preview = await app.fetch(new Request(`http://x/preview/${grant.token}`));
+    expect(preview.status).toBe(200);
+    expect(preview.headers.get("cache-control")).toBe("no-store");
+    const html = await preview.text();
+    expect(html).toContain("Draft line");
+    expect(html).toContain(`--pagekit-color-primary:${THEME_PRESETS.sunset!.colors.light.primary}`);
+    const live = await app.fetch(new Request("http://x/hello"));
+    expect(await live.text()).toContain("Published line");
+    expect((await app.fetch(new Request("http://x/preview/not-a-token"))).status).toBe(404);
+  });
+});
+
 describe("Hono host", () => {
   it("rejects API writes without the editor token but serves published pages publicly (SSR)", async () => {
     const storage = await drizzleStorage(createClient({ url: ":memory:" }));

@@ -1,8 +1,11 @@
 # Blocks (`@pagekitjs/blocks`)
 
-`basicBlocks` = layout + typography + actions + media + **marketing** (`marketingPreset` alone). All blocks are
-token-driven (`pk-*` utilities over `--pagekit-*` variables, no hard-coded colours), render as React Server Components
-and keep client code to small islands.
+`basicBlocks` is the neutral set: layout, typography, actions, media, and content sections (`marketingPreset` is the
+section group — heroes, pricing tables, FAQs — not a commerce integration). Every block is token-driven
+(`pk-*` utilities over `--pagekit-*` variables), renders as a React Server Component, and keeps client code to a
+small island. None of them import a router, a data client, or a checkout. A product grid, a cart, or anything
+else that calls your backend is a host block: share its schema, and register the render in the app that draws it.
+See [Headless runtime](../guides/headless.md).
 
 | Block | Highlights |
 |---|---|

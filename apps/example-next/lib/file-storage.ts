@@ -8,6 +8,7 @@ import { ConflictError, memoryStorage, type SiteTheme, type Storage } from "@pag
  * HOST CODE: a JSON-file Storage for a single Next server process. pagekit's reference `memoryStorage` holds the
  * semantics (revisions, conflicts, slugs); every successful write is flushed to disk (tmp file + rename), serialised.
  * Fine for a demo; production hosts implement `Storage` on their database (see example-vite-hono's Drizzle adapter).
+ * Preview tokens are delegated to `memoryStorage` and are not written into the JSON file.
  */
 export function fileStorage(file: string): Storage {
   const seed = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as PageEnvelope[]) : [];
@@ -56,5 +57,9 @@ export function fileStorage(file: string): Storage {
     // History is kept in memory only (lost on restart); a database adapter persists it (see example-vite-hono).
     history: inner.history!,
     getRevision: inner.getRevision!,
+    // Preview tokens stay in the memory store (same as history): valid until this process restarts.
+    createPreview: (pageId, opts) => inner.createPreview!(pageId, opts),
+    readPreview: (token) => inner.readPreview!(token),
+    revokePreview: (token) => inner.revokePreview!(token),
   };
 }

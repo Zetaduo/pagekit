@@ -465,6 +465,8 @@ Host concerns that are not page data go through one adapter object on the kit: `
 
 Draft preview (#70 phases 2–3) is optional on `Storage`: `createPreview` / `readPreview` / `revokePreview`. The handler exposes `POST /pages/:id/preview` (action `preview`), `GET /preview/:token` (the token is the credential; bad tokens are one 404) and `DELETE /preview/:token`. `<PageEditor preview={{ src }}>` replaces the canvas with the host's page and posts the live draft via `postMessage` (`subscribePreview` on the host). Omit `preview` and the canvas stays Puck's preview. `LinkProvider` is unchanged. See `docs/guides/preview.md`.
 
+Phases 4–5 are the example, not a new package. `apps/example-start` (TanStack Start) hosts the editor and the API. `apps/example-next` renders the same pages with its own `next/link`, `next/image` (`MediaAdapter.Image`) and a Callout block whose schema arrives on `GET /schema`. The two processes take base URLs and CORS. `metadata.components` still works and warns once. `basicBlocks` stays the neutral set: no commerce blocks in the shared package. See `docs/guides/deployment.md`.
+
 ### 5.5 `defineField`: custom field types
 
 ```tsx

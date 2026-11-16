@@ -37,11 +37,13 @@ PAGEKIT_EDITOR_ORIGIN=http://127.0.0.1:4320 \
 bun run dev
 ```
 
-Open `http://127.0.0.1:4320`, choose Home, and the canvas is the Next page. The first paint is the saved draft (`fetchPreview`). Later keystrokes are `postMessage` to that iframe (`subscribePreview`). The live URL `http://127.0.0.1:4310/` stays on the published snapshot.
+Open `http://127.0.0.1:4320` and type the editor bearer (`dev-token`, unless you set `EDITOR_TOKEN`). The server does not send that value to the browser. The page list and the editor keep what you typed in `sessionStorage` and send `Authorization: Bearer` on the API. Choose Home. The canvas is the Next page. The first paint is the saved draft (`fetchPreview`). Later keystrokes are `postMessage` to that iframe (`subscribePreview`). The live URL `http://127.0.0.1:4310/` stays on the published snapshot.
 
 Leave `PAGEKIT_API_URL` unset and Next keeps its own editor, API and file storage. That is the single-server demo the existing end-to-end test runs.
 
-Production is the same variables on two hosts. The admin's `start` script is `node .output/server/index.mjs` after `bun run build` in that app. Next is `next build` / `next start`. Set `PAGEKIT_EDITOR_ORIGIN` before `next build` as well as `next start`: the preview route's `frame-ancestors` header is read from the Next config.
+The same variables deploy the two hosts. The admin `start` script is `node .output/server/index.mjs` after `bun run build` in that app. Next is `next build` / `next start`. Set `PAGEKIT_EDITOR_ORIGIN` before `next build` as well as `next start`: the preview route's `frame-ancestors` header is read from the Next config.
+
+Listing, saving, and minting a preview all go through `createRequestHandler`, which rejects those actions without the bearer. Nothing in the admin returns `EDITOR_TOKEN` or reads storage from an open call. This shared bearer is a demo. Put the admin behind your real session before it is reachable beyond a trusted network.
 
 ## What crosses the wire
 

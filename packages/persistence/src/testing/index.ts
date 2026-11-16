@@ -210,6 +210,41 @@ export function runStorageContract(name: string, factory: () => Storage | Promis
       expect((await s.getTheme())!.theme).toEqual(THEME_PRESETS.mono);
     });
 
+    withStorage("preview tokens (optional): current draft, unknown token is null, revoke, copies", async (s) => {
+      if (!s.createPreview || !s.readPreview) return;
+      const secret = data("preview-secret");
+      const p = await s.create({ title: "Prev", slug: uniq("prev"), data: secret });
+      await expect(s.createPreview(uniq("missing"))).rejects.toSatisfy(NotFoundError.is);
+      const grant = await s.createPreview(p.id);
+      expect(grant.pageId).toBe(p.id);
+      expect(grant.token).toMatch(/^[A-Za-z0-9_-]{43,128}$/);
+      expect(grant.token).not.toContain(p.id);
+      expect(Date.parse(grant.expiresAt)).toBeGreaterThan(Date.now());
+      const hit = await s.readPreview(grant.token);
+      expect(hit?.page.id).toBe(p.id);
+      expect(hit?.page.draft).toEqual(secret);
+      hit!.page.meta.title = "mutated";
+      expect((await s.readPreview(grant.token))?.page.meta.title).toBe("Prev");
+      expect(await s.readPreview("not-a-real-token")).toBeNull();
+      expect(await s.readPreview("")).toBeNull();
+      const other = await s.create({ title: "Other", slug: uniq("other"), data: data("other-secret") });
+      const otherGrant = await s.createPreview(other.id);
+      expect((await s.readPreview(otherGrant.token))?.page.id).toBe(other.id);
+      expect((await s.readPreview(grant.token))?.page.draft).toEqual(secret);
+      const saved = await s.saveDraft(p.id, { data: data("newer-secret") }, p.revision);
+      expect((await s.readPreview(grant.token))?.page).toMatchObject({ draft: data("newer-secret"), revision: saved.revision });
+      if (s.revokePreview) {
+        await s.revokePreview(grant.token);
+        expect(await s.readPreview(grant.token)).toBeNull();
+        await s.revokePreview(grant.token);
+        await s.revokePreview("nope");
+      }
+      if (s.delete) {
+        await s.delete(other.id);
+        expect(await s.readPreview(otherGrant.token)).toBeNull();
+      }
+    });
+
     withStorage("delete (optional) removes the page", async (s) => {
       if (!s.delete) return;
       const p = await s.create({ title: "D", slug: uniq("d") });
@@ -298,6 +333,26 @@ export function runTransportContract(name: string, factory: () => TransportContr
       const { items } = await transport.history(pageId);
       expect(items[0]).toMatchObject({ revision: r.revision, kind: "draft" });
       expect((await transport.getRevision(pageId, r.revision)).data).toEqual(data("hist"));
+    });
+
+    it("preview token (optional): createPreview mints an unguessable token", async () => {
+      const { transport, pageId } = await factory();
+      if (!transport.createPreview) return;
+      // fetchTransport always exposes the method. A server whose Storage has no preview routes answers 404.
+      let a: Awaited<ReturnType<NonNullable<Transport["createPreview"]>>>;
+      try {
+        a = await transport.createPreview(pageId);
+      } catch (e) {
+        if (NotFoundError.is(e)) return;
+        throw e;
+      }
+      const b = await transport.createPreview(pageId, { ttlMs: 60_000 });
+      expect(a.pageId).toBe(pageId);
+      expect(a.token).toMatch(/^[A-Za-z0-9_-]{43,128}$/);
+      expect(a.token).not.toBe(b.token);
+      expect(a.token).not.toContain(pageId);
+      expect(Date.parse(a.expiresAt)).toBeGreaterThan(Date.now());
+      if (transport.revokePreview) await transport.revokePreview(a.token);
     });
 
     it("uploadAsset (optional) returns a src; rejects unsupported files with a PersistenceError", async () => {

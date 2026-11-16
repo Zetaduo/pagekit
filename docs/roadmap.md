@@ -463,6 +463,8 @@ Host concerns that are not page data go through one adapter object on the kit: `
 
 `createRequestHandler` serves `GET /schema` (authorize as `view`) and `fetchSchema` reads it, so an admin app and a public site can share the content model without a shared component package. Copying is acceptable: pages store type and version. See `docs/guides/headless.md` and `docs/reference/adapters.md`.
 
+Draft preview (#70 phases 2–3) is optional on `Storage`: `createPreview` / `readPreview` / `revokePreview`. The handler exposes `POST /pages/:id/preview` (action `preview`), `GET /preview/:token` (the token is the credential; bad tokens are one 404) and `DELETE /preview/:token`. `<PageEditor preview={{ src }}>` replaces the canvas with the host's page and posts the live draft via `postMessage` (`subscribePreview` on the host). Omit `preview` and the canvas stays Puck's preview. `LinkProvider` is unchanged. See `docs/guides/preview.md`.
+
 ### 5.5 `defineField`: custom field types
 
 ```tsx

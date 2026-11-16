@@ -41,6 +41,7 @@ export const SECTIONS: Section[] = [
       { src: "docs/guides/css-hosts.md", slug: "guides/css-hosts", title: "Hosting CSS", description: "Run pagekit CSS next to Tailwind, Bootstrap or legacy globals without leaks either way." },
       { src: "docs/guides/upgrade.md", slug: "guides/upgrade", title: "Upgrading", description: "Semver policy, data compatibility and upgrade notes." },
       { src: "docs/guides/headless.md", slug: "guides/headless", title: "Headless runtime", description: "Share the page schema across an admin app, a content API and a public site. Each host supplies its own renders." },
+      { src: "docs/guides/preview.md", slug: "guides/preview", title: "Draft preview", description: "Short-lived preview tokens for drafts, and a host iframe that follows the editor live." },
     ],
   },
   {

@@ -55,3 +55,19 @@ export * from "./diff";
 export * from "./adapters";
 export * from "./split";
 export { exportSchema, parseSchemaDocument, SchemaDocumentSchema, jsonSafe, type SchemaDocument, type SchemaComponentDocument, type SchemaFieldDocument } from "./schema-document";
+export {
+  PREVIEW_CHANNEL,
+  PREVIEW_PROTOCOL,
+  previewOriginOf,
+  samePreviewOrigin,
+  resolvePreviewTarget,
+  parsePreviewMessage,
+  postPreviewMessage,
+  createPreviewBridge,
+  subscribePreview,
+  type PreviewFramePage,
+  type PreviewFrameMessage,
+  type PreviewMessageTarget,
+  type PreviewBridge,
+  type PreviewHostWindow,
+} from "./preview";

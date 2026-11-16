@@ -1,8 +1,9 @@
 import { inlineAssetStore } from "./assets";
 import type { AssetStore } from "./contracts";
 import type { PageEnvelope, Theme } from "@pagekitjs/core";
-import type { NewPage, PageSummary, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
-import { ConflictError, NotFoundError } from "./errors";
+import type { CreatePreviewOptions, NewPage, PageSummary, PreviewAccess, PreviewGrant, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
+import { ConflictError, NotFoundError, ValidationError } from "./errors";
+import { DEFAULT_PREVIEW_TTL_MS, hashPreviewToken, isPreviewToken, isPreviewTtl, MAX_PREVIEW_TTL_MS, mintPreviewToken } from "./preview-token";
 
 export const PUCK_VERSION = "0.23.0";
 const clone = <T>(v: T): T => structuredClone(v);
@@ -59,6 +60,8 @@ export interface MemoryStorageOptions {
   historyLimit?: number;
   /** Initial site theme. */
   theme?: Theme;
+  /** Clock for preview-token expiry (`Date.now` by default). Page timestamps keep their own clock. */
+  now?: () => number;
 }
 
 /** In-memory reference Storage for tests, demos and the playground. Synchronous inside, so writes are atomic. */
@@ -74,6 +77,11 @@ export function memoryStorage(seed: PageEnvelope[] = [], opts: MemoryStorageOpti
     hist.set(p.id, list);
   };
   const now = clock();
+  const previewNow = opts.now ?? Date.now;
+  const previews = new Map<string, { pageId: string; expiresAt: number }>();
+  const dropPageTokens = (pageId: string) => {
+    for (const [hash, grant] of previews) if (grant.pageId === pageId) previews.delete(hash);
+  };
   let seq = pages.size;
   const must = (id: string): PageEnvelope => {
     const p = pages.get(id);
@@ -137,6 +145,41 @@ export function memoryStorage(seed: PageEnvelope[] = [], opts: MemoryStorageOpti
       must(id);
       pages.delete(id);
       hist.delete(id);
+      dropPageTokens(id);
+    },
+    async createPreview(pageId, options): Promise<PreviewGrant> {
+      must(pageId);
+      const ttl = options?.ttlMs ?? DEFAULT_PREVIEW_TTL_MS;
+      if (!isPreviewTtl(ttl)) throw new ValidationError(`ttlMs must be an integer from 1 to ${MAX_PREVIEW_TTL_MS}`);
+      let token = mintPreviewToken();
+      let hash = await hashPreviewToken(token);
+      for (let i = 0; i < 3 && previews.has(hash); i++) {
+        token = mintPreviewToken();
+        hash = await hashPreviewToken(token);
+      }
+      const expiresAt = previewNow() + ttl;
+      previews.set(hash, { pageId, expiresAt });
+      return { token, pageId, expiresAt: new Date(expiresAt).toISOString() };
+    },
+    async readPreview(token): Promise<PreviewAccess | null> {
+      if (!isPreviewToken(token)) return null;
+      const hash = await hashPreviewToken(token);
+      const grant = previews.get(hash);
+      if (!grant) return null;
+      if (previewNow() >= grant.expiresAt) {
+        previews.delete(hash);
+        return null;
+      }
+      const page = pages.get(grant.pageId);
+      if (!page) {
+        previews.delete(hash);
+        return null;
+      }
+      return { page: clone(page), expiresAt: new Date(grant.expiresAt).toISOString() };
+    },
+    async revokePreview(token) {
+      if (!isPreviewToken(token)) return;
+      previews.delete(await hashPreviewToken(token));
     },
     ...(limit
       ? {
@@ -179,6 +222,8 @@ export function transportFromStorage(storage: Storage, opts: { assets?: AssetSto
     ...(storage.history ? { history: (id: string, q?: { cursor?: string; limit?: number }) => storage.history!(id, q) } : {}),
     ...(storage.getRevision ? { getRevision: (id: string, rev: number) => storage.getRevision!(id, rev) } : {}),
     ...(storage.getTheme && storage.saveTheme ? { getTheme: () => storage.getTheme!(), saveTheme: (t: Theme, rev: number) => storage.saveTheme!(t, rev) } : {}),
+    ...(storage.createPreview ? { createPreview: (pageId: string, opts?: CreatePreviewOptions) => storage.createPreview!(pageId, opts) } : {}),
+    ...(storage.revokePreview ? { revokePreview: (token: string) => storage.revokePreview!(token) } : {}),
   };
 }
 

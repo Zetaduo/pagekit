@@ -3,7 +3,7 @@
  * @packageDocumentation
  * @module @pagekitjs/editor
  */
-export { PageEditor, DEFAULT_VIEWPORTS, type PageEditorProps } from "./PageEditor";
+export { PageEditor, DEFAULT_VIEWPORTS, type PageEditorProps, type EditorPreview } from "./PageEditor";
 export { PagekitPortalProvider, usePortalContainer } from "./portal";
 export { createFieldTypesPlugin } from "./field-types";
 export { useEditor, type EditorViewport, type EditorPermissions, type EditorSlots } from "./context";

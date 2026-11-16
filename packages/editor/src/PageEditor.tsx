@@ -1,7 +1,7 @@
 "use client";
 import { createUiStore, UiStateProvider, type UiStateOptions } from "./ui-state";
 import { Puck, type Data, type Plugin } from "@puckeditor/core";
-import { mergeAdapters, migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PagekitAdapters, type PageEnvelope, type PageMeta, type PlaceholderImageSetting, type Theme } from "@pagekitjs/core";
+import { mergeAdapters, migratePage, PAGEKIT_SCOPE_CLASS, pagesLinkProvider, resolvePreviewTarget, type FieldTransport, type LinkProvider, type MediaAdapter, type Pagekit, type PagekitAdapters, type PageEnvelope, type PageMeta, type PlaceholderImageSetting, type Theme } from "@pagekitjs/core";
 import { mediaFromTransport, type Transport } from "@pagekitjs/persistence";
 import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from "react";
 import { withMissingComponents, type MissingComponentProps } from "./missing";
@@ -68,6 +68,13 @@ export interface PageEditorProps {
   canvasStyles?: CanvasStylesOptions;
   /** Render the canvas in an iframe (default true: real viewport widths, isolated page CSS). */
   iframe?: boolean;
+  /**
+   * Render the canvas as the host's own page (another origin) and push the live draft with `postMessage`.
+   * `src` must be an absolute http(s) URL. `origin` defaults to the origin of `src` and must match it.
+   * Omit this to keep the in-editor preview. The blocks panel and inspector still edit; canvas drag-and-drop
+   * is the in-editor preview. Requires `layout="pagekit"` (the default).
+   */
+  preview?: EditorPreview;
   className?: string;
   /** Media library for image fields (defaults to `transport.media`, then `adapters.media`). Opens the media modal instead of a bare upload. */
   media?: MediaAdapter;
@@ -96,6 +103,14 @@ export interface PageEditorProps {
 }
 
 const EMPTY: Data = { root: { props: {} }, content: [] };
+
+/** Host-rendered canvas. See `subscribePreview` in `@pagekitjs/core` for the page that receives updates. */
+export interface EditorPreview {
+  /** Absolute http(s) URL of the host preview page. May include a draft preview token. */
+  src: string;
+  /** Origin allowed to receive page data. Defaults to the origin of `src` and must equal it. `*` is rejected. */
+  origin?: string;
+}
 
 function Status({ children }: { children: ReactNode }) {
   return <div className="flex h-full min-h-60 items-center justify-center bg-ui-canvas text-ui-body text-ui-secondary" role="status">{children}</div>;
@@ -181,6 +196,12 @@ export function PageEditor(props: PageEditorProps) {
   );
 
   const perms = props.permissions ?? {};
+  const previewSrc = props.preview?.src;
+  const previewOrigin = props.preview?.origin;
+  const hostPreview = useMemo(
+    () => (previewSrc === undefined ? undefined : (resolvePreviewTarget(previewSrc, previewOrigin) ?? "invalid")),
+    [previewSrc, previewOrigin],
+  );
   const puckPermissions = Object.fromEntries(Object.entries(perms).filter(([k]) => k !== "publish"));
 
   // Placeholders for unknown block types in the data Puck mounts with (recomputed when the data is replaced).
@@ -222,7 +243,7 @@ export function PageEditor(props: PageEditorProps) {
     <div className={[PAGEKIT_SCOPE_CLASS, "pagekit__editor", className].filter(Boolean).join(" ")} data-theme={theme} style={{ height: "100%" }}>
       <PagekitPortalProvider theme={theme}>
         <UiStateProvider store={uiStore}>
-        <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI, contextMenu: props.contextMenu }}>
+        <EditorProvider value={{ kit, controller, transport, strings, viewports, permissions: perms, slots: props.slots ?? {}, onExit: props.onExit, theme, fieldUI, contextMenu: props.contextMenu, ...(hostPreview ? { hostPreview } : {}) }}>
           <SiteThemeProvider value={site}>
             <BreakpointsProvider value={site.theme.breakpoints}>
               <FieldTransportProvider value={fieldTransport}>

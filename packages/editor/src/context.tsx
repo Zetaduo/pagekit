@@ -44,6 +44,11 @@ export interface EditorContextValue {
   fieldUI: "pagekit" | "puck";
   /** Canvas context menu customisation; `false` turns the menu off. */
   contextMenu?: ContextMenuBuilder | false | undefined;
+  /**
+   * Host iframe preview. Absent when `<PageEditor preview>` is omitted (the canvas stays Puck's preview).
+   * `"invalid"` when the URL or origin was rejected — the iframe is not loaded.
+   */
+  hostPreview?: { src: string; origin: string } | "invalid";
 }
 
 const EditorContext = createContext<EditorContextValue | null>(null);

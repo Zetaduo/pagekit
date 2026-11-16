@@ -273,13 +273,21 @@ Read `docs/README.md` inside that installed package first, then read the relevan
 This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
 <!-- END:turborepo-agent-rules -->
 
-## Headless notes (#70, phase 1)
+## Headless notes (#70)
+
+Phase 1:
 
 - Share the schema, not the runtime. `defineComponentSchema` / `defineFieldSchema` are the shared part; `createPagekit({ schema, components: { Hero } })` supplies renders. `defineComponent` / `defineField` and `presets: [defaultFields, basicBlocks]` stay valid.
 - Missing component render throws `PagekitMissingImplementationError`. An implementation with no schema warns and is not registered. A field schema with no editor input still validates; editor kits warn, render-only kits pass `unknownFieldTypes: "ignore"`.
 - Adapters are one object on the kit (`link`, `theme`, `media`, `data`, `action`). `LinkAdapter` is render-time. Do not rename or merge `LinkProvider` (editor picker). `metadata.components` still works and is deprecated.
 - `GET /schema` + `fetchSchema` share the JSON content model. YAML/TS manifests and the CLI stay supported.
 - `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` export schemas only. They import `@pagekitjs/core/schema` (and `values` / `animation`), not React, Tiptap, lucide, motion, or UI modules. `bun run check:schema` fails the build graph if that regresses. `fetchSchema` shares the JSON document across deployments; it is not required to avoid loading renders.
+
+Phases 2–3 (draft preview):
+
+- Preview tokens are optional `Storage` methods (`createPreview`, `readPreview`, `revokePreview`). `memoryStorage` stores a SHA-256 of a 32-byte token. `readPreview` returns null for unknown, expired, revoked and deleted pages — one outcome, no draft. Default TTL 15 minutes, max 24 hours. A token reads the latest draft, not a snapshot.
+- `GET /preview/:token` does not call `authorize`. Mint and revoke use action `preview`. `preview: false` on the handler hides the routes. Published reads stay published-only.
+- `<PageEditor preview>` swaps the canvas for a host iframe. Protocol lives in `@pagekitjs/core` (`createPreviewBridge`, `subscribePreview`): exact http(s) origin, `ready` before any page data, never `targetOrigin: "*"`. Omit the prop and the canvas stays `Puck.Preview`. `HostPreview` is a lazy editor chunk. Do not fold this into `LinkProvider`.
 
 ## Theme notes (Phase 6c)
 - The site theme is data (`Theme`, Zod + JSON Schema in `@pagekitjs/core`), never CSS in packages: render it with `themeVars`/`themeToCss`. Validate every import/PUT with `parseTheme`.

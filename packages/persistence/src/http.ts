@@ -1,11 +1,16 @@
 import { httpMedia, routeMedia, type HttpMediaOptions, type MediaRouteOptions } from "./media-http";
 import { migratePage, parseSchemaDocument, parseTheme, validatePage, type Pagekit, type PageEnvelope, type SchemaDocument, type Theme } from "@pagekitjs/core";
-import type { AssetResult, AssetStore, DraftPatch, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
+import type { AssetResult, AssetStore, DraftPatch, PreviewDocument, PreviewGrant, RevisionInfo, RevisionSnapshot, SiteTheme, Storage, Transport } from "./contracts";
 import { errorFromStatus, NotFoundError, PersistenceError, UnauthorizedError, ValidationError } from "./errors";
+import { DEFAULT_PREVIEW_TTL_MS, isPreviewToken, isPreviewTtl, MAX_PREVIEW_TTL_MS } from "./preview-token";
 import { DraftInputSchema, NewPageSchema, parseOrThrow, PublishInputSchema } from "./schema";
 
-/** `view` = public reads (`GET /published/:slug`, `GET /theme`); `theme` = saving the site theme; the rest are editor actions. */
-export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view" | "theme" | "media";
+/**
+ * `view` = public reads (`GET /published/:slug`, `GET /theme`, `GET /schema`).
+ * `preview` = mint or revoke a draft-preview token. `GET /preview/:token` does not call `authorize` — the token is the credential.
+ * `theme` = saving the site theme. The rest are editor actions.
+ */
+export type Action = "read" | "write" | "publish" | "delete" | "upload" | "view" | "theme" | "media" | "preview";
 export type AuthResult = boolean | { userId: string };
 
 export interface PersistenceHooks {
@@ -38,6 +43,14 @@ export interface RequestHandlerOptions {
   kit?: Pagekit;
   /** With `kit`: reject data using component types the kit doesn't know. Default false (kept, reported by migrations). */
   rejectUnknownComponents?: boolean;
+  /**
+   * Draft preview tokens (`POST /pages/:id/preview`, `GET /preview/:token`, `DELETE /preview/:token`).
+   * Default on when storage implements `createPreview` and `readPreview`. `false` hides the routes.
+   * `GET /preview/:token` is authorized by the token, not by `authorize`.
+   */
+  preview?: boolean;
+  /** Lifetime used when `POST /pages/:id/preview` omits `ttlMs`. Default 15 minutes. Max 24 hours. */
+  previewTtlMs?: number;
   /** Reject JSON bodies larger than this (bytes, by Content-Length). Default 5 MB. */
   maxBodyBytes?: number;
   /** Unexpected errors (→ 500). Default: console.error. */
@@ -65,6 +78,9 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
   if (!o.authorize && !o.allowAnonymous) {
     throw new Error("pagekit: createRequestHandler requires `authorize` unless `allowAnonymous: true` is set");
   }
+  const previewTtl = o.previewTtlMs ?? DEFAULT_PREVIEW_TTL_MS;
+  if (!isPreviewTtl(previewTtl)) throw new Error(`pagekit: previewTtlMs must be an integer from 1 to ${MAX_PREVIEW_TTL_MS}`);
+  const previewOn = o.preview !== false && !!o.storage.createPreview && !!o.storage.readPreview;
   const base = (o.basePath ?? "").replace(/\/$/, "");
   const maxBody = o.maxBodyBytes ?? 5 * 1024 * 1024;
   const auth = async (req: Request, action: Action, id?: string): Promise<string | undefined> => {
@@ -73,17 +89,22 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
     if (!r) throw new UnauthorizedError();
     return typeof r === "object" ? r.userId : undefined;
   };
-  const body = async (req: Request): Promise<unknown> => {
+  const body = async (req: Request, allowEmpty = false): Promise<unknown> => {
     const len = Number(req.headers.get("content-length") ?? 0);
     if (len > maxBody) throw new PersistenceError(`Body larger than ${maxBody} bytes`, 413);
     const text = await req.text();
     if (text.length > maxBody) throw new PersistenceError(`Body larger than ${maxBody} bytes`, 413);
+    if (!text.trim()) {
+      if (allowEmpty) return {};
+      throw new ValidationError("Body must be JSON");
+    }
     try {
       return JSON.parse(text);
     } catch {
       throw new ValidationError("Body must be JSON");
     }
   };
+  const previewMiss = () => json({ error: "Not found" }, 404);
 
   const migrate = (p: PageEnvelope): PageEnvelope => (o.kit ? migratePage(p, o.kit) : p);
   const checkData = async (data: unknown) => {
@@ -138,6 +159,24 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
       if (m !== "GET") return json({ error: "Method not allowed" }, 405, { allow: "GET" });
       await auth(req, "view");
       return json(o.kit.schemaDocument, 200, { "cache-control": "public, max-age=0, must-revalidate" });
+    }
+
+    // Draft preview. GET is authorized by the token alone: missing, expired and unknown tokens share one 404.
+    if (parts[0] === "preview") {
+      const token = parts.length === 2 ? parts[1]! : "";
+      if (!previewOn || !token || !isPreviewToken(token)) return previewMiss();
+      if (m === "GET") {
+        const hit = await o.storage.readPreview!(token);
+        if (!hit) return previewMiss();
+        return json(toPreviewDocument(migrate(hit.page), hit.expiresAt));
+      }
+      if (m === "DELETE") {
+        if (!o.storage.revokePreview) return previewMiss();
+        await auth(req, "preview");
+        await o.storage.revokePreview(token);
+        return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+      }
+      return json({ error: "Method not allowed" }, 405, { allow: o.storage.revokePreview ? "GET, DELETE" : "GET" });
     }
 
     if (parts[0] === "published" && parts.length >= 1) {
@@ -200,6 +239,20 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
       return json({ revision: page.revision, updatedAt: page.updatedAt }, 200, etag(page.revision));
     }
 
+    if (sub === "preview") {
+      if (!previewOn || !o.storage.createPreview) return previewMiss();
+      if (m !== "POST") return json({ error: "Method not allowed" }, 405, { allow: "POST" });
+      await auth(req, "preview", id);
+      const raw = await body(req, true);
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ValidationError("Expected { ttlMs? }");
+      const ttlRaw = (raw as { ttlMs?: unknown }).ttlMs;
+      if (ttlRaw !== undefined && (typeof ttlRaw !== "number" || !isPreviewTtl(ttlRaw))) {
+        throw new ValidationError(`ttlMs must be an integer from 1 to ${MAX_PREVIEW_TTL_MS}`);
+      }
+      const grant = await o.storage.createPreview(id, { ttlMs: typeof ttlRaw === "number" ? ttlRaw : previewTtl });
+      return json(grant, 201);
+    }
+
     if (sub === "revisions") {
       if (m !== "GET") return json({ error: "Method not allowed" }, 405, { allow: "GET" });
       if (!o.storage.history || !o.storage.getRevision) return json({ error: "History not supported" }, 404);
@@ -253,6 +306,20 @@ export function createRequestHandler(o: RequestHandlerOptions): (req: Request) =
   };
 }
 
+function toPreviewDocument(page: PageEnvelope, expiresAt: string): PreviewDocument {
+  return {
+    id: page.id,
+    schemaVersion: page.schemaVersion,
+    puck: page.puck,
+    components: page.components,
+    meta: page.meta,
+    draft: page.draft,
+    revision: page.revision,
+    updatedAt: page.updatedAt,
+    expiresAt,
+  };
+}
+
 function revisionOf(req: Request, bodyRev: number): number {
   const h = ifMatch(req);
   if (h !== undefined && h !== bodyRev) throw new ValidationError(`If-Match (${h}) and body revision (${bodyRev}) disagree`);
@@ -273,6 +340,8 @@ export interface FetchTransportOptions {
   credentials?: RequestCredentials;
   /** `true` (or options) adds `media`: an `httpMedia` client for the server's `/media` routes. Default off. */
   media?: boolean | Omit<HttpMediaOptions, "baseUrl" | "fetch" | "headers" | "credentials">;
+  /** `false` omits `createPreview` / `revokePreview` (server without preview routes). Default on. */
+  preview?: boolean;
 }
 
 /** Client for the reference REST protocol. Maps HTTP errors back to the pagekit error classes. */
@@ -312,6 +381,21 @@ export function fetchTransport(opts: FetchTransportOptions): Transport {
       saveTheme: (theme: Theme, revision: number) => call<SiteTheme>(`/theme`, { method: "PUT", body: JSON.stringify({ theme, revision }), headers: { "if-match": `"${revision}"` } }),
     }),
     ...(opts.media ? { media: httpMedia({ ...(typeof opts.media === "object" ? opts.media : {}), baseUrl: base, fetch: f, ...(opts.headers ? { headers: opts.headers } : {}), ...(opts.credentials ? { credentials: opts.credentials } : {}) }) } : {}),
+    ...(opts.preview === false ? {} : {
+      createPreview: (pageId: string, q?: { ttlMs?: number }) =>
+        call<PreviewGrant>(`/pages/${enc(pageId)}/preview`, { method: "POST", body: JSON.stringify(q?.ttlMs !== undefined ? { ttlMs: q.ttlMs } : {}) }),
+      revokePreview: async (token: string) => {
+        if (!isPreviewToken(token)) return;
+        const extra = typeof opts.headers === "function" ? await opts.headers() : opts.headers;
+        const res = await f(`${base}/preview/${enc(token)}`, {
+          method: "DELETE",
+          ...(opts.credentials ? { credentials: opts.credentials } : {}),
+          headers: { accept: "application/json", ...extra },
+        });
+        if (res.status === 204 || res.status === 404) return;
+        if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
+      },
+    }),
     ...(opts.assets === false ? {} : { uploadAsset: (file: File) => {
       const body = new FormData();
       body.append("file", file, file.name);
@@ -355,6 +439,58 @@ export async function fetchSchema(opts: FetchSchemaOptions): Promise<SchemaDocum
   } catch (e) {
     throw new ValidationError((e as Error).message);
   }
+}
+
+export interface PreviewClientOptions {
+  baseUrl: string;
+  fetch?: FetchTransportOptions["fetch"];
+  headers?: Record<string, string> | (() => Record<string, string> | Promise<Record<string, string>>);
+  credentials?: RequestCredentials;
+}
+
+async function previewRequest(opts: PreviewClientOptions, path: string, init: RequestInit = {}): Promise<Response> {
+  const f = opts.fetch ?? ((i: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(i, init));
+  const extra = typeof opts.headers === "function" ? await opts.headers() : opts.headers;
+  return f(`${opts.baseUrl.replace(/\/$/, "")}${path}`, {
+    ...init,
+    ...(opts.credentials ? { credentials: opts.credentials } : {}),
+    headers: {
+      accept: "application/json",
+      ...(init.body ? { "content-type": "application/json" } : {}),
+      ...extra,
+      ...(init.headers as Record<string, string> | undefined),
+    },
+  });
+}
+
+/** Mint a draft preview token (`POST {base}/pages/:id/preview`). Requires the `preview` permission. */
+export async function createPreview(opts: PreviewClientOptions & { pageId: string; ttlMs?: number }): Promise<PreviewGrant> {
+  const res = await previewRequest(opts, `/pages/${encodeURIComponent(opts.pageId)}/preview`, {
+    method: "POST",
+    body: JSON.stringify(opts.ttlMs !== undefined ? { ttlMs: opts.ttlMs } : {}),
+  });
+  if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
+  return (await res.json()) as PreviewGrant;
+}
+
+/**
+ * Read the current draft by token (`GET {base}/preview/:token`).
+ * Returns null for a missing, expired, revoked or malformed token. Does not throw for those cases.
+ */
+export async function fetchPreview(opts: PreviewClientOptions & { token: string }): Promise<PreviewDocument | null> {
+  if (!isPreviewToken(opts.token)) return null;
+  const res = await previewRequest(opts, `/preview/${encodeURIComponent(opts.token)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
+  return (await res.json()) as PreviewDocument;
+}
+
+/** Revoke a preview token (`DELETE {base}/preview/:token`). Unknown tokens succeed. */
+export async function revokePreview(opts: PreviewClientOptions & { token: string }): Promise<void> {
+  if (!isPreviewToken(opts.token)) return;
+  const res = await previewRequest(opts, `/preview/${encodeURIComponent(opts.token)}`, { method: "DELETE" });
+  if (res.status === 204 || res.status === 404) return;
+  if (!res.ok) throw errorFromStatus(res.status, await res.json().catch(() => undefined));
 }
 
 /** Public read of the site theme (`GET {base}/theme`) for rendering. Resolves null when none is saved. */

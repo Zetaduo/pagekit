@@ -43,8 +43,10 @@ const budgets: Array<[string, number, number]> = [
   ["@pagekitjs/editor styles.css", gz(path.join(dist("editor"), "styles.css")), 10 * KB],
   // 40 → 41 kB for #27: canvas motion preview (pause while editing, header toggle, replay of the selected block).
   // 41 → 42 kB for #70: host adapters on the editor (metadata, field context, media fallback).
-  ["@pagekitjs/editor JS (eager)", js("editor", ["theme/ThemePanel.js"]), 42 * KB],
+  ["@pagekitjs/editor JS (eager)", js("editor", ["theme/ThemePanel.js", "preview/HostPreview.js"]), 42 * KB],
   ["@pagekitjs/editor theme/ThemePanel.js (lazy)", gz(path.join(dist("editor"), "theme/ThemePanel.js")), 6 * KB],
+  // #70 phase 3: host preview iframe is lazy (loaded only when `<PageEditor preview>` is set).
+  ["@pagekitjs/editor preview/HostPreview.js (lazy)", gz(path.join(dist("editor"), "preview/HostPreview.js")), 3 * KB],
   ["@pagekitjs/render JS", js("render"), 3 * KB],
 ];
 let bad = 0;

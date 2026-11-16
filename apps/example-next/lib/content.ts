@@ -13,14 +13,26 @@ export function apiBase(): string | null {
 
 const g = globalThis as { __pkSiteKit?: Promise<Pagekit> };
 
-/** One kit per process. Remote mode reads `GET /schema` once and pairs it with this site's renders. */
+/** One kit per process. A failed schema fetch is not cached, so the next request can try again. */
 export function getSiteKit(): Promise<Pagekit> {
   g.__pkSiteKit ??= (async () => {
-    const base = apiBase();
-    const doc = base ? await fetchSchema({ baseUrl: base }) : null;
-    return buildSiteKit(doc, nextAdapters);
+    try {
+      const base = apiBase();
+      const doc = base ? await fetchSchema({ baseUrl: base }) : null;
+      return buildSiteKit(doc, nextAdapters);
+    } catch (error) {
+      g.__pkSiteKit = undefined;
+      throw error;
+    }
   })();
   return g.__pkSiteKit;
+}
+
+export async function loadTheme(): Promise<Theme | null> {
+  const base = apiBase();
+  if (base) return fetchSiteTheme({ baseUrl: base }).catch(() => null);
+  const storage = await getStorage();
+  return (await storage.getTheme?.())?.theme ?? null;
 }
 
 export interface LoadedPage {
@@ -35,7 +47,7 @@ export async function loadPublished(slug: string): Promise<LoadedPage | null> {
   if (base) {
     const [published, theme] = await Promise.all([
       fetchPublished({ baseUrl: base, slug }),
-      fetchSiteTheme({ baseUrl: base }).catch(() => null),
+      loadTheme(),
     ]);
     if (!published) return null;
     const description = typeof published.meta.description === "string" ? published.meta.description : undefined;
@@ -44,7 +56,7 @@ export async function loadPublished(slug: string): Promise<LoadedPage | null> {
   const storage = await getStorage();
   const page = await storage.getBySlug(slug, { published: true });
   if (!page?.published) return null;
-  const theme = (await storage.getTheme?.())?.theme ?? null;
+  const theme = await loadTheme();
   const description = typeof page.published.meta.description === "string" ? page.published.meta.description : undefined;
   return { page, theme, title: page.published.meta.title, ...(description ? { description } : {}) };
 }

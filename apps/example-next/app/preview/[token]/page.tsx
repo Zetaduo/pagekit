@@ -2,8 +2,8 @@ import "@pagekitjs/blocks/styles.css";
 import { resolvePage } from "@pagekitjs/render";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { apiBase, getSiteKit, loadPreview, previewEditorOrigin } from "@/lib/content";
-import { fetchSchema, fetchSiteTheme } from "@pagekitjs/persistence";
+import { apiBase, getSiteKit, loadPreview, loadTheme, previewEditorOrigin } from "@/lib/content";
+import { fetchSchema } from "@pagekitjs/persistence";
 import { LivePreview } from "./live-preview";
 
 export const dynamic = "force-dynamic";
@@ -18,10 +18,11 @@ export default async function PreviewPage({ params, searchParams }: Props) {
   const preview = await loadPreview(token);
   if (!preview) notFound();
   const kit = await getSiteKit();
-  const data = await resolvePage(preview, kit);
+  const data = await resolvePage(preview, kit, { published: false });
   const base = apiBase();
-  const [schema, theme] = base
-    ? await Promise.all([fetchSchema({ baseUrl: base }), fetchSiteTheme({ baseUrl: base }).catch(() => null)])
-    : [null, null];
+  const [schema, theme] = await Promise.all([
+    base ? fetchSchema({ baseUrl: base }) : Promise.resolve(null),
+    loadTheme(),
+  ]);
   return <LivePreview initial={data} schema={schema} editorOrigin={previewEditorOrigin(query.editor)} theme={theme} />;
 }

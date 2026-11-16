@@ -75,8 +75,11 @@ export function createApp(o: AppOptions) {
     const access = await o.storage.readPreview(c.req.param("token"));
     if (!access) return c.html(`<!doctype html><title>Not found</title><p>Preview unavailable</p>`, 404);
     const { published: _published, ...draftPage } = access.page;
-    const data = await resolvePage(draftPage, renderKit);
-    const body = renderToString(<PageRender kit={renderKit} data={data} />);
+    const [data, site] = await Promise.all([
+      resolvePage(draftPage, renderKit, { published: false, links }),
+      o.storage.getTheme?.(),
+    ]);
+    const body = renderToString(<PageRender kit={renderKit} data={data} siteTheme={site?.theme ?? null} />);
     const title = access.page.meta.title;
     return c.html(
       `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(title)}</title><link rel="stylesheet" href="/pagekit-blocks.css"><style>body{margin:0}</style></head><body>${body}</body></html>`,

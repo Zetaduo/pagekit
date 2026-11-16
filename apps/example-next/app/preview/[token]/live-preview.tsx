@@ -25,7 +25,7 @@ export function LivePreview({
     return subscribePreview({
       origin: editorOrigin,
       onPage: (page) => {
-        void resolvePage(page.data, kit).then(setData).catch(() => {});
+        void resolvePage(page.data, kit, { published: false }).then(setData).catch(() => {});
       },
     });
   }, [editorOrigin, kit]);

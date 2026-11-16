@@ -20,7 +20,7 @@ export { parseVideoUrl, type VideoSource } from "./VideoEmbed";
 export { pageRoot, PagekitRoot, tokenStyle, type PageRootProps, type PagekitRootProps, type FontPair, type TokenOverride } from "./pageRoot";
 export { MotionRuntime } from "./MotionRuntime";
 export { CountUp } from "./CountUp";
-export { cn, rvars, rcols, resolveHostLink, type ImageValue, type LinkValue, type InjectedComponents } from "./util";
+export { cn, rvars, rcols, resolveHostLink, resolveHostImage, LEGACY_COMPONENTS_WARNING, type ImageValue, type LinkValue, type InjectedComponents } from "./util";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const reg = (components: PagekitComponent<any>[]): PagekitRegistry => ({ components });

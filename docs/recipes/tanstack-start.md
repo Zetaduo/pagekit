@@ -2,6 +2,8 @@
 
 The admin app is a host. It mounts `<PageEditor>`, talks to the content API, and registers its own block renders and adapters. It does not import the public site.
 
+A working copy of this recipe, including the API, CORS, and a preview iframe pointed at the Next site, is `apps/example-start`. Run both servers with [Headless deployment](../guides/deployment.md).
+
 pagekit packages do not import `@tanstack/*`. The router, the link component and the server handler stay in the app. This recipe is host code, same as the [Next.js](next.md) recipe.
 
 ## Admin kit

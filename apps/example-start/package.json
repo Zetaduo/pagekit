@@ -1,0 +1,38 @@
+{
+  "name": "@pagekitjs/example-start",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Example host (not published): TanStack Start admin. It mounts PageEditor and the pagekit API. The public site is apps/example-next, a separate server.",
+  "scripts": {
+    "dev": "vite dev --port 4320 --host 127.0.0.1",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pagekitjs/blocks": "workspace:*",
+    "@pagekitjs/core": "workspace:*",
+    "@pagekitjs/editor": "workspace:*",
+    "@pagekitjs/fields": "workspace:*",
+    "@pagekitjs/persistence": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.169.5",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@pagekitjs/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "nitro": "^3.0.261103-rc",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:testing"
+  }
+}

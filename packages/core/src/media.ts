@@ -1,6 +1,17 @@
 /* Media library contract (#21). Implementations live in @pagekitjs/persistence; the media modal (#22) is in @pagekitjs/fields. */
+import type { ComponentType, CSSProperties } from "react";
 
 export type MediaType = "image" | "video" | "file";
+
+/** Props reference blocks pass to a host image element (`next/image`, a design-system image, …). */
+export interface HostImageProps {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  className?: string;
+  style?: CSSProperties;
+}
 
 export interface MediaFocal { x: number; y: number }
 
@@ -60,6 +71,11 @@ export interface MediaCapabilities {
  * enable the matching UI (Upload tab, From link tab, delete, alt/focal editing).
  */
 export interface MediaAdapter {
+  /**
+   * Optional host image element. Reference blocks use it when drawing a stored image.
+   * The media library UI does not. Prefer this over the deprecated `metadata.components.Image`.
+   */
+  Image?: ComponentType<HostImageProps>;
   list(q?: MediaQuery): Promise<MediaPage>;
   get?(id: string): Promise<MediaItem>;
   upload?(file: File, opts?: MediaUploadOptions): Promise<MediaItem>;

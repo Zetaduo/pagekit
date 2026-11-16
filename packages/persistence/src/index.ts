@@ -10,11 +10,11 @@ export { memoryStorage, memoryTransport, transportFromStorage, listPages, newEnv
 export { localStorageTransport, type LocalStorageTransportOptions } from "./local-storage";
 export { inlineAssetStore, imageSize, validateAsset, type InlineAssetOptions } from "./assets";
 export { createRequestHandler, fetchTransport, fetchPublished, fetchSchema, fetchSiteTheme, createPreview, fetchPreview, revokePreview, type RequestHandlerOptions, type FetchTransportOptions, type FetchSchemaOptions, type PreviewClientOptions, type PersistenceHooks, type Action, type AuthResult, type PublishedPage } from "./http";
-export { DEFAULT_PREVIEW_TTL_MS, MAX_PREVIEW_TTL_MS, PREVIEW_TOKEN_RE, isPreviewToken } from "./preview-token";
+export { DEFAULT_PREVIEW_TTL_MS, MAX_PREVIEW_TTL_MS, PREVIEW_TOKEN_RE, hashPreviewToken, isPreviewToken, isPreviewTtl, mintPreviewToken } from "./preview-token";
 export type { SchemaDocument } from "@pagekitjs/core";
 export {
   memoryMedia, localStorageMedia, mediaFromTransport, mediaTypeOf, parseMediaUrl, isPublicHttpUrl, pageOf, DEFAULT_MEDIA_ACCEPT, DEFAULT_MEDIA_MAX_BYTES,
-  type MediaAdapter, type MediaItem, type MediaQuery, type MediaPage, type MediaPatch, type MediaUploadOptions, type MediaCapabilities, type MediaType, type MediaFocal,
+  type HostImageProps, type MediaAdapter, type MediaItem, type MediaQuery, type MediaPage, type MediaPatch, type MediaUploadOptions, type MediaCapabilities, type MediaType, type MediaFocal,
   type MemoryMediaOptions, type LocalStorageMediaOptions,
 } from "./media";
 export { httpMedia, type HttpMediaOptions, type MediaRouteOptions, type PresignedUpload } from "./media-http";

@@ -1,6 +1,7 @@
 import "server-only";
 import path from "node:path";
 import { createRequestHandler, type Storage } from "@pagekitjs/persistence";
+import { withCors } from "./cors";
 import { fileStorage } from "./file-storage";
 import { renderKit } from "./render-kit";
 
@@ -34,5 +35,5 @@ export async function apiHandler(req: Request): Promise<Response> {
     kit: renderKit,
     authorize: (r, action) => (action === "view" ? true : r.headers.get("authorization") === `Bearer ${editorToken()}` ? { userId: "editor" } : false),
   });
-  return handler(req);
+  return withCors(handler, process.env.PAGEKIT_CORS_ORIGIN)(req);
 }

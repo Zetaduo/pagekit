@@ -24,7 +24,40 @@ calls them out. Data compatibility is designed in, so most upgrades need **no da
 
 You can now register the shared part of a block (fields, defaults, version, migrations) without its React render, and pass renders as a map. The same split exists for custom fields: a zod value schema validates stored data with no editor input. Host-specific navigation, theme tokens, media, block fetches and actions go through one adapter object. `GET /schema` (`fetchSchema`) shares that content model between an admin app and a public site without a shared component package.
 
-`metadata.components` (`Image` / `Link` injected into blocks) still works and is deprecated. Prefer `LinkAdapter` for navigation. It is not the link field's `LinkProvider` — that picker is unchanged. `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` load the shared contracts without React or the editor UI. See [Headless runtime](headless.md) and [Adapters](../reference/adapters.md).
+`metadata.components` (`Image` / `Link` injected into blocks) still works. Reference blocks log one console warning the first time they see it, then keep rendering. It will be removed in a later major.
+
+Move navigation to `LinkAdapter` and images to `MediaAdapter.Image`:
+
+```tsx
+import Image from "next/image";
+import Link from "next/link";
+import { isSafeHref, type HostImageProps } from "@pagekitjs/core";
+
+const kit = createPagekit({
+  presets: [defaultFields, basicBlocks],
+  adapters: {
+    link: {
+      resolve(value) {
+        const href = value?.href && isSafeHref(value.href) ? value.href : "";
+        return { href, Link };
+      },
+    },
+    media: {
+      async list() { return { items: [] }; },
+      Image: ({ src, alt, width, height, className, style }: HostImageProps) => (
+        <Image src={src} alt={alt} width={width ?? 1200} height={height ?? 800} className={className} style={style} />
+      ),
+    },
+  },
+});
+
+// before
+<PageRender data={data} metadata={{ components: { Link, Image } }} />
+```
+
+`LinkAdapter` is not the link field's `LinkProvider` — that picker is unchanged. Drop `metadata.components` once every block you render goes through the adapters. `@pagekitjs/blocks/schema` and `@pagekitjs/fields/schema` load the shared contracts without React or the editor UI.
+
+`basicBlocks` stays the neutral set (layout, type, actions, media, content sections). It does not gain product, cart, or checkout blocks. Those stay in the host. A two-server setup that shares a custom block and a custom field over `GET /schema` is written up in [Headless deployment](deployment.md). See also [Headless runtime](headless.md) and [Adapters](../reference/adapters.md).
 
 ### Draft preview
 
